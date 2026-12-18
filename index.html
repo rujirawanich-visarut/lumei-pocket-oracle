@@ -1246,8 +1246,8 @@
 
   .card-scene {
     width: 100%;
-    max-width: 248px;
-    aspect-ratio: 2 / 3.1;
+    max-width: 264px;
+    aspect-ratio: 2 / 3.45;
     perspective: 1100px;
     cursor: pointer;
     background: transparent;
@@ -1289,16 +1289,29 @@
     border-color: var(--card-back-line);
     display: grid;
     place-items: center;
+    padding: 0;
+  }
+
+  .card-back svg {
     padding: 10px;
   }
 
-  .card-back img,
-  .card-art-img {
+  .card-back img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-    border-radius: 8px;
+    border-radius: 12px;
+  }
+
+  .card-art-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+    display: block;
+    border-radius: 0;
+    transform: scale(1.13);
   }
 
   .card-front {
@@ -1307,7 +1320,7 @@
     border-color: var(--gold);
     display: flex;
     flex-direction: column;
-    padding: 10px;
+    padding: 7px;
   }
 
   .card-frame {
@@ -1325,7 +1338,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 9px 4px;
+    padding: 5px 9px 4px;
     font-family: var(--font-serif);
     font-size: 11px;
     letter-spacing: 0.08em;
@@ -1342,14 +1355,26 @@
     overflow: hidden;
   }
 
+  .card-art-stage.has-img {
+    padding: 0;
+  }
+
+  .card-art-stage.has-img svg {
+    display: none;
+  }
+
   .card-art-stage.is-reversed > * {
     transform: rotate(180deg);
+  }
+
+  .card-art-stage.is-reversed .card-art-img {
+    transform: rotate(180deg) scale(1.13);
   }
 
   .card-art-stage svg {
     width: 100%;
     height: 100%;
-    max-height: 220px;
+    max-height: 240px;
   }
 
   .card-suit-overlay {
@@ -2023,6 +2048,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- CARD_ART_BUNDLE -->
 <script>
 (() => {
   "use strict";
@@ -2818,13 +2844,26 @@
 
   function renderCardFace(card, isReversed) {
     const revClass = isReversed ? " is-reversed" : "";
-    const exactImg = window.CUSTOM_CARD_ART[card.artKey];
+    const slug = card.enShort.toLowerCase().replace(/\s+/g, "_");
+    const siblingImg = resolvedBackAssetUrl ? `assets/cards/${card.artKey}_${slug}.webp` : null;
+    const exactImg = window.CUSTOM_CARD_ART[card.artKey] || siblingImg;
     const suitImg = card.suitKey ? window.CUSTOM_CARD_ART["suit_" + card.suitKey] : null;
-    let artHTML = "";
+    const inner = card.arcana === "major" ? getMajorEmblem(card.majorIndex) : getMinorEmblem(card);
+    const fallbackSvg = `
+      <svg viewBox="0 0 200 208" role="img" aria-label="${card.th} (${card.en})">
+        <rect x="14" y="10" width="172" height="188" rx="86" fill="none" stroke="var(--border-strong)" stroke-width="0.9" opacity="0.75"/>
+        ${inner}
+      </svg>`;
 
+    let hasImg = false;
+    let artHTML = fallbackSvg;
     if (exactImg) {
-      artHTML = `<img class="card-art-img" src="${exactImg}" alt="${card.th} (${card.en})" loading="lazy">`;
+      hasImg = true;
+      const isSibling = exactImg === siblingImg && !window.CUSTOM_CARD_ART[card.artKey];
+      const onErr = isSibling ? ` onerror="this.parentElement.classList.remove('has-img');this.remove();"` : "";
+      artHTML = `<img class="card-art-img" src="${exactImg}" alt="${card.th} (${card.en})" loading="lazy"${onErr}>${isSibling ? fallbackSvg : ""}`;
     } else if (suitImg) {
+      hasImg = true;
       artHTML = `
         <img class="card-art-img" src="${suitImg}" alt="${card.th} (${card.en})" loading="lazy">
         <div class="card-suit-overlay">
@@ -2833,13 +2872,6 @@
             <div style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;margin-top:4px;">${SUITS[card.suitKey].en}</div>
           </div>
         </div>`;
-    } else {
-      const inner = card.arcana === "major" ? getMajorEmblem(card.majorIndex) : getMinorEmblem(card);
-      artHTML = `
-        <svg viewBox="0 0 200 208" role="img" aria-label="${card.th} (${card.en})">
-          <rect x="14" y="10" width="172" height="188" rx="86" fill="none" stroke="var(--border-strong)" stroke-width="0.9" opacity="0.75"/>
-          ${inner}
-        </svg>`;
     }
 
     const arcLabel = card.arcana === "major" ? "MAJOR" : SUITS[card.suitKey].glyph + " " + card.elementTh;
@@ -2849,7 +2881,7 @@
           <span>${card.rankCode}</span>
           <span>${arcLabel}</span>
         </div>
-        <div class="card-art-stage${revClass}">
+        <div class="card-art-stage${hasImg ? " has-img" : ""}${revClass}">
           ${artHTML}
         </div>
         <div class="card-bottom-bar">
