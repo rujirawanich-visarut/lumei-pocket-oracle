@@ -1,2 +1,39 @@
-# lumei-pocket-oracle
-100% offline single-file HTML Tri-System oracle app (Stellium Astrology x I Ching x 78 Tarot) in Kami Paper &amp; Ink style — built for beauty, reflection, and fun.
+# ⟡🌙⟡ Lumei Pocket Oracle
+
+**แอปดูดวง Tri-System แบบไฟล์ `.html` เดียว รันได้ 100% Offline** — ไม่มี backend, ไม่มี CDN, ไม่มี Google Fonts และไม่ส่งข้อมูลออกนอกเครื่อง
+
+ผสาน 3 ระบบในสไตล์ **Kami Paper & Ink**:
+1. **Stellium-lite (โหราศาสตร์):** คำนวณตำแหน่ง Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, North Node และลัคนา (Ascendant) คร่าวๆ ด้วยสูตร Pure JS (Kepler/VSOP-lite) พร้อมวงล้อดวงดาว SVG, Whole Sign Houses, สมดุล 4 ธาตุ และมุมสัมพันธ์เด่น (Major Aspects)
+2. **I Ching (อี้จิง 64 ผัง):** ครบทั้ง 8 Trigrams และ 64 Hexagrams (King Wen sequence) พร้อมเส้นแปรผัน (Moving Line / Yao 1–6) และผังแปรผัน (Transformed Hexagram) วาดด้วย SVG
+3. **Tarot (ไพ่ทาโรต์ 78 ใบ):** ครบทั้ง Major Arcana 22 ใบ และ Minor Arcana 56 ใบ พร้อมคำแปลภาษาไทย (ทั้งหน้าตรงและกลับหัว) ลายเส้น SVG เฉพาะตัว เอฟเฟกต์พลิกไพ่ CSS 3D และกฎปะทะ 5 ข้อ (**5 Interference Rules**)
+
+---
+
+## วิธีใช้งาน (Quick Start)
+
+1. ดาวน์โหลดหรือ clone repo นี้
+2. ดับเบิลคลิกเปิดไฟล์ [`index.html`](./index.html) ด้วยเบราว์เซอร์ใดก็ได้ (Chrome, Safari, Edge, Firefox) — **ใช้งานได้ทันทีแม้ไม่มีอินเทอร์เน็ต**
+3. พิมพ์คำถาม (หรือกดเลือกจากตัวอย่าง), เลือกโหมด **อี้จิง + ทาโรต์** หรือ **Tri-System เต็มชุด**, เลือกโทนคำทำนาย (`Navigator`, `Warm`, `Jungian`) แล้วกด **เสี่ยงทาย (Cast Oracle)**
+
+### ฟีเจอร์หลัก
+- **ธีม Kami Paper & Ink:** สลับได้ระหว่างโหมดกระดาษอุ่น (`Paper`) และหมึกกลางคืน (`Ink`)
+- **ภาษาไทยเป็นหลัก:** มีชื่อไพ่ ราศี และอี้จิงภาษาอังกฤษกำกับ
+- **สุ่มด้วย `crypto.getRandomValues()`** หรือตั้งจิตกรอกเลขเอง (อี้จิง `1–64` / ทาโรต์ `1–78`)
+- **สวิตช์ไพ่กลับหัว (Reversed):** เปิด/ปิดได้ตามต้องการ (เริ่มต้นปิด)
+- **เสียงเอฟเฟกต์ออฟไลน์ (Web Audio API):** สังเคราะห์เสียงกระดิ่งและพลิกไพ่สดในเบราว์เซอร์ (เริ่มต้นปิดเพื่อไม่ให้ตกใจ)
+- **สลับโทนคำทำนายหลังเปิดผลได้ทันที** (`Navigator` / `Warm` / `Jungian`)
+- **ปุ่มคัดลอก Prompt สำหรับ AI** และปุ่มคัดลอกสรุปสั้น
+- **ประวัติในเครื่อง (`localStorage`):** เก็บย้อนหลังได้สูงสุด 20 รายการ พร้อมปุ่มล้างประวัติ (ไม่ส่งข้อมูลไปไหน)
+
+---
+
+## หมายเหตุเรื่องความแม่นยำ & ไลเซนส์
+
+- สูตรคำนวณดวงดาวใน `index.html` เขียนขึ้นใหม่ด้วย Pure JS จากสมการดาราศาสตร์ระดับพื้นฐาน (Kepler/VSOP-lite) มีความคลาดเคลื่อนประมาณ **0.5°–2°** (ไม่ได้ใช้ `pyswisseph` / `swisseph`) จึงสะอาดภายใต้ **MIT License** และเหมาะสำหรับความบันเทิงและการสะท้อนมุมมอง
+- **Warn → Frame → Yield:** แอปนี้สร้างขึ้นเพื่อความบันเทิงและการสำรวจทางเลือก ไม่ใช่คำตัดสินชะตากรรมแบบตายตัว — *"อะไรที่ชอบและเป็นประโยชน์ขอให้หยิบไปปรับใช้ อะไรที่ไม่ตรงขอให้ปล่อยผ่านไปอย่างสบายใจ"*
+
+---
+
+## การสวมรูปไพ่ Custom Tarot (Phase 3 Ready)
+
+ตัวแอปออกแบบช่องสวมรูป (`window.CUSTOM_CARD_ART`) ไว้ล่วงหน้าแล้ว หากต้องการนำภาพไพ่ที่สร้างเอง (เช่น จาก Gemini) มาแทนลายเส้น SVG ดูคู่มือการตั้งชื่อไฟล์ได้ที่ [`assets/cards/README.md`](./assets/cards/README.md)

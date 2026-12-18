@@ -1,0 +1,3143 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumei Pocket Oracle — Tri-System ดูดวงออฟไลน์</title>
+<meta name="description" content="100% offline single-file HTML Tri-System oracle app: Stellium Astrology, I Ching (64), and Tarot (78) in Kami Paper & Ink style.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316263d'/%3E%3Cpath d='M38 14a18 18 0 1 0 12 31A15 15 0 1 1 38 14Z' fill='%23e3b341'/%3E%3C/svg%3E">
+<style>
+  /* ==========================================================================
+     1. KAMI PAPER & INK DESIGN TOKENS (100% Offline, Zero External Assets)
+     ========================================================================== */
+  :root,
+  [data-theme="paper"] {
+    --bg: #f5f4ed;
+    --surface: #faf9f5;
+    --surface-2: #efede3;
+    --ink: #141413;
+    --ink-2: #3d3d3a;
+    --muted: #6b6a64;
+    --accent: #1b365d;
+    --accent-soft: #2d5a8a;
+    --accent-fg: #faf9f5;
+    --gold: #9a7424;
+    --gold-soft: rgba(154, 116, 36, 0.14);
+    --border: #e2dfd3;
+    --border-strong: #c9c4b2;
+    --tag-bg: #e7edf4;
+    --tag-fg: #1b365d;
+    --warn-bg: #f3e8df;
+    --warn-fg: #7a3e16;
+    --card-back-bg: #16263d;
+    --card-back-line: #d6b25e;
+    --fire: #b34a2f;
+    --water: #256186;
+    --air: #526778;
+    --earth: #476b43;
+    --spirit: #6d4c7d;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Thonburi", "Leelawadee UI", "Noto Serif Thai", serif;
+    --font-sans: "Sarabun", "Sukhumvit Set", "Thonburi", "Leelawadee UI", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="ink"] {
+    --bg: #141413;
+    --surface: #1c1c1a;
+    --surface-2: #242421;
+    --ink: #f5f4ed;
+    --ink-2: #d8d5c8;
+    --muted: #939188;
+    --accent: #e3b341;
+    --accent-soft: #f5c558;
+    --accent-fg: #141413;
+    --gold: #e3b341;
+    --gold-soft: rgba(227, 179, 65, 0.14);
+    --border: #30302d;
+    --border-strong: #494842;
+    --tag-bg: #2a271f;
+    --tag-fg: #f0cc72;
+    --warn-bg: #322119;
+    --warn-fg: #f0ad86;
+    --card-back-bg: #101724;
+    --card-back-line: #e3b341;
+    --fire: #e87d5f;
+    --water: #6eb2dc;
+    --air: #9fb6c9;
+    --earth: #83b07c;
+    --spirit: #c19ed4;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15.5px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    min-height: 100vh;
+  }
+
+  /* Subtle paper hairline grain using pure CSS repeating gradient */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image:
+      radial-gradient(circle at 1px 1px, var(--ink) 0.7px, transparent 0);
+    background-size: 24px 24px;
+    z-index: 0;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 20px 64px;
+  }
+
+  /* ==========================================================================
+     2. TOP BAR & MASTHEAD
+     ========================================================================== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 0 14px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .brand-glyph {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    color: var(--gold);
+    background: var(--surface);
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .icon-btn[aria-pressed="true"] {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+    color: var(--ink);
+  }
+
+  .masthead {
+    text-align: center;
+    padding: 34px 12px 26px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .masthead-eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .masthead h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 4.4vw, 38px);
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .masthead p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .divider-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 20px auto 0;
+    max-width: 260px;
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 0.25em;
+  }
+
+  .divider-ornament::before,
+  .divider-ornament::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-strong);
+  }
+
+  /* ==========================================================================
+     3. PANELS & RITUAL FORM
+     ========================================================================== */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 22px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  .field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+
+  .field-hint {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .input,
+  .select,
+  .textarea {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 10px 13px;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .textarea {
+    min-height: 76px;
+    resize: vertical;
+    line-height: 1.55;
+  }
+
+  .input:focus,
+  .select:focus,
+  .textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .sample-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .chip:hover {
+    border-color: var(--gold);
+    color: var(--ink);
+    background: var(--gold-soft);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+  }
+
+  .segmented-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.3;
+    transition: all 0.16s ease;
+  }
+
+  .seg-btn small {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    opacity: 0.85;
+  }
+
+  .seg-btn:hover { color: var(--ink); }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border-strong);
+    font-weight: 600;
+  }
+
+  .sub-box {
+    margin-top: 14px;
+    padding: 16px;
+    background: var(--bg);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .sub-box.hidden,
+  .hidden {
+    display: none !important;
+  }
+
+  .seed-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .seed-row input {
+    text-align: center;
+    font-family: var(--font-mono);
+  }
+
+  .options-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  /* Toggle Switch */
+  .switch-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+
+  .switch-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .switch-track {
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    position: relative;
+    transition: background-color 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--surface);
+    transition: transform 0.2s ease;
+  }
+
+  .switch-input:checked + .switch-track {
+    background: var(--accent);
+  }
+
+  .switch-input:checked + .switch-track::after {
+    transform: translateX(18px);
+  }
+
+  .switch-input:focus-visible + .switch-track {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    appearance: none;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 11px 24px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.16s ease, transform 0.12s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-soft);
+  }
+
+  .btn-primary:active { transform: scale(0.985); }
+
+  .btn-secondary {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 9px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-2);
+    border-color: var(--gold);
+  }
+
+  .btn-danger {
+    color: var(--warn-fg);
+    border-color: var(--warn-bg);
+    background: var(--warn-bg);
+  }
+
+  /* ==========================================================================
+     4. RESULTS: META, ASTROLOGY WHEEL, I CHING
+     ========================================================================== */
+  .results-section {
+    animation: fadeUp 0.35s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .meta-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .meta-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+
+  .meta-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .meta-val {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    word-break: break-word;
+  }
+
+  /* Astrology Layout */
+  .astro-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 370px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .wheel-wrap {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .wheel-wrap svg {
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    display: block;
+  }
+
+  .wheel-caption {
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .triad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .triad-tile {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    text-align: center;
+  }
+
+  .triad-icon {
+    font-size: 18px;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .triad-role {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .triad-sign {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .triad-en {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .planet-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+
+  .planet-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    cursor: default;
+    transition: border-color 0.15s ease;
+  }
+
+  .planet-chip:hover { border-color: var(--gold); }
+
+  .planet-name { font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .planet-pos { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); text-align: right; }
+
+  .element-bars {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .el-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+
+  .el-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  .el-track {
+    height: 5px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .el-fill { height: 100%; border-radius: 999px; }
+
+  .aspect-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .aspect-pill {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--tag-bg);
+    color: var(--tag-fg);
+    border: 1px solid var(--border);
+  }
+
+  /* I Ching Layout */
+  .iching-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    position: relative;
+  }
+
+  .hex-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+
+  .hex-svg-box {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .hex-char {
+    font-size: 28px;
+    line-height: 1;
+    color: var(--gold);
+  }
+
+  .hex-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .hex-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--tag-bg);
+    color: var(--tag-fg);
+    margin-bottom: 6px;
+  }
+
+  .hex-tag.moving {
+    background: var(--gold-soft);
+    color: var(--gold);
+    border: 1px solid var(--gold);
+  }
+
+  .hex-title {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 2px;
+  }
+
+  .hex-en {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .hex-trigrams {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hex-note {
+    font-size: 13.5px;
+    margin: 4px 0;
+    color: var(--ink-2);
+  }
+
+  .hex-note strong { color: var(--ink); }
+
+  /* ==========================================================================
+     5. TAROT 3-CARD 3D FLIP STAGE
+     ========================================================================== */
+  .tarot-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .tarot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .tarot-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .slot-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  .slot-label span {
+    display: block;
+    font-size: 14px;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+
+  .card-scene {
+    width: 100%;
+    max-width: 248px;
+    aspect-ratio: 2 / 3.1;
+    perspective: 1100px;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-align: left;
+  }
+
+  .card-scene:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+    border-radius: 14px;
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .card-scene.is-flipped .card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid var(--border-strong);
+  }
+
+  .card-back {
+    background: var(--card-back-bg);
+    border-color: var(--card-back-line);
+    display: grid;
+    place-items: center;
+    padding: 10px;
+  }
+
+  .card-back img,
+  .card-art-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 8px;
+  }
+
+  .card-front {
+    transform: rotateY(180deg);
+    background: var(--surface);
+    border-color: var(--gold);
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+  }
+
+  .card-frame {
+    flex: 1;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+    position: relative;
+  }
+
+  .card-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 9px 4px;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-art-stage {
+    flex: 1;
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 8px;
+    overflow: hidden;
+  }
+
+  .card-art-stage.is-reversed > * {
+    transform: rotate(180deg);
+  }
+
+  .card-art-stage svg {
+    width: 100%;
+    height: 100%;
+    max-height: 220px;
+  }
+
+  .card-suit-overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle, rgba(20,20,19,0.18), rgba(20,20,19,0.48));
+    color: #faf9f5;
+    padding: 12px;
+  }
+
+  .card-bottom-bar {
+    padding: 7px 8px 8px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .card-name-th {
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .card-name-en {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    margin-top: 1px;
+  }
+
+  .tap-hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .tarot-detail {
+    margin-top: 12px;
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    opacity: 0.45;
+    transition: opacity 0.3s ease;
+  }
+
+  .tarot-detail.revealed { opacity: 1; }
+
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .mini-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+  }
+
+  .mini-badge.reversed {
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+    border-color: var(--warn-fg);
+    font-weight: 600;
+  }
+
+  /* ==========================================================================
+     6. SYNTHESIS & INTERFERENCE RULE
+     ========================================================================== */
+  .rule-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--gold-soft);
+    border: 1px solid var(--gold);
+    margin-bottom: 18px;
+  }
+
+  .rule-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    background: var(--surface);
+    border: 1px solid var(--gold);
+    padding: 4px 8px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .rule-title {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 3px;
+  }
+
+  .rule-desc {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    margin: 0;
+  }
+
+  .narrative-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px 22px;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+
+  .narrative-box h4 {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    color: var(--ink);
+    margin: 0 0 10px;
+  }
+
+  .narrative-box p { margin: 0 0 12px; }
+
+  .narrative-box ul {
+    margin: 0 0 14px;
+    padding-left: 20px;
+  }
+
+  .narrative-box li { margin-bottom: 8px; }
+
+  .narrative-box strong { color: var(--ink); }
+
+  .narrative-quote {
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    border-left: 3px solid var(--gold);
+    background: var(--surface);
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--ink);
+    font-size: 14.5px;
+  }
+
+  .action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+
+  .action-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ==========================================================================
+     7. HISTORY MODAL, TOAST & FOOTER
+     ========================================================================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 15, 14, 0.56);
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    z-index: 50;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 560px;
+    max-height: 80vh;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-head h3 {
+    font-family: var(--font-serif);
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .modal-body {
+    padding: 14px 18px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .history-item {
+    width: 100%;
+    text-align: left;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    transition: border-color 0.15s ease;
+  }
+
+  .history-item:hover { border-color: var(--gold); }
+
+  .history-q { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+  .history-meta { font-size: 12px; color: var(--muted); }
+
+  .modal-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    gap: 8px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .footer-note {
+    margin-top: 38px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .footer-note strong { color: var(--ink-2); }
+
+  /* ==========================================================================
+     8. RESPONSIVE
+     ========================================================================== */
+  @media (max-width: 820px) {
+    .astro-grid,
+    .iching-grid,
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+    .meta-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tarot-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .card-scene { max-width: 240px; }
+  }
+
+  @media (max-width: 540px) {
+    .app-shell { padding: 0 14px 48px; }
+    .panel { padding: 18px 15px; }
+    .form-grid-3 { grid-template-columns: 1fr; }
+    .segmented-3 { grid-template-columns: 1fr; }
+    .planet-list { grid-template-columns: 1fr; }
+    .element-bars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hex-card { flex-direction: column; align-items: stretch; }
+    .hex-svg-box { flex-direction: row; justify-content: center; gap: 14px; }
+    .meta-strip { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <a href="#top" class="brand" id="top" aria-label="Lumei Pocket Oracle">
+        <span class="brand-glyph" aria-hidden="true">🌙</span>
+        <div>
+          <div class="brand-title">Lumei Pocket Oracle</div>
+          <div class="brand-sub">Tri-System &middot; 100% Offline</div>
+        </div>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btnSound" aria-pressed="false" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <span id="soundIcon" aria-hidden="true">🔇</span>
+          <span id="soundLabel">เสียง: ปิด</span>
+        </button>
+        <button type="button" class="icon-btn" id="btnHistory" title="ดูประวัติการเสี่ยงทายในเครื่อง">
+          <span aria-hidden="true">◷</span>
+          <span>ประวัติ (<span id="historyCount">0</span>)</span>
+        </button>
+        <button type="button" class="icon-btn" id="btnTheme" aria-pressed="false" title="สลับธีม Paper / Ink">
+          <span id="themeIcon" aria-hidden="true">◐</span>
+          <span id="themeLabel">ธีม: Paper</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MASTHEAD -->
+    <section class="masthead">
+      <div class="masthead-eyebrow">⟡🌙⟡ Stellium &times; I Ching 64 &times; Tarot 78</div>
+      <h1>กระจกสะท้อนจังหวะและทางเลือก</h1>
+      <p>ผสานดวงดาว อี้จิง และไพ่ทาโรต์ครบสำรับในไฟล์เดียว ทำงานแบบออฟไลน์ 100% บนเครื่องของคุณ</p>
+      <div class="divider-ornament" aria-hidden="true">✦ ✦ ✦</div>
+    </section>
+
+    <!-- RITUAL FORM -->
+    <main>
+      <section class="panel" id="ritualPanel" aria-label="ตั้งคำถามและเสี่ยงทาย">
+        <div class="panel-header">
+          <h2 class="panel-title">1. ตั้งจิตและเลือกโหมด</h2>
+          <span class="panel-sub">Inquiry &amp; Ritual Setup</span>
+        </div>
+
+        <form id="oracleForm" novalidate>
+          <div>
+            <label class="field-label" for="queryInput">
+              <span>คำถามหรือเรื่องที่อยากสะท้อนมุมมอง</span>
+              <span class="field-hint">ไม่บังคับ — เว้นว่างได้</span>
+            </label>
+            <textarea class="textarea" id="queryInput" placeholder="เช่น ช่วงนี้ควรลุยโปรเจกต์ใหม่เลย หรือค่อยๆ วางรากฐานก่อนดี?"></textarea>
+            <div class="sample-chips" aria-label="ตัวอย่างคำถาม">
+              <button type="button" class="chip" data-sample="ภาพรวมพลังงานและจังหวะชีวิตช่วงนี้เป็นอย่างไร?">ภาพรวมช่วงนี้</button>
+              <button type="button" class="chip" data-sample="โปรเจกต์ที่กำลังคิดอยู่ ควรเริ่มลงมือเลยหรือรอจังหวะก่อน?">งาน / โปรเจกต์ใหม่</button>
+              <button type="button" class="chip" data-sample="เรื่องที่ลังเลอยู่ตอนนี้ มีมุมไหนที่ฉันยังมองข้ามไปไหม?">ช่วยตัดสินใจ</button>
+              <button type="button" class="chip" data-sample="พลังงานประจำวันนี้ อยากให้ฉันโฟกัสและปล่อยวางเรื่องอะไร?">เช็กพลังวันนี้</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <div class="field-label"><span>รูปแบบการดูดวง</span></div>
+              <div class="segmented" role="group" aria-label="เลือกรูปแบบการดูดวง">
+                <button type="button" class="seg-btn active" data-mode="quick">
+                  อี้จิง + ทาโรต์
+                  <small>เร็ว ไม่ต้องใส่วันเกิด</small>
+                </button>
+                <button type="button" class="seg-btn" data-mode="tri">
+                  Tri-System เต็มชุด
+                  <small>+ ผูกดวงดาว Stellium</small>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="field-label"><span>วิธีสุ่มตัวเลข</span></div>
+              <div class="segmented" role="group" aria-label="เลือกวิธีสุ่ม">
+                <button type="button" class="seg-btn active" data-seed="random">
+                  สุ่มอัตโนมัติ
+                  <small>crypto.getRandomValues</small>
+                </button>
+                <button type="button" class="seg-btn" data-seed="manual">
+                  ตั้งจิตกรอกเลขเอง
+                  <small>อี้จิง 1–64 / ทาโรต์ 1–78</small>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Birth Info (Tri-System mode) -->
+          <div class="sub-box hidden" id="birthBox">
+            <div class="field-label">
+              <span>ข้อมูลเกิดสำหรับผูกดวงดาวคร่าวๆ (Birth Data)</span>
+              <span class="field-hint">คำนวณในเครื่องเท่านั้น ไม่ส่งออก</span>
+            </div>
+            <div class="form-grid-3">
+              <div>
+                <label class="field-label" for="birthDate"><span>วัน-เดือน-ปีเกิด (ค.ศ.)</span></label>
+                <input type="date" class="input" id="birthDate" value="1992-08-15">
+              </div>
+              <div>
+                <label class="field-label" for="birthTime"><span>เวลาเกิด (24 ชม.)</span></label>
+                <input type="time" class="input" id="birthTime" value="09:30">
+              </div>
+              <div>
+                <label class="field-label" for="birthCity"><span>เมือง / จังหวัดเกิด</span></label>
+                <select class="select" id="birthCity"></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual Seeds -->
+          <div class="sub-box hidden" id="manualSeedBox">
+            <div class="form-grid" style="margin-top:0;">
+              <div>
+                <div class="field-label">
+                  <span>เลขอี้จิง 3 ตัว (1–64)</span>
+                  <span class="field-hint">หลัก / เส้นแปรผัน / ปลายทาง</span>
+                </div>
+                <div class="seed-row">
+                  <input type="number" class="input" id="ic1" min="1" max="64" placeholder="1–64" aria-label="เลขอี้จิงตัวที่ 1">
+                  <input type="number" class="input" id="ic2" min="1" max="64" placeholder="1–64" aria-label="เลขอี้จิงตัวที่ 2">
+                  <input type="number" class="input" id="ic3" min="1" max="64" placeholder="1–64" aria-label="เลขอี้จิงตัวที่ 3">
+                </div>
+              </div>
+              <div>
+                <div class="field-label">
+                  <span>เลขทาโรต์ 3 ตัว (1–78)</span>
+                  <span class="field-hint">สถานการณ์ / เงา / คำแนะนำ</span>
+                </div>
+                <div class="seed-row">
+                  <input type="number" class="input" id="tc1" min="1" max="78" placeholder="1–78" aria-label="เลขทาโรต์ตัวที่ 1">
+                  <input type="number" class="input" id="tc2" min="1" max="78" placeholder="1–78" aria-label="เลขทาโรต์ตัวที่ 2">
+                  <input type="number" class="input" id="tc3" min="1" max="78" placeholder="1–78" aria-label="เลขทาโรต์ตัวที่ 3">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;">
+            <div class="field-label">
+              <span>โทนการอ่านคำทำนาย (Persona)</span>
+              <span class="field-hint">สลับดูภายหลังได้โดยไม่ต้องเสี่ยงทายใหม่</span>
+            </div>
+            <div class="segmented segmented-3" role="group" aria-label="เลือกโทนการอ่าน">
+              <button type="button" class="seg-btn active" data-persona="navigator">
+                🧭 Navigator
+                <small>กลยุทธ์ จังหวะ &amp; ทางเลือก</small>
+              </button>
+              <button type="button" class="seg-btn" data-persona="warm">
+                🌸 Warm
+                <small>อบอุ่น ฮีลใจ &amp; ประคองพลัง</small>
+              </button>
+              <button type="button" class="seg-btn" data-persona="jungian">
+                🪞 Jungian
+                <small>จิตวิทยา เงา &amp; สัญลักษณ์</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="options-bar">
+            <label class="switch-wrap" for="toggleReversed">
+              <input type="checkbox" class="switch-input" id="toggleReversed">
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>อนุญาตไพ่กลับหัว (Reversed Cards)</span>
+            </label>
+
+            <button type="submit" class="btn-primary" id="btnCast">
+              <span aria-hidden="true">✦</span>
+              <span>เสี่ยงทาย (Cast Oracle)</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- RESULTS -->
+      <section class="results-section hidden" id="resultsSection" aria-live="polite">
+        <div class="meta-strip" id="metaStrip"></div>
+
+        <!-- Astrology Panel -->
+        <section class="panel hidden" id="astroPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">☀ วงล้อดวงดาว (Stellium-lite)</h2>
+            <span class="panel-sub" id="astroSubtitle">Kepler/VSOP-lite &middot; Whole Sign Houses</span>
+          </div>
+          <div class="astro-grid">
+            <div class="wheel-wrap">
+              <div id="natalWheelMount" style="width:100%;display:grid;place-items:center;"></div>
+              <div class="wheel-caption">คำนวณออฟไลน์ด้วยสูตร Kepler/VSOP-lite (คลาดเคลื่อน ~0.5&deg;&ndash;2&deg;) เพื่อความบันเทิงและสะท้อนมุมมอง</div>
+            </div>
+            <div>
+              <div class="triad-grid" id="triadGrid"></div>
+              <div class="planet-list" id="planetList"></div>
+              <div class="field-label" style="margin-bottom:6px;"><span>สมดุลธาตุ (Element Balance)</span></div>
+              <div class="element-bars" id="elementBars"></div>
+              <div class="field-label" style="margin-bottom:6px;"><span>มุมสัมพันธ์เด่น (Major Aspects)</span></div>
+              <div class="aspect-list" id="aspectList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- I Ching Panel -->
+        <section class="panel" id="ichingPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">䷀ อี้จิง (I Ching 6-Line Vector)</h2>
+            <span class="panel-sub" id="ichingSubtitle">64 Hexagrams &middot; King Wen Sequence</span>
+          </div>
+          <div class="iching-grid" id="ichingGrid"></div>
+        </section>
+
+        <!-- Tarot Panel -->
+        <section class="panel" id="tarotPanel">
+          <div class="panel-header">
+            <div class="tarot-toolbar">
+              <div>
+                <h2 class="panel-title">✧ ไพ่ทาโรต์ 3 ใบ (Tarot 78 Spread)</h2>
+                <span class="panel-sub">แตะที่ไพ่ทีละใบเพื่อพลิกเปิด หรือกดปุ่มเปิดทั้งหมด</span>
+              </div>
+              <button type="button" class="btn-secondary" id="btnRevealAll">เปิดไพ่ทั้งหมด</button>
+            </div>
+          </div>
+          <div class="tarot-grid" id="tarotGrid"></div>
+        </section>
+
+        <!-- Synthesis Panel -->
+        <section class="panel" id="synthesisPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">⟡ บทสรุปสังเคราะห์ (Tri-System Synthesis)</h2>
+            <div class="segmented segmented-3" style="max-width:340px;width:100%;" role="group" aria-label="สลับโทนคำทำนาย">
+              <button type="button" class="seg-btn" data-live-persona="navigator">🧭 Navigator</button>
+              <button type="button" class="seg-btn" data-live-persona="warm">🌸 Warm</button>
+              <button type="button" class="seg-btn" data-live-persona="jungian">🪞 Jungian</button>
+            </div>
+          </div>
+          <div id="ruleBannerMount"></div>
+          <div class="narrative-box" id="narrativeBox"></div>
+          <div class="action-row">
+            <div class="action-group">
+              <button type="button" class="btn-secondary" id="btnCopyPrompt">คัดลอก Prompt สำหรับ AI</button>
+              <button type="button" class="btn-secondary" id="btnCopySummary">คัดลอกสรุปสั้น</button>
+            </div>
+            <button type="button" class="btn-primary" id="btnCastAgain">เสี่ยงทายใหม่</button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      <strong>Warn &rarr; Frame &rarr; Yield:</strong> แอปนี้ทำงานแบบ <strong>ออฟไลน์ 100%</strong> เพื่อความบันเทิงและการสะท้อนมุมมอง ไม่ใช่คำตัดสินชะตากรรมแบบตายตัว &mdash; <em>&ldquo;อะไรที่ชอบและเป็นประโยชน์ขอให้หยิบไปปรับใช้ อะไรที่ไม่ตรงขอให้ปล่อยผ่านไปอย่างสบายใจ&rdquo;</em><br>
+      Lumei Pocket Oracle &middot; MIT License &middot; Pure JS / Inline SVG (No external CDN or API calls)
+    </footer>
+  </div>
+
+  <!-- HISTORY MODAL -->
+  <div class="modal-backdrop hidden" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="historyModalTitle">ประวัติการเสี่ยงทาย (ในเครื่องนี้)</h3>
+        <button type="button" class="icon-btn" id="btnCloseHistory" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <div class="modal-body" id="historyList"></div>
+      <div class="modal-foot">
+        <span class="field-hint">เก็บเฉพาะใน localStorage ของเบราว์เซอร์นี้ (สูงสุด 20 รายการ)</span>
+        <button type="button" class="btn-secondary btn-danger" id="btnClearHistory">ล้างประวัติ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ==========================================================================
+     CUSTOM CARD PACK HOOK (Phase 3 ready)
+     --------------------------------------------------------------------------
+     Populate keys before/after this script via build packer or inline script:
+       - "back"                       : Card back image
+       - "00" .. "21"                 : Major Arcana (0 The Fool .. XXI The World)
+       - "22" .. "77"                 : Minor Arcana (Wands, Cups, Swords, Pentacles)
+       - "suit_wands" | "suit_cups" |
+         "suit_swords" | "suit_pentacles" : Optional background for all 14 cards in a suit
+     Values can be base64 data URIs ("data:image/webp;base64,...") or relative paths.
+     If a key is absent, the app renders bespoke inline SVG artwork automatically.
+     ========================================================================== */
+  window.CUSTOM_CARD_ART = window.CUSTOM_CARD_ART || {};
+
+  /* ==========================================================================
+     1. OFFLINE DATASETS (CITIES, ZODIAC, I CHING 64, TAROT 78, RULES)
+     ========================================================================== */
+  const OFFLINE_CITIES = [
+    { id: "bangkok", label: "กรุงเทพมหานคร (Bangkok)", lat: 13.7563, lon: 100.5018, tz: 7 },
+    { id: "chiangmai", label: "เชียงใหม่ (Chiang Mai)", lat: 18.7883, lon: 98.9853, tz: 7 },
+    { id: "chiangrai", label: "เชียงราย (Chiang Rai)", lat: 19.9105, lon: 99.8406, tz: 7 },
+    { id: "khonkaen", label: "ขอนแก่น (Khon Kaen)", lat: 16.4322, lon: 102.8236, tz: 7 },
+    { id: "korat", label: "นครราชสีมา (Nakhon Ratchasima)", lat: 14.9799, lon: 102.0978, tz: 7 },
+    { id: "udon", label: "อุดรธานี (Udon Thani)", lat: 17.4138, lon: 102.7872, tz: 7 },
+    { id: "ubon", label: "อุบลราชธานี (Ubon Ratchathani)", lat: 15.2287, lon: 104.8564, tz: 7 },
+    { id: "chonburi", label: "ชลบุรี / พัทยา (Chonburi)", lat: 13.3611, lon: 100.9847, tz: 7 },
+    { id: "rayong", label: "ระยอง (Rayong)", lat: 12.6814, lon: 101.2816, tz: 7 },
+    { id: "ayutthaya", label: "พระนครศรีอยุธยา (Ayutthaya)", lat: 14.3532, lon: 100.5684, tz: 7 },
+    { id: "phitsanulok", label: "พิษณุโลก (Phitsanulok)", lat: 16.8211, lon: 100.2659, tz: 7 },
+    { id: "surat", label: "สุราษฎร์ธานี (Surat Thani)", lat: 9.1382, lon: 99.3217, tz: 7 },
+    { id: "phuket", label: "ภูเก็ต (Phuket)", lat: 7.8804, lon: 98.3923, tz: 7 },
+    { id: "hatyai", label: "สงขลา / หาดใหญ่ (Hat Yai)", lat: 7.0086, lon: 100.4747, tz: 7 },
+    { id: "singapore", label: "สิงคโปร์ (Singapore)", lat: 1.3521, lon: 103.8198, tz: 8 },
+    { id: "kl", label: "กัวลาลัมเปอร์ (Kuala Lumpur)", lat: 3.1390, lon: 101.6869, tz: 8 },
+    { id: "hongkong", label: "ฮ่องกง (Hong Kong)", lat: 22.3193, lon: 114.1694, tz: 8 },
+    { id: "taipei", label: "ไทเป (Taipei)", lat: 25.0330, lon: 121.5654, tz: 8 },
+    { id: "tokyo", label: "โตเกียว (Tokyo)", lat: 35.6762, lon: 139.6503, tz: 9 },
+    { id: "seoul", label: "โซล (Seoul)", lat: 37.5665, lon: 126.9780, tz: 9 },
+    { id: "sydney", label: "ซิดนีย์ (Sydney)", lat: -33.8688, lon: 151.2093, tz: 10 },
+    { id: "london", label: "ลอนดอน (London)", lat: 51.5074, lon: -0.1278, tz: 0 },
+    { id: "paris", label: "ปารีส (Paris)", lat: 48.8566, lon: 2.3522, tz: 1 },
+    { id: "newyork", label: "นิวยอร์ก (New York)", lat: 40.7128, lon: -74.0060, tz: -5 },
+    { id: "sf", label: "ซานฟรานซิสโก (San Francisco)", lat: 37.7749, lon: -122.4194, tz: -8 }
+  ];
+
+  const ELEMENTS = {
+    Fire: { th: "ไฟ", en: "Fire", color: "var(--fire)" },
+    Earth: { th: "ดิน", en: "Earth", color: "var(--earth)" },
+    Air: { th: "ลม", en: "Air", color: "var(--air)" },
+    Water: { th: "น้ำ", en: "Water", color: "var(--water)" }
+  };
+
+  const ZODIAC = [
+    { en: "Aries", th: "เมษ", glyph: "♈", element: "Fire" },
+    { en: "Taurus", th: "พฤษภ", glyph: "♉", element: "Earth" },
+    { en: "Gemini", th: "เมถุน", glyph: "♊", element: "Air" },
+    { en: "Cancer", th: "กรกฎ", glyph: "♋", element: "Water" },
+    { en: "Leo", th: "สิงห์", glyph: "♌", element: "Fire" },
+    { en: "Virgo", th: "กันย์", glyph: "♍", element: "Earth" },
+    { en: "Libra", th: "ตุล", glyph: "♎", element: "Air" },
+    { en: "Scorpio", th: "พิจิก", glyph: "♏", element: "Water" },
+    { en: "Sagittarius", th: "ธนู", glyph: "♐", element: "Fire" },
+    { en: "Capricorn", th: "มังกร", glyph: "♑", element: "Earth" },
+    { en: "Aquarius", th: "กุมภ์", glyph: "♒", element: "Air" },
+    { en: "Pisces", th: "มีน", glyph: "♓", element: "Water" }
+  ];
+
+  // 8 Trigrams: bin is bottom-to-top (Yao 1, 2, 3)
+  const TRIGRAMS = {
+    "Chien": { bin: "111", glyph: "☰", zh: "乾", en: "Heaven", th: "ฟ้า" },
+    "Kun":   { bin: "000", glyph: "☷", zh: "坤", en: "Earth", th: "ดิน" },
+    "Chen":  { bin: "100", glyph: "☳", zh: "震", en: "Thunder", th: "สายฟ้า" },
+    "Kan":   { bin: "010", glyph: "☵", zh: "坎", en: "Water", th: "น้ำ" },
+    "Ken":   { bin: "001", glyph: "☶", zh: "艮", en: "Mountain", th: "ภูเขา" },
+    "Sun":   { bin: "011", glyph: "☴", zh: "巽", en: "Wind", th: "ลม/ไม้" },
+    "Li":    { bin: "101", glyph: "☲", zh: "離", en: "Fire", th: "ไฟ" },
+    "Tui":   { bin: "110", glyph: "☱", zh: "兌", en: "Lake", th: "บึง" }
+  };
+
+  // 64 King Wen Hexagrams: [n, zh, en, th, upper, lower, polarity, riskTh, taskTh]
+  // polarity: "active" | "still" | "balanced" | "pivot" | "block"
+  const HEX_RAW = [
+    [1,"乾","Ch'ien (The Creative)","ฟ้าเหนือฟ้า · พลังสร้างสรรค์","Chien","Chien","active","อีโก้พุ่งหรือเร่งเครื่องเกินจังหวะ","ริเริ่มอย่างมีสติ ใช้พลังสร้างสรรค์โดยไม่ยึดติดตัวตน"],
+    [2,"坤","K'un (The Receptive)","ดินเหนือดิน · การรองรับ","Kun","Kun","still","เฉื่อยชาหรือรอจนเกินพอดี","วางรากฐานให้มั่นคง เปิดใจรับฟังและสนับสนุนอย่างพอเหมาะ"],
+    [3,"屯","Chun (Difficulty at Beginning)","น้ำเหนือสายฟ้า · จุดเริ่มต้นที่ขลุกขลัก","Kan","Chen","block","ใจร้อนอยากเห็นผลเร็วตั้งแต่ก้าวแรก","ค่อยๆ วางโครงสร้างทีละชิ้น อย่าเพิ่งฝืนเร่ง"],
+    [4,"蒙","Meng (Youthful Folly)","ภูเขาเหนือน้ำ · ความไม่รู้เยาว์วัย","Ken","Kan","still","ด่วนสรุปทั้งที่ข้อมูลยังไม่ครบ","ถามคำถามให้ตรงจุด เรียนรู้จากผู้รู้หรือหลักฐานจริง"],
+    [5,"需","Hsu (Waiting)","น้ำเหนือฟ้า · การรอคอยอย่างมีสติ","Kan","Chien","still","กระสับกระส่ายหรือฝืนข้ามขั้นตอน","รอจังหวะที่สุกงอมพร้อมเติมพลังและเตรียมความพร้อม"],
+    [6,"訟","Sung (Conflict)","ฟ้าเหนือน้ำ · ความขัดแย้ง","Chien","Kan","block","ดึงดันเอาชนะด้วยอารมณ์","พักการปะทะ ถอยมาไกล่เกลี่ยหรือหาจุดร่วมที่เป็นธรรม"],
+    [7,"師","Shih (The Army)","ดินเหนือน้ำ · ระเบียบและกองทัพ","Kun","Kan","active","ใช้อำนาจแข็งกร้าวเกินเหตุ","จัดวินัย โฟกัสเป้าหมายเดียว และนำทีมด้วยความชัดเจน"],
+    [8,"比","Pi (Holding Together)","น้ำเหนือดิน · การรวมพลัง","Kan","Kun","balanced","ผูกพันกับพันธมิตรที่ไม่ตรงเป้าหมาย","จับมือกับคนที่ไว้ใจได้และมีทิศทางเดียวกัน"],
+    [9,"小畜","Hsiao Ch'u (Small Taming)","ลมเหนือฟ้า · การสะสมทีละน้อย","Sun","Chien","still","พลังกระจัดกระจายจากเรื่องจุกจิก","ปรับรายละเอียดเล็กๆ อย่างต่อเนื่อง ผลใหญ่จะค่อยๆ ตามมา"],
+    [10,"履","Lu (Treading)","ฟ้าเหนือบึง · การก้าวอย่างระมัดระวัง","Chien","Tui","balanced","ประมาทหรือพูดตรงจนเสียจังหวะ","เดินเกมด้วยความสุภาพ สุขุม และรู้กาลเทศะ"],
+    [11,"泰","T'ai (Peace)","ดินเหนือฟ้า · ความราบรื่นกลมกลืน","Kun","Chien","active","ชะล่าใจเพราะทุกอย่างดูง่าย","ใช้ช่วงจังหวะเปิดนี้ต่อยอดและรักษาความสมดุลให้ไหลลื่น"],
+    [12,"否","P'i (Standstill)","ฟ้าเหนือดิน · ภาวะชะงักงัน","Chien","Kun","block","ฝืนดันประตูที่ยังล็อกอยู่","ชะลอการรุกภายนอก หันกลับมาจัดระเบียบและซ่อมภายใน"],
+    [13,"同人","T'ung Jen (Fellowship)","ฟ้าเหนือไฟ · มิตรภาพและอุดมการณ์","Chien","Li","active","แบ่งพรรคแบ่งพวกหรืออคติในกลุ่ม","เปิดพื้นที่สื่อสารอย่างโปร่งใส รวมคนด้วยเป้าหมายร่วม"],
+    [14,"大有","Ta Yu (Great Possession)","ไฟเหนือฟ้า · ความอุดมสมบูรณ์","Li","Chien","active","ใช้ทรัพยากรเกินตัวหรือหลงระเริง","แบ่งปันคุณค่าและบริหารสิ่งที่มีด้วยความถ่อมตน"],
+    [15,"謙","Ch'ien (Humility)","ดินเหนือภูเขา · ความอ่อนน้อม","Kun","Ken","balanced","กดตัวเองต่ำเกินไปหรือถือตัวเงียบๆ","ลดความเย่อหยิ่ง ปล่อยให้ผลงานพูดแทนอย่างสมดุล"],
+    [16,"豫","Yu (Enthusiasm)","สายฟ้าเหนือดิน · ความกระตือรือร้น","Chen","Kun","active","ตื่นเต้นเกินเหตุจนลืมเช็กขอบเขต","ใช้แรงบันดาลใจขับเคลื่อนควบคู่กับแผนสำรองที่จับต้องได้"],
+    [17,"隨","Sui (Following)","บึงเหนือสายฟ้า · การไหลตามจังหวะ","Tui","Chen","balanced","คล้อยตามคนอื่นโดยไม่คิดเอง","ปรับตัวให้เข้ากับกระแสธรรมชาติในเรื่องที่สอดคล้องกับคุณ"],
+    [18,"蠱","Ku (Work on What Has Been Spoiled)","ภูเขาเหนือลม · การซ่อมแซมรากเหง้า","Ken","Sun","pivot","ซุกปัญหาเก่าไว้ใต้พรม","กล้าสะสางหนี้ค้างคาหรือระบบเดิมที่ผุพังให้สะอาด"],
+    [19,"臨","Lin (Approach)","ดินเหนือบึง · โอกาสที่ใกล้เข้ามา","Kun","Tui","active","ฉลองก่อนงานเสร็จ","ต้อนรับโอกาสใหม่ด้วยการเตรียมรับมือที่รอบคอบ"],
+    [20,"觀","Kuan (Contemplation)","ลมเหนือดิน · การเฝ้าสังเกต","Sun","Kun","still","คิดวนจนไม่กล้าลงมือหรือหวาดระแวง","ถอยขึ้นมุมสูง มองภาพรวมแบบไม่ตัดสินก่อนเลือกทาง"],
+    [21,"噬嗑","Shih Ho (Biting Through)","ไฟเหนือสายฟ้า · การกัดฟันฝ่าอุปสรรค","Li","Chen","active","ปล่อยให้ความคลุมเครือยืดเยื้อ","ตัดสินใจอย่างเด็ดขาดและจัดการตอที่ขวางทางตรงๆ"],
+    [22,"賁","Pi (Grace)","ภูเขาเหนือไฟ · ความงามและเปลือกนอก","Ken","Li","balanced","แต่งหน้าเปลือกนอกจนลืมแก่น","เก็บรายละเอียดให้น่ามองโดยไม่ละทิ้งสาระสำคัญ"],
+    [23,"剝","Po (Splitting Apart)","ภูเขาเหนือดิน · การผุกร่อนเสื่อมสลาย","Ken","Kun","block","พยายามกอดสิ่งเก่าที่หมดอายุไว้แน่น","ยอมรับการคลี่คลาย รักษาแก่นสำคัญแล้วรอวันเริ่มใหม่"],
+    [24,"復","Fu (Return)","ดินเหนือสายฟ้า · จุดหวนคืน","Kun","Chen","pivot","เร่งฟื้นตัวเร็วเกินกว่ากำลัง","ค่อยๆ กลับมาตั้งหลักที่จุดสมดุล ทีละก้าวเล็กๆ"],
+    [25,"無妄","Wu Wang (Innocence)","ฟ้าเหนือสายฟ้า · ความบริสุทธิ์ใจ","Chien","Chen","balanced","แอบซ่อนวาระหรือคาดหวังผลเกินจริง","ลงมือทำด้วยความจริงใจ ตรงไปตรงมา ไม่ซับซ้อน"],
+    [26,"大畜","Ta Ch'u (Great Taming)","ภูเขาเหนือฟ้า · การกักเก็บพลังใหญ่","Ken","Chien","still","ปล่อยพลังออกก่อนเวลาหรือแผ่ขยายเร็วไป","สะสมความรู้ ทักษะ และแรงไว้ให้เต็มก่อนปล่อยหมัดเด็ด"],
+    [27,"頤","I (Nourishment)","ภูเขาเหนือสายฟ้า · การบำรุงหล่อเลี้ยง","Ken","Chen","still","รับข้อมูลหรือความสัมพันธ์ที่เป็นพิษ","เลือกเสพ เลือกพัก และระวังคำพูดที่ส่งออกไป"],
+    [28,"大過","Ta Kuo (Preponderance of the Great)","บึงเหนือลม · แบกน้ำหนักเกินพิกัด","Tui","Sun","pivot","ฝืนรับภาระหนักจนโครงสร้างโค้งงอ","กล้าปรับโครงสร้างครั้งใหญ่หรือวางของที่ไม่จำเป็นลง"],
+    [29,"坎","K'an (The Abysmal)","น้ำเหนือน้ำ · หุบเหวน้ำลึก","Kan","Kan","block","ตื่นตระหนกเมื่อเจอคลื่นซ้อนคลื่น","ไหลผ่านความไม่แน่นอนอย่างซื่อตรงและนิ่งสงบ"],
+    [30,"離","Li (The Clinging)","ไฟเหนือไฟ · เปลวไฟและความกระจ่าง","Li","Li","active","หลงแสงสีหรือยึดติดแหล่งพึ่งพิงผิดจุด","ยึดเกาะความจริงและคุณค่าที่สว่างไสวจากภายใน"],
+    [31,"咸","Hsien (Influence)","บึงเหนือภูเขา · แรงดึงดูดและสัมผัส","Tui","Ken","balanced","ตอบสนองตามอารมณ์วูบวาบ","เปิดใจรับฟังอย่างนุ่มนวลและปล่อยให้ความเชื่อมโยงเกิดเอง"],
+    [32,"恆","Heng (Duration)","สายฟ้าเหนือลม · ความสม่ำเสมอ","Chen","Sun","balanced","เปลี่ยนใจบ่อยหรือยึดติดแบบไม่ยืดหยุ่น","รักษาจังหวะและวินัยระยะยาวอย่างคงเส้นคงวา"],
+    [33,"遁","Tun (Retreat)","ฟ้าเหนือภูเขา · การถอยเชิงกลยุทธ์","Chien","Ken","still","ดื้อปะทะในสนามที่ไม่คุ้ม","ถอยอย่างมีศักดิ์ศรีเพื่อรักษากำลังและมองเกมใหม่"],
+    [34,"大壯","Ta Chuang (Great Power)","สายฟ้าเหนือฟ้า · พลังอันเกรียงไกร","Chen","Chien","active","ใช้กำลังบีบคั้นเกินขอบเขต","คุมพลังที่มีให้เฉียบคมและใช้ในทางที่ถูกต้อง"],
+    [35,"晉","Chin (Progress)","ไฟเหนือดิน · ความก้าวหน้า","Li","Kun","active","เปิดเผยแผนเร็วเกินไปจนเสียเปรียบ","เดินหน้าอย่างมั่นคงและเปิดรับแสงสว่างแห่งโอกาส"],
+    [36,"明夷","Ming I (Darkening of the Light)","ดินเหนือไฟ · การซ่อนประกายแสง","Kun","Li","still","ฝืนโชว์จุดแข็งในสภาพแวดล้อมที่ไม่เอื้อ","เก็บความสว่างไว้ข้างใน อดทนและปกป้องพลังของตัวเอง"],
+    [37,"家人","Chia Jen (The Family)","ลมเหนือไฟ · ครอบครัวและบ้านในใจ","Sun","Li","balanced","ยึดติดบทบาทเดิมจนคุยกันไม่รู้เรื่อง","ดูแลคนใกล้ตัวและจัดระบบบ้าน/ทีมให้อบอุ่นชัดเจน"],
+    [38,"睽","K'uei (Opposition)","ไฟเหนือบึง · ความแตกต่างตรงข้าม","Li","Tui","block","จ้องจับผิดความต่างจนแตกหัก","เคารพมุมมองที่ต่างกันและหาจุดร่วมในเรื่องเล็กๆ ก่อน"],
+    [39,"蹇","Chien (Obstruction)","น้ำเหนือภูเขา · อุปสรรคเบื้องหน้า","Kan","Ken","block","เอาหัวชนกำแพงซ้ำๆ","หยุดพัก หันสำรวจตัวเอง และปรึกษาคนช่วยหาทางอ้อม"],
+    [40,"解","Hsieh (Deliverance)","สายฟ้าเหนือน้ำ · การคลี่คลาย","Chen","Kan","pivot","กอดความแค้นหรือความเครียดเก่าไว้","ปลดปล่อยปมที่ค้างคาแล้วรีบเดินต่ออย่างเบาสบาย"],
+    [41,"損","Sun (Decrease)","ภูเขาเหนือบึง · การตัดทอนเพื่อเบาสบาย","Ken","Tui","still","เสียดายของไม่จำเป็นจนแบกพะรุงพะรัง","ตัดสิ่งเกินจำเป็นออกเพื่อให้แก่นแท้แข็งแรงขึ้น"],
+    [42,"益","I (Increase)","ลมเหนือสายฟ้า · การงอกเงยเพิ่มพูน","Sun","Chen","active","เก็บผลประโยชน์ไว้คนเดียว","จังหวะดีสำหรับการลงทุนในสิ่งที่ยั่งยืนและแบ่งปัน"],
+    [43,"夬","Kuai (Breakthrough)","บึงเหนือฟ้า · การทะลุทะลวง","Tui","Chien","active","ลังเลหรือประนีประนอมกับสิ่งที่ผิด","สื่อสารตรงไปตรงมาอย่างสงบและตัดสินใจให้เด็ดขาด"],
+    [44,"姤","Kou (Coming to Meet)","ฟ้าเหนือลม · การเผชิญหน้ากะทันหัน","Chien","Sun","pivot","ปล่อยให้สิ่งเย้ายวนหรือข้อเสียแทรกซึม","รู้เท่าทันสิ่งล่อใจและวางขอบเขตให้ชัดตั้งแต่แรก"],
+    [45,"萃","Ts'ui (Gathering Together)","บึงเหนือดิน · การรวมตัว","Tui","Kun","active","รวมคนเยอะแต่ไร้แกนกลาง","ดึงพลังและทรัพยากรมาโฟกัสที่จุดศูนย์กลางเดียวกัน"],
+    [46,"升","Sheng (Pushing Upward)","ดินเหนือลม · การเติบโตไต่ระดับ","Kun","Sun","active","อยากพุ่งข้ามขั้นโดยไม่สร้างฐาน","ก้าวขึ้นทีละขั้นด้วยความพากเพียรที่นุ่มนวลและมั่นคง"],
+    [47,"困","K'un (Oppression / Exhaustion)","บึงเหนือน้ำ · ความอ่อนล้าติดขัด","Tui","Kan","block","เชื่อว่าทางตันในหัวคือความจริงทั้งหมด","พักฟื้นใจ รักษาศักดิ์ศรีภายใน แล้วรอจังหวะน้ำขึ้น"],
+    [48,"井","Ching (The Well)","น้ำเหนือลม · บ่อน้ำแห่งปัญญา","Kan","Sun","still","มองข้ามแหล่งความรู้ที่อยู่ใกล้ตัว","ขุดลึกลงไปในทักษะและคุณค่าดั้งเดิมที่ใช้งานได้เสมอ"],
+    [49,"革","Ko (Revolution)","บึงเหนือไฟ · การเปลี่ยนแปลงใหญ่","Tui","Li","pivot","แก้แค่ผิวเผินทั้งที่ถึงเวลาเปลี่ยน","กล้าผลัดใบเมื่อเวลาสุกงอมและสื่อสารเหตุผลให้ชัดเจน"],
+    [50,"鼎","Ting (The Cauldron)","ไฟเหนือลม · หม้อหลอมแห่งการบ่มเพาะ","Li","Sun","pivot","ใจร้อนเปิดฝาหม้อก่อนสุก","ประคองไฟให้พอดี ปล่อยให้การเปลี่ยนแปลงค่อยๆ กลมกล่อม"],
+    [51,"震","Chên (The Arousing)","สายฟ้าเหนือสายฟ้า · แรงสั่นสะเทือน","Chen","Chen","pivot","ตื่นตกใจตามเสียงฟ้าร้อง","ตั้งสติให้มั่นกลางพายุ เมื่อผ่านไปจะได้ความชัดเจนใหม่"],
+    [52,"艮","Kên (Keeping Still)","ภูเขาเหนือภูเขา · ความนิ่งสงบ","Ken","Ken","still","ปล่อยความคิดฟุ้งซ่านวิ่งวนไม่หยุด","หยุดพักอย่างสมบูรณ์ กลับมารู้สึกตัวในปัจจุบันขณะ"],
+    [53,"漸","Chien (Development)","ลมเหนือภูเขา · การพัฒนาเป็นลำดับ","Sun","Ken","balanced","เร่งสปีดจนเสียจังหวะธรรมชาติ","ค่อยๆ เติบโตทีละขั้นอย่างสง่างามและยั่งยืน"],
+    [54,"歸妹","Kuei Mei (The Marrying Maiden)","สายฟ้าเหนือบึง · การปรับบทบาท","Chen","Tui","block","ฝืนคุมเกมในตำแหน่งที่ยังไม่ใช่จังหวะ","ยอมรับบทบาทสนับสนุนชั่วคราวและมองเป้าหมายระยะยาว"],
+    [55,"豐","Feng (Abundance)","สายฟ้าเหนือไฟ · ความรุ่งโรจน์เต็มเปี่ยม","Chen","Li","active","ลืมเตรียมรับวันที่ดวงอาทิตย์คล้อยลง","ชื่นชมและใช้ช่วงเวลาที่เต็มเปี่ยมอย่างคุ้มค่าและมีสติ"],
+    [56,"旅","Lu (The Wanderer)","ไฟเหนือภูเขา · นักเดินทาง","Li","Ken","balanced","ยึดติดความคุ้นเคยหรือวางท่าในถิ่นอื่น","อยู่อย่างถ่อมตน ยืดหยุ่น และไม่แบกสัมภาระเกินจำเป็น"],
+    [57,"巽","Sun (The Gentle)","ลมเหนือลม · สายลมอ่อนที่แทรกซึม","Sun","Sun","still","ลังเลไม่ชัดเจนหรือทำแค่ผิวเผิน","ใช้ความนุ่มนวลและสม่ำเสมอค่อยๆ สร้างผลลัพธ์ระยะยาว"],
+    [58,"兌","Tui (The Joyous)","บึงเหนือบึง · ความเบิกบาน","Tui","Tui","balanced","หลงเพลินกับความสุขฉาบฉวย","แบ่งปันรอยยิ้มและบทสนทนาที่จริงใจให้กันและกัน"],
+    [59,"渙","Huan (Dispersion)","ลมเหนือน้ำ · การสลายกำแพง","Sun","Kan","pivot","กอดทิฐิและเส้นแบ่งเดิมไว้แน่น","ปล่อยให้ความตึงเครียดละลาย เปิดใจเชื่อมโยงกันใหม่"],
+    [60,"節","Chieh (Limitation)","น้ำเหนือบึง · ขอบเขตที่พอดี","Kan","Tui","still","ไร้ระเบียบหรือเข้มงวดจนอึดอัด","ตั้งกติกาและขอบเขตที่สมดุล เพื่อให้พลังไม่รั่วไหล"],
+    [61,"中孚","Chung Fu (Inner Truth)","ลมเหนือบึง · ความจริงใจภายใน","Sun","Tui","balanced","ทำตามพิธีการแต่ข้างในไม่จริงใจ","สื่อสารและตัดสินใจจากความซื่อสัตย์ต่อใจตัวเอง"],
+    [62,"小過","Hsiao Kuo (Preponderance of the Small)","สายฟ้าเหนือภูเขา · ความใส่ใจเรื่องเล็ก","Chen","Ken","still","มองข้ามรายละเอียดพื้นฐานแล้วหวังใหญ่","เก็บงานเล็กๆ ให้ประณีต ทำตัวเรียบง่ายและรอบคอบ"],
+    [63,"既濟","Chi Chi (After Completion)","น้ำเหนือไฟ · ความสำเร็จที่ลงตัว","Kan","Li","balanced","ประมาทหลังเส้นชัยจนระบบรวน","รักษาสมดุลหลังสำเร็จและหมั่นตรวจเช็กรอยรั่วเล็กๆ"],
+    [64,"未濟","Wei Chi (Before Completion)","ไฟเหนือน้ำ · ก่อนถึงเส้นชัย","Li","Kan","pivot","เสียสมาธิในก้าวสุดท้าย","ระมัดระวังเป็นพิเศษในโค้งสุดท้ายเพื่อปิดจบอย่างงดงาม"]
+  ];
+
+  const HEXAGRAMS = HEX_RAW.map(([n, zh, en, th, up, lo, polarity, riskTh, taskTh]) => ({
+    n, zh, en, th, up, lo, polarity, riskTh, taskTh,
+    bin: TRIGRAMS[lo].bin + TRIGRAMS[up].bin
+  }));
+
+  const HEX_BY_NUM = Object.fromEntries(HEXAGRAMS.map(h => [h.n, h]));
+  const HEX_BY_BIN = Object.fromEntries(HEXAGRAMS.map(h => [h.bin, h]));
+
+  // 5 Diagnostic Interference Rules (I Ching x Tarot)
+  const INTERFERENCE_RULES = {
+    1: {
+      id: 1,
+      th: "สอดคล้องสมบูรณ์",
+      en: "True Alignment",
+      desc: "จังหวะใหญ่จากอี้จิงและพลังงานจากไพ่ทาโรต์ชี้ไปในทิศทางเดียวกัน แรงเสียดทานภายในต่ำ เหมาะกับการเดินหน้าตามแผนอย่างมั่นใจ"
+    },
+    2: {
+      id: 2,
+      th: "แรงเสียดทานจากการฝืนเร่ง",
+      en: "Ego-Driven Friction",
+      desc: "ใจอยากพุ่งไปข้างหน้า (ไพ่สายรุก) แต่จังหวะภายนอกกำลังชวนให้นิ่งหรือพัก (อี้จิงสายหยุด/ติดขัด) ลองผ่อนคันเร่งและหันมาจัดระบบภายในก่อน"
+    },
+    3: {
+      id: 3,
+      th: "จังหวะเปิดแต่ใจยังลังเล",
+      en: "Psychological Paralysis",
+      desc: "ประตูโอกาสกำลังเปิด (อี้จิงสายขยายตัว) แต่ไพ่สะท้อนความระแวงหรือความเหนื่อยล้า ลองเริ่มจากก้าวเล็กที่สุดที่ปลอดภัยแทนการรอให้พร้อม 100%"
+    },
+    4: {
+      id: 4,
+      th: "สัญญาณเงาและจุดเปลี่ยน",
+      en: "Shadow Intrusion",
+      desc: "ไพ่เงาเข้มข้น (เช่น Devil / Tower / Death) ปรากฏคู่กับเส้นแปรผัน สะท้อนว่าถึงเวลาหันมามองความจริงที่อาจเคยเลี่ยง และปล่อยรูปแบบเดิมที่ไม่เวิร์กแล้ว"
+    },
+    5: {
+      id: 5,
+      th: "ทางแยกสำคัญ — สิทธิ์เลือกอยู่ที่คุณ",
+      en: "The Clutch / Turning Point",
+      desc: "พลังงานกำลังอยู่ที่จุดเปลี่ยนผ่าน คุณสามารถเลือกย้ำวงจรเดิม หรือหยิบคำแนะนำจากไพ่ใบที่ 3 มาสลับเกียร์สู่จังหวะใหม่ที่เบาสบายกว่า"
+    }
+  };
+
+  // Tarot Suits
+  const SUITS = {
+    wands:     { key: "wands",     en: "Wands",     th: "ไม้เท้า", element: "Fire",  glyph: "🜂", color: "var(--fire)" },
+    cups:      { key: "cups",      en: "Cups",      th: "ถ้วย",   element: "Water", glyph: "🜄", color: "var(--water)" },
+    swords:    { key: "swords",    en: "Swords",    th: "ดาบ",    element: "Air",   glyph: "🜁", color: "var(--air)" },
+    pentacles: { key: "pentacles", en: "Pentacles", th: "เหรียญ", element: "Earth", glyph: "🜃", color: "var(--earth)" }
+  };
+
+  const ROMAN = ["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
+
+  // 22 Major Arcana: [en, th, polarity, kw, up, rev]
+  const MAJOR_RAW = [
+    ["The Fool","คนพเนจร / การเริ่มต้น","active",["เริ่มต้น","เปิดใจ","ผจญภัย"],"จังหวะของก้าวแรกที่เบาสบาย ลองเปิดรับสิ่งใหม่ด้วยใจอยากรู้อยากเห็นโดยไม่แบกอดีต","ระวังความประมาทหรือรีบกระโดดโดยยังไม่ดูพื้น ลองเช็กข้อมูลสำคัญอีกนิด"],
+    ["The Magician","นักมายากล","active",["ศักยภาพ","ลงมือ","โฟกัส"],"เครื่องมือและทักษะที่คุณต้องการอยู่ในมือแล้ว ถึงเวลาเปลี่ยนไอเดียให้เป็นรูปธรรม","พลังอาจกำลังกระจัดกระจายหรือขาดความมั่นใจ ลองเลือกทำทีละอย่างให้ชัด"],
+    ["The High Priestess","นักบวชหญิง","receptive",["สัญชาตญาณ","ความเงียบ","ปัญญาใน"],"คำตอบอาจไม่ได้อยู่ในเสียงดังภายนอก ลองหยุดฟังความรู้สึกและสัญญาณเงียบๆ ข้างใน","อาจกำลังมองข้ามลางสังหรณ์ของตัวเอง หรือเก็บความรู้สึกไว้แน่นเกินไป"],
+    ["The Empress","จักรพรรดินี","receptive",["อุดมสมบูรณ์","ดูแล","สร้างสรรค์"],"ช่วงเวลาแห่งการบ่มเพาะ ความอบอุ่น และการเติบโต ใส่ใจดูแลตัวเองและสิ่งที่คุณรัก","ระวังการให้คนอื่นจนลืมเติมพลังให้ตัวเอง หรือยึดติดจนเผลอควบคุม"],
+    ["The Emperor","จักรพรรดิ","active",["โครงสร้าง","วินัย","มั่นคง"],"วางระบบ ตั้งกติกา และรับผิดชอบให้ชัดเจน ความนิ่งและระเบียบคือพลังของคุณ","ระวังความแข็งกร้าวหรืออยากคุมทุกอย่างให้ได้ดั่งใจจนขาดความยืดหยุ่น"],
+    ["The Hierophant","สังฆราช","balanced",["ความรู้","ประเพณี","ที่ปรึกษา"],"การเรียนรู้จากหลักการที่พิสูจน์แล้ว หรือปรึกษาผู้มีประสบการณ์จะช่วยประหยัดเวลา","อาจถึงเวลาทบทวนกฎเกณฑ์เดิมๆ ว่ายังเหมาะกับชีวิตคุณในวันนี้หรือไม่"],
+    ["The Lovers","คู่รัก / การเลือก","pivot",["ทางเลือก","สอดคล้อง","คุณค่า"],"ไม่ใช่แค่เรื่องความรัก แต่คือการเลือกสิ่งที่ตรงกับหัวใจและคุณค่าที่แท้จริงของคุณ","ความลังเลจากใจที่สองจิตสองใจ ลองถามตัวเองว่าคุณกำลังเลือกเพื่อใคร"],
+    ["The Chariot","ราชรถ","active",["มุ่งมั่น","แรงส่ง","คุมทิศ"],"แรงส่งกำลังมาเต็ม ประคองสองแรงที่ต่างกันให้เดินไปทางเดียวกันแล้วพุ่งไปข้างหน้า","ระวังการเร่งเร็วเกินคุมทิศ หรือเสียพลังไปกับการฝืนสู้ทุกเรื่องพร้อมกัน"],
+    ["Strength","พละกำลัง","balanced",["อ่อนโยน","กล้าหาญ","คุมใจ"],"พลังที่แท้จริงไม่ใช่การบังคับ แต่คือความนิ่ง ความเมตตา และความอดทนที่เอาชนะความกลัว","อาจกำลังอ่อนล้าหรือสงสัยในคุณค่าตัวเอง อ่อนโยนกับตัวเองให้มากขึ้นอีกหน่อย"],
+    ["The Hermit","ฤาษี","receptive",["ทบทวน","สันโดษ","แสงนำ"],"การถอยมาอยู่กับตัวเองสักพักจะช่วยให้เห็นทางสว่างชัดกว่าการถามคนทั้งโลก","ระวังการแยกตัวจนรู้สึกโดดเดี่ยวเกินไป เปิดรับเพื่อนคู่คิดสักคนได้นะครับ"],
+    ["Wheel of Fortune","กงล้อโชคชะตา","pivot",["วัฏจักร","จุดเปลี่ยน","จังหวะ"],"ล้อกำลังหมุนเข้าสู่บทใหม่ ยอมรับความเปลี่ยนแปลงอย่างยืดหยุ่นแล้วเกาะคลื่นให้ทัน","หากรู้สึกว่าเรื่องเดิมวนซ้ำ ลองสังเกตว่ามีนิสัยหรือทางเลือกไหนที่เปลี่ยนได้"],
+    ["Justice","ความยุติธรรม","balanced",["สมดุล","ความจริง","เหตุผล"],"ตัดสินใจบนข้อเท็จจริงและเหตุผลอย่างตรงไปตรงมา สิ่งที่ทำไว้กำลังสะท้อนผลกลับมา","ระวังอคติเข้าข้างตัวเองหรือหลีกเลี่ยงความจริงที่ไม่อยากยอมรับ"],
+    ["The Hanged Man","คนถูกแขวน","receptive",["มุมมองใหม่","หยุดพัก","ปล่อยวาง"],"การหยุดชั่วคราวไม่ใช่ความพ่ายแพ้ แต่คือโอกาสกลับหัวมองปัญหาในมุมที่ไม่เคยเห็น","อาจกำลังติดอยู่ในภาวะยึกยักหรือยอมเสียสละจนตัวเองอึดอัดโดยไม่จำเป็น"],
+    ["Death","การเปลี่ยนแปลง / ผลัดใบ","shadow",["จบเพื่อเริ่ม","ผลัดใบ","เกิดใหม่"],"บทเก่ากำลังปิดลงอย่างเป็นธรรมชาติ เพื่อเปิดพื้นที่ว่างให้สิ่งใหม่ที่เหมาะกว่าเข้ามา","การกอดสิ่งที่หมดเวลาไว้แน่นมีแต่จะยิ่งเหนื่อย ลองค่อยๆ ปล่อยมือทีละนิด"],
+    ["Temperance","ความพอดี","balanced",["กลมกลืน","อดทน","ผสมผสาน"],"ศิลปะแห่งการผสมสิ่งต่างขั้วให้ลงตัว ไม่รีบไม่ช้า เดินสายกลางแล้วใจจะสงบ","จังหวะชีวิตอาจกำลังเอียงไปด้านใดด้านหนึ่ง ลองดึงเข็มกลับมาหาความสมดุล"],
+    ["The Devil","ปีศาจ / พันธนาการ","shadow",["สิ่งยึดติด","เงา","ล่อใจ"],"เช็กดูว่ามีนิสัย ความกลัว หรือข้อผูกมัดไหนที่คุณกำลังอนุญาตให้มันล่ามคุณไว้","สัญญาณดีของการรู้เท่าทันและเริ่มปลดโซ่ที่เคยผูกมัดใจตัวเองออก"],
+    ["The Tower","หอคอย","shadow",["สั่นสะเทือน","ตื่นรู้","รื้อฐาน"],"สิ่งที่สร้างบนฐานที่ไม่มั่นอาจถูกเขย่าให้พังลง เพื่อให้คุณเห็นความจริงและสร้างใหม่ให้แข็งแรง","อาจกำลังเลี่ยงการเปลี่ยนแปลงที่จำเป็น ยอมรับและค่อยๆ รื้อเองจะเจ็บน้อยกว่า"],
+    ["The Star","ดวงดาว","receptive",["ความหวัง","เยียวยา","แรงบันดาลใจ"],"ความหวังและแสงสว่างกำลังกลับมาหลังพายุ ใจเย็นๆ และเชื่อมั่นในเส้นทางระยะยาว","หากรู้สึกหมดไฟ ลองกลับไปเชื่อมต่อกับสิ่งที่เคยทำให้หัวใจคุณเบาสบาย"],
+    ["The Moon","พระจันทร์","receptive",["คลุมเครือ","ความฝัน","ความกลัว"],"ภาพยังอาจไม่ชัดทั้งหมด อย่าเพิ่งด่วนเชื่อความกังวลในความมืด ค่อยๆ เดินทีละก้าว","หมอกกำลังเริ่มจางลง ความจริงหรือสิ่งที่เคยสับสนกำลังค่อยๆ เปิดเผย"],
+    ["The Sun","ดวงอาทิตย์","active",["สดใส","ชัดเจน","สำเร็จ"],"พลังบวก ความกระจ่าง และความอบอุ่น เป็นจังหวะที่ดีในการแสดงตัวตนและชื่นชมความก้าวหน้า","แสงยังอยู่ แค่อาจมีเมฆความเหนื่อยล้ามาบังชั่วคราว อย่าลดทอนความสุขเล็กๆ ของตัวเอง"],
+    ["Judgement","การพิพากษา / ตื่นรู้","pivot",["เสียงเรียก","อภัย","ยกระดับ"],"ถึงเวลาสรุปบทเรียนจากอดีต ให้อภัยตัวเอง และตอบรับเสียงเรียกสู่บทใหม่ที่เติบโตขึ้น","ระวังการตัดสินหรือโทษตัวเองหนักเกินไป จนไม่กล้าก้าวออกจากจุดเดิม"],
+    ["The World","โลก / ความสมบูรณ์","balanced",["ครบรอบ","สำเร็จ","เปิดโลก"],"วงจรหนึ่งกำลังปิดลงอย่างงดงาม เก็บเกี่ยวความภูมิใจและเตรียมเปิดรับขอบฟ้าใหม่","เหมือนขาดจิ๊กซอว์ชิ้นสุดท้าย เช็กงานค้างเล็กๆ เพื่อปิดจบให้สมบูรณ์จริงๆ"]
+  ];
+
+  // 56 Minor Arcana: 4 suits x 14 ranks -> [enRank, thRank, code, polarity, kw, up, rev]
+  const MINOR_DATA = {
+    wands: [
+      ["Ace","1 ไม้เท้า","A","active",["ประกายไฟ","เริ่มต้น","แรงบันดาลใจ"],"ไอเดียใหม่หรือไฟความอยากทำกำลังลุกโชน รีบจับจังหวะเริ่มก้าวแรก","ไอเดียยังมีแต่ยังไม่ชัด ลองพักเติมไฟและจัดลำดับก่อนลงมือ"],
+      ["Two","2 ไม้เท้า","II","active",["วางแผน","วิสัยทัศน์","เลือกทาง"],"มองออกไปให้ไกลกว่าจุดเดิม คุณกำลังมีตัวเลือกในการขยับขยายอนาคต","อาจกลัวการออกจากพื้นที่ปลอดภัย ลองวางแผนสำรองเพื่อเพิ่มความมั่นใจ"],
+      ["Three","3 ไม้เท้า","III","active",["ขยายตัว","มองการณ์ไกล","ผลิใบ"],"สิ่งที่หว่านไว้กำลังเริ่มเห็นสัญญาณเติบโต พร้อมเปิดรับโอกาสจากระยะไกล","อาจมีดีเลย์เล็กน้อย ใช้เวลานี้ปรับกลยุทธ์ให้คมขึ้น"],
+      ["Four","4 ไม้เท้า","IV","balanced",["ฉลอง","มั่นคง","บ้าน"],"แวะชื่นชมความสำเร็จก้าวสำคัญ พักผ่อนและแบ่งปันความสุขกับคนรอบตัว","บรรยากาศอาจยังไม่ลงตัวนัก ลองปรับการสื่อสารในบ้านหรือทีมให้อบอุ่นขึ้น"],
+      ["Five","5 ไม้เท้า","V","active",["แข่งขัน","ถกเถียง","ฝึกฝน"],"ความเห็นต่างหรือการแข่งขันเป็นเหมือนสนามซ้อมที่ช่วยให้คุณเก่งขึ้น","หลีกเลี่ยงการทะเลาะที่ไม่สร้างสรรค์ หรือความขัดแย้งที่เก็บไว้ในใจ"],
+      ["Six","6 ไม้เท้า","VI","active",["ชัยชนะ","ยอมรับ","มั่นใจ"],"ความพยายามกำลังได้รับการมองเห็น ภูมิใจกับตัวเองได้อย่างเต็มที่","อย่าผูกคุณค่าตัวเองไว้กับเสียงปรบมือของคนอื่นเพียงอย่างเดียว"],
+      ["Seven","7 ไม้เท้า","VII","active",["ยืนหยัด","ปกป้อง","ไม่ถอย"],"ปกป้องจุดยืนและขอบเขตของคุณ คุณมีความได้เปรียบมากกว่าที่คิด","อาจรู้สึกเหนื่อยที่ต้องสู้คนเดียว เลือกเฉพาะศึกที่คุ้มค่าจริงๆ"],
+      ["Eight","8 ไม้เท้า","VIII","active",["รวดเร็ว","ข่าวสาร","ไหลลื่น"],"ทุกอย่างกำลังขยับไวและโล่งขึ้น เตรียมรับข่าวดีหรือจังหวะที่ต้องตัดสินใจเร็ว","ระวังความรีบร้อนจนตกหล่นรายละเอียด หรือสื่อสารคลาดเคลื่อน"],
+      ["Nine","9 ไม้เท้า","IX","receptive",["อึด","ใกล้ถึง","ระวังตัว"],"แม้จะล้าแต่คุณมาไกลมากแล้ว อดทนอีกนิดและอย่าลืมตั้งขอบเขตดูแลตัวเอง","อาจกำลังระแวงเกินไปหรือแบกจนหมดแรง ยอมให้คนอื่นช่วยบ้างก็ได้"],
+      ["Ten","10 ไม้เท้า","X","block",["แบกหนัก","ภาระ","รับผิดชอบ"],"คุณกำลังถือหลายอย่างเกินไป ลองคัดออกหรือกระจายงานก่อนไฟจะมอด","ถึงเวลาวางภาระที่ไม่ใช่หน้าที่ของคุณลง แล้วโฟกัสเฉพาะสิ่งสำคัญ"],
+      ["Page","เด็กถือไม้เท้า","Pg","active",["อยากรู้","ข่าวดี","ลองของ"],"ความตื่นเต้นแบบมือใหม่เปิดทางให้การเรียนรู้ ลองทดลองสิ่งใหม่โดยไม่กลัวพลาด","ระวังเริ่มหลายเรื่องพร้อมกันแต่ยังไม่มีเรื่องไหนเดินต่อจริงจัง"],
+      ["Knight","อัศวินถือไม้เท้า","Kn","active",["กล้าลุย","พลังสูง","ผจญภัย"],"ลุยด้วยความมั่นใจและความกระตือรือร้น แรงขับเคลื่อนพาคุณไปได้ไว","ระวังใจร้อน วู่วาม หรือเปลี่ยนเป้าหมายกลางคันก่อนเห็นผล"],
+      ["Queen","ราชินีถือไม้เท้า","Qn","active",["เสน่ห์","มั่นใจ","อบอุ่น"],"เปล่งประกายในแบบของคุณเอง เป็นผู้นำที่ทั้งกล้าหาญและดึงดูดผู้คน","อาจกำลังซ่อนความมั่นใจหรือเผลอหงุดหงิดง่าย กลับมาเชื่อในตัวเอง"],
+      ["King","ราชาถือไม้เท้า","Kg","active",["ผู้นำ","วิสัยทัศน์","เด็ดขาด"],"นำด้วยภาพใหญ่ที่ชัดเจนและแรงบันดาลใจ คนรอบข้างพร้อมเชื่อมั่นในทิศทางของคุณ","ระวังความคาดหวังสูงเกินไปจนกดดันทั้งตัวเองและคนอื่น"]
+    ],
+    cups: [
+      ["Ace","1 ถ้วย","A","receptive",["เปิดใจ","ความสุข","เริ่มต้น"],"พลังงานแห่งความอบอุ่น ความสัมพันธ์ใหม่ หรือแรงบันดาลใจทางอารมณ์กำลังเอ่อล้น","อาจกำลังปิดใจหรือกลัวผิดหวัง ค่อยๆ เติมความรักให้ตัวเองก่อน"],
+      ["Two","2 ถ้วย","II","balanced",["เชื่อมโยง","เข้าใจ","คู่หู"],"ความลงตัวและการรับฟังซึ่งกันและกัน ทั้งในความสัมพันธ์และพันธมิตรงาน","อาจมีความเข้าใจไม่ตรงกันเล็กน้อย เปิดใจคุยกันอย่างนุ่มนวล"],
+      ["Three","3 ถ้วย","III","balanced",["มิตรภาพ","สังสรรค์","ร่วมยินดี"],"ใช้เวลากับเพื่อนหรือคนที่ทำให้คุณยิ้มได้ พลังของกลุ่มช่วยเติมใจ","ระวังเหนื่อยจากการเข้าสังคมมากไป แบ่งเวลาอยู่เงียบๆ บ้าง"],
+      ["Four","4 ถ้วย","IV","receptive",["เบื่อหน่าย","ครุ่นคิด","มองข้าม"],"อาจกำลังรู้สึกเฉยชาจนไม่ทันเห็นถ้วยใบใหม่ที่ยื่นอยู่ตรงหน้า ลองเงยหน้ามองรอบตัว","เริ่มพร้อมสลัดความเบื่อและเปิดรับประสบการณ์ใหม่เข้ามา"],
+      ["Five","5 ถ้วย","V","receptive",["เสียดาย","เยียวยา","ยังมีเหลือ"],"ยอมรับความรู้สึกผิดหวังได้ แต่อย่าลืมหันกลับมามองถ้วยอีก 2 ใบที่ยังตั้งอยู่","เริ่มมองเห็นบทเรียนและพร้อมก้าวข้ามความเศร้าในอดีต"],
+      ["Six","6 ถ้วย","VI","receptive",["ความทรงจำ","อ่อนโยน","อดีต"],"ความคิดถึงเรื่องดีๆ ในอดีตหรือคนเก่าๆ อาจนำความอบอุ่นและไอเดียมาให้","อย่าติดอยู่ในภาพความทรงจำจนลืมใช้ชีวิตในปัจจุบัน"],
+      ["Seven","7 ถ้วย","VII","receptive",["ตัวเลือก","จินตนาการ","ภาพลวง"],"มีตัวเลือกและฝันหลายอย่างเต็มไปหมด ลองคัดให้เหลือ 1–2 อย่างที่จับต้องได้จริง","เริ่มแยกแยะความจริงออกจากภาพฝันและตัดสินใจได้ชัดขึ้น"],
+      ["Eight","8 ถ้วย","VIII","pivot",["เดินจาก","ค้นหา","เติบโต"],"กล้าก้าวออกจากสิ่งที่ไม่ได้เติมเต็มหัวใจแล้ว เพื่อตามหาความหมายที่ลึกกว่า","อาจกำลังลังเลเพราะเสียดายเวลาที่ลงทุนไป ลองฟังเสียงใจตัวเอง"],
+      ["Nine","9 ถ้วย","IX","balanced",["สมหวัง","อิ่มใจ","ขอบคุณ"],"ความพึงพอใจและสุขใจจากสิ่งที่มี ช่วงเวลาดีๆ ของการขอบคุณตัวเอง","เช็กว่าความสุขที่ตามหาเติมเต็มใจจริงหรือแค่ชั่วคราว"],
+      ["Ten","10 ถ้วย","X","balanced",["อบอุ่น","กลมเกลียว","เติมเต็ม"],"ความสงบสุขและความสัมพันธ์ที่แน่นแฟ้น ให้ความสำคัญกับคนที่เป็นบ้านของคุณ","อย่าเปรียบเทียบภาพชีวิตจริงกับความสมบูรณ์แบบในอุดมคติ"],
+      ["Page","เด็กถือถ้วย","Pg","receptive",["อ่อนโยน","ข่าวดี","สร้างสรรค์"],"เปิดรับความรู้สึกใหม่ๆ คำชม หรือข้อความดีๆ ที่ทำให้ใจฟู","ระวังอ่อนไหวง่ายเกินไป ดูแลอารมณ์ตัวเองอย่างเข้าใจ"],
+      ["Knight","อัศวินถือถ้วย","Kn","receptive",["โรแมนติก","เสน่ห์","ทำตามฝัน"],"เดินตามสิ่งที่หัวใจหลงใหลด้วยความสุภาพและความคิดสร้างสรรค์","ระวังอารมณ์ขึ้นลงหรือมองโลกสวยเกินจริงจนลืมเช็กรายละเอียด"],
+      ["Queen","ราชินีถือถ้วย","Qn","receptive",["เมตตา","เข้าใจ","สัญชาตญาณ"],"ความเข้าอกเข้าใจและใจที่นิ่งเย็นคือพรสวรรค์ของคุณในเวลานี้","อย่าแบกรับอารมณ์ของคนอื่นมาไว้กับตัวเองจนหมดพลัง"],
+      ["King","ราชาถือถ้วย","Kg","balanced",["วุฒิภาวะ","สงบ","สมดุลใจ"],"รับมือคลื่นอารมณ์ได้อย่างมั่นคง ทั้งอบอุ่นและมีเหตุผลในเวลาเดียวกัน","ระวังเก็บกดความรู้สึกไว้ข้างใน เปิดเผยอย่างตรงไปตรงมาบ้างก็ได้"]
+    ],
+    swords: [
+      ["Ace","1 ดาบ","A","active",["ชัดเจน","ความจริง","ไอเดียคม"],"ความกระจ่างวาบเข้ามา ช่วยตัดความสับสนและเห็นทางออกอย่างตรงไปตรงมา","ความคิดอาจยังพันกัน ลองเขียนลงกระดาษเพื่อจัดระเบียบก่อนสรุป"],
+      ["Two","2 ดาบ","II","receptive",["ลังเล","ปิดตา","ทางแยก"],"การไม่เลือกก็เป็นทางเลือกหนึ่ง ลองเปิดผ้าปิดตาแล้วดูข้อมูลจริงทีละด้าน","เริ่มเห็นข้อมูลครบขึ้นและพร้อมปลดล็อกความลังเลแล้ว"],
+      ["Three","3 ดาบ","III","shadow",["เจ็บใจ","ความจริง","ปลดปล่อย"],"ความผิดหวังหรือคำพูดแทงใจอาจทำให้จุก ยอมรับความรู้สึกเพื่อเริ่มเยียวยา","บาดแผลกำลังค่อยๆ สมาน การให้อภัยช่วยให้ใจเบาลงมาก"],
+      ["Four","4 ดาบ","IV","receptive",["พักผ่อน","ฟื้นฟู","นิ่งเงียบ"],"หยุดพักสมองสักครู่ ปิดเสียงรบกวนแล้วนอนให้พอ พลังคิดจะกลับมาเอง","ระวังพักจนเพลินหรือฝืนทำงานต่อทั้งที่ร่างกายส่งสัญญาณเตือน"],
+      ["Five","5 ดาบ","V","shadow",["ขัดแย้ง","ชนะแต่เสีย","อีโก้"],"ถามตัวเองว่าชัยชนะครั้งนี้คุ้มกับความสัมพันธ์หรือความสบายใจหรือไม่","จังหวะดีในการยุติศึกเล็กๆ และปล่อยวางเพื่อเดินหน้าต่อ"],
+      ["Six","6 ดาบ","VI","pivot",["เปลี่ยนผ่าน","ออกจากพายุ","สงบขึ้น"],"กำลังพายเรือออกจากคลื่นลมไปสู่น่านน้ำที่นิ่งกว่า แม้ยังมีความอาลัยติดอยู่","อาจยังยื้ออดีตไว้ ลองยอมรับว่าการเปลี่ยนผ่านนี้เพื่อสิ่งที่ดีกว่า"],
+      ["Seven","7 ดาบ","VII","shadow",["กลยุทธ์","เลี่ยง","รอบคอบ"],"ใช้ไหวพริบและวางแผนเงียบๆ หรือระวังการคิดลัดที่อาจย้อนกลับมาภายหลัง","ถึงเวลาสื่อสารอย่างตรงไปตรงมาและซื่อสัตย์กับตัวเอง"],
+      ["Eight","8 ดาบ","VIII","receptive",["ติดกับดักคิด","กังวล","ข้อจำกัด"],"กรงขังส่วนใหญ่เกิดจากความคิดของตัวเอง เชือกรอบตัวไม่ได้แน่นอย่างที่กลัว","เริ่มมองเห็นทางออกและปลดปล่อยตัวเองจากความกลัวเดิม"],
+      ["Nine","9 ดาบ","IX","shadow",["คิดมาก","กังวล","นอนไม่หลับ"],"ความกังวลตอนกลางคืนมักดูใหญ่กว่าความจริง ลองแยกข้อเท็จจริงออกจากเรื่องที่แต่งขึ้น","ความเครียดเริ่มคลี่คลาย การเล่าให้คนไว้ใจฟังจะช่วยได้มาก"],
+      ["Ten","10 ดาบ","X","shadow",["สิ้นสุด","จุดต่ำสุด","รุ่งสาง"],"เรื่องที่หนักที่สุดกำลังจบลงแล้ว ขอบฟ้าด้านหลังกำลังจะสว่างอีกครั้ง","กำลังฟื้นตัวจากช่วงยากลำบากและเรียนรู้ที่จะไม่กลับไปซ้ำรอยเดิม"],
+      ["Page","เด็กถือดาบ","Pg","active",["ช่างสังเกต","สงสัย","ข่าวสาร"],"ความอยากรู้อยากเห็นและสายตาเฉียบคมช่วยให้คุณจับประเด็นสำคัญได้ไว","ระวังพูดไวกว่าคิดหรือกระโดดสรุปจากข้อมูลเพียงเสี้ยวเดียว"],
+      ["Knight","อัศวินถือดาบ","Kn","active",["ตรงไปตรงมา","เร่งด่วน","เฉียบขาด"],"พุ่งเข้าหาเป้าหมายด้วยความคมชัดและความเร็ว ลุยจัดการเรื่องค้างคาได้ดี","ระวังความใจร้อนหรือคำพูดที่คมเกินไปจนกระทบความรู้สึกคนอื่น"],
+      ["Queen","ราชินีถือดาบ","Qn","balanced",["เฉียบแหลม","อิสระ","ชัดเจน"],"มองโลกด้วยเหตุผลและขอบเขตที่ชัดเจน สื่อสารตรงไปตรงมาอย่างสง่างาม","ระวังดูเย็นชาเกินไป เติมความอ่อนโยนลงในความชัดเจนอีกนิด"],
+      ["King","ราชาถือดาบ","Kg","balanced",["ตรรกะ","ยุติธรรม","เฉียบขาด"],"ใช้ปัญญา ความเป็นกลาง และมาตรฐานที่สูงในการตัดสินใจเรื่องสำคัญ","ระวังยึดเหตุผลแข็งทื่อจนมองข้ามมิติของความรู้สึก"]
+    ],
+    pentacles: [
+      ["Ace","1 เหรียญ","A","active",["โอกาส","มั่งคั่ง","เมล็ดพันธุ์"],"เมล็ดพันธุ์แห่งความมั่นคง การงาน หรือโอกาสที่จับต้องได้กำลังเริ่มต้น","อย่าเพิ่งรีบปล่อยโอกาสหลุดมือ หรือเช็กรายละเอียดก่อนลงทุน"],
+      ["Two","2 เหรียญ","II","balanced",["บาลานซ์","ยืดหยุ่น","หมุนเวียน"],"สลับจัดการหลายหน้าที่ได้อย่างคล่องตัว รักษาจังหวะและอารมณ์ขันไว้","เริ่มรู้สึกหมุนไม่ทัน ลองลดบางอย่างลงก่อนลูกบอลจะตก"],
+      ["Three","3 เหรียญ","III","balanced",["ร่วมมือ","ฝีมือ","คุณภาพ"],"การทำงานเป็นทีมและการใส่ใจคุณภาพงานจะพาคุณไปได้ไกลกว่าทำคนเดียว","เช็กการแบ่งหน้าที่และสื่อสารให้ตรงกันเพื่อลดงานซ้ำซ้อน"],
+      ["Four","4 เหรียญ","IV","receptive",["รักษา","มั่นคง","ประหยัด"],"การเก็บออมและรักษารากฐานเป็นเรื่องดี แต่อย่ากอดแน่นจนปิดกั้นโอกาสใหม่","เริ่มพร้อมผ่อนคลาย แบ่งปัน หรือลงทุนอย่างมีเหตุผลมากขึ้น"],
+      ["Five","5 เหรียญ","V","receptive",["ขัดสน","เหนื่อย","ขอช่วย"],"หากรู้สึกขาดแคลนหรือโดดเดี่ยว อย่าลืมมองหาแสงอุ่นและความช่วยเหลือที่อยู่ใกล้ๆ","ช่วงยากกำลังค่อยๆ ผ่านไป และเริ่มเห็นทางฟื้นฟูที่ชัดเจน"],
+      ["Six","6 เหรียญ","VI","balanced",["แบ่งปัน","สมดุล","เกื้อกูล"],"การให้และรับที่สมดุลจะนำความเจริญมาให้ ทั้งเงินทอง เวลา และน้ำใจ","เช็กว่าความสัมพันธ์หรือข้อตกลงนั้นสมดุล ไม่ได้เอาเปรียบฝ่ายใดฝ่ายหนึ่ง"],
+      ["Seven","7 เหรียญ","VII","still",["อดทน","เก็บเกี่ยว","ประเมิน"],"แวะดูต้นไม้ที่ปลูกไว้ ผลอาจยังไม่สุกเต็มที่แต่อยู่ในทิศทางที่ดีแล้ว","ทบทวนว่าลงแรงถูกจุดไหม ปรับวิธีเล็กน้อยจะประหยัดแรงขึ้นเยอะ"],
+      ["Eight","8 เหรียญ","VIII","balanced",["ฝึกฝน","ประณีต","สม่ำเสมอ"],"ความตั้งใจเก็บรายละเอียดและฝึกฝนซ้ำๆ กำลังปั้นคุณให้เป็นมืออาชีพตัวจริง","ระวังทำแบบอัตโนมัติจนเบื่อ หรือเป๊ะเกินไปจนงานไม่จบ"],
+      ["Nine","9 เหรียญ","IX","balanced",["อิสระ","ภูมิใจ","อุดมสมบูรณ์"],"เก็บเกี่ยวผลลัพธ์จากความพยายามของตัวเอง ชื่นชมความสบายใจที่คุณสร้างมากับมือ","อย่าทำงานหนักจนลืมให้รางวัลตัวเอง หรือพึ่งพาตัวเองจนไม่รับความหวังดี"],
+      ["Ten","10 เหรียญ","X","balanced",["มั่นคง","มรดก","ระยะยาว"],"รากฐานที่ยั่งยืน ความอบอุ่นของครอบครัว และคุณค่าที่ส่งต่อได้ในระยะยาว","วางแผนระยะยาวอย่างรอบคอบและคุยเรื่องสำคัญให้เข้าใจตรงกัน"],
+      ["Page","เด็กถือเหรียญ","Pg","active",["เรียนรู้","ตั้งใจ","โอกาสใหม่"],"เริ่มต้นทักษะ งาน หรือแผนการเงินใหม่ๆ ด้วยความขยันและจับต้องได้","อย่าแค่คิดแผนสวยๆ ลงมือทำก้าวเล็กๆ วันนี้เลยดีกว่า"],
+      ["Knight","อัศวินถือเหรียญ","Kn","balanced",["มั่นคง","รับผิดชอบ","ไม่รีบ"],"ช้าแต่ชัวร์ ความสม่ำเสมอและความน่าเชื่อถือคือจุดแข็งที่พาไปถึงเส้นชัย","ระวังติดอยู่ในร่องเดิมจนไม่กล้ายืดหยุ่นรับวิธีใหม่ๆ"],
+      ["Queen","ราชินีถือเหรียญ","Qn","balanced",["อบอุ่น","ดูแล","จัดระบบ"],"เก่งทั้งงานและการดูแลพื้นที่รอบตัว สร้างความมั่นคงที่นุ่มนวลและน่าอยู่","อย่ามัวดูแลคนอื่นจนลืมจัดเวลาพักผ่อนให้ตัวเอง"],
+      ["King","ราชาถือเหรียญ","Kg","balanced",["มั่งคั่ง","เชื่อถือได้","รอบคอบ"],"ความสำเร็จที่สร้างจากวินัยและความสุขุม เป็นหลักยึดที่มั่นคงให้ตัวเองและคนรอบข้าง","ระวังยึดติดกับวัตถุหรือความแน่นอนจนไม่กล้าลองสิ่งใหม่"]
+    ]
+  };
+
+  // Build full 78-card deck (id 1..78, artKey "00".."77")
+  const TAROT_DECK = [];
+  MAJOR_RAW.forEach(([en, th, polarity, kw, up, rev], idx) => {
+    TAROT_DECK.push({
+      id: idx + 1,
+      artKey: String(idx).padStart(2, "0"),
+      arcana: "major",
+      majorIndex: idx,
+      suitKey: null,
+      rankCode: ROMAN[idx],
+      en: `${ROMAN[idx]} ${en}`,
+      enShort: en,
+      th,
+      element: "Spirit",
+      elementTh: "จิตวิญญาณ",
+      color: "var(--gold)",
+      polarity,
+      kw,
+      up,
+      rev
+    });
+  });
+
+  ["wands", "cups", "swords", "pentacles"].forEach((suitKey) => {
+    const suit = SUITS[suitKey];
+    MINOR_DATA[suitKey].forEach(([enRank, thRank, code, polarity, kw, up, rev], rIdx) => {
+      const zeroIdx = TAROT_DECK.length;
+      TAROT_DECK.push({
+        id: zeroIdx + 1,
+        artKey: String(zeroIdx).padStart(2, "0"),
+        arcana: "minor",
+        majorIndex: null,
+        suitKey,
+        rankIndex: rIdx + 1,
+        rankCode: code,
+        en: `${enRank} of ${suit.en}`,
+        enShort: `${enRank} of ${suit.en}`,
+        th: thRank,
+        element: suit.element,
+        elementTh: ELEMENTS[suit.element].th,
+        color: suit.color,
+        polarity,
+        kw,
+        up,
+        rev
+      });
+    });
+  });
+
+  /* ==========================================================================
+     2. PURE-JS ASTRONOMY ENGINE (KEPLER / VSOP-LITE APPROXIMATION)
+     Standard low-precision J2000 equations (~0.5°–2° accuracy, MIT-clean).
+     ========================================================================== */
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+  const norm = (deg) => ((deg % 360) + 360) % 360;
+  const sind = (d) => Math.sin(d * DEG);
+  const cosd = (d) => Math.cos(d * DEG);
+  const tand = (d) => Math.tan(d * DEG);
+  const atan2d = (y, x) => Math.atan2(y, x) * RAD;
+
+  function solveKepler(Mdeg, e) {
+    const Mrad = norm(Mdeg) * DEG;
+    let E = Mrad + e * Math.sin(Mrad) * (1 + e * Math.cos(Mrad));
+    for (let k = 0; k < 5; k++) {
+      const dE = (E - e * Math.sin(E) - Mrad) / (1 - e * Math.cos(E));
+      E -= dE;
+    }
+    return E * RAD;
+  }
+
+  function helioEcliptic(el) {
+    const E = solveKepler(el.M, el.e);
+    const xv = el.a * (cosd(E) - el.e);
+    const yv = el.a * (Math.sqrt(1 - el.e * el.e) * sind(E));
+    const v = atan2d(yv, xv);
+    const r = Math.hypot(xv, yv);
+    const vw = v + el.w;
+    const xh = r * (cosd(el.N) * cosd(vw) - sind(el.N) * sind(vw) * cosd(el.i));
+    const yh = r * (sind(el.N) * cosd(vw) + cosd(el.N) * sind(vw) * cosd(el.i));
+    const zh = r * (sind(vw) * sind(el.i));
+    return { xh, yh, zh, r, v };
+  }
+
+  function computeNatalChart(dateStr, timeStr, city) {
+    const [y, m, day] = (dateStr || "1992-08-15").split("-").map(Number);
+    const [hh, mm] = (timeStr || "09:30").split(":").map(Number);
+    const utcMs = Date.UTC(y, m - 1, day, hh || 0, mm || 0) - city.tz * 3600000;
+    const utcDate = new Date(utcMs);
+    const jd = utcMs / 86400000 + 2440587.5;
+    // Schlyter epoch: 2000 Jan 0.0 UT (JD 2451543.5)
+    const d = jd - 2451543.5;
+
+    // Sun (geocentric)
+    const wS = 282.9404 + 4.70935e-5 * d;
+    const eS = 0.016709 - 1.151e-9 * d;
+    const MS = norm(356.0470 + 0.9856002585 * d);
+    const Ls = norm(wS + MS);
+    const ES = solveKepler(MS, eS);
+    const xvS = cosd(ES) - eS;
+    const yvS = Math.sqrt(1 - eS * eS) * sind(ES);
+    const vS = atan2d(yvS, xvS);
+    const rS = Math.hypot(xvS, yvS);
+    const sunLon = norm(vS + wS);
+    const xs = rS * cosd(sunLon);
+    const ys = rS * sind(sunLon);
+
+    // Moon (geocentric + main periodic perturbations)
+    const Nm = norm(125.1228 - 0.0529538083 * d);
+    const im = 5.1454;
+    const wm = norm(318.0634 + 0.1643573223 * d);
+    const am = 60.2666;
+    const em = 0.054900;
+    const Mm = norm(115.3654 + 13.0649929509 * d);
+    const moonH = helioEcliptic({ N: Nm, i: im, w: wm, a: am, e: em, M: Mm });
+    const Lm = norm(Nm + wm + Mm);
+    const Dm = norm(Lm - Ls);
+    const Fm = norm(Lm - Nm);
+    let moonLon = atan2d(moonH.yh, moonH.xh);
+    moonLon += -1.274 * sind(Mm - 2 * Dm)
+             + 0.658 * sind(2 * Dm)
+             - 0.186 * sind(MS)
+             - 0.059 * sind(2 * Mm - 2 * Dm)
+             - 0.057 * sind(Mm - 2 * Dm + MS)
+             + 0.053 * sind(Mm + 2 * Dm)
+             + 0.046 * sind(2 * Dm - MS)
+             + 0.041 * sind(Mm - MS)
+             - 0.035 * sind(Dm)
+             - 0.031 * sind(Mm + MS)
+             - 0.015 * sind(2 * Fm - 2 * Dm)
+             + 0.011 * sind(Mm - 4 * Dm);
+    moonLon = norm(moonLon);
+
+    // Planets (heliocentric -> geocentric ecliptic)
+    const planetDefs = [
+      { key: "mercury", en: "Mercury", th: "ดาวพุธ", glyph: "☿", el: { N: 48.3313 + 3.24587e-5 * d, i: 7.0047 + 5.00e-8 * d, w: 29.1241 + 1.01444e-5 * d, a: 0.387098, e: 0.205635 + 5.59e-10 * d, M: 168.6562 + 4.0923344368 * d } },
+      { key: "venus",   en: "Venus",   th: "ดาวศุกร์", glyph: "♀", el: { N: 76.6799 + 2.46590e-5 * d, i: 3.3946 + 2.75e-8 * d, w: 54.8910 + 1.38374e-5 * d, a: 0.723330, e: 0.006773 - 1.302e-9 * d, M: 48.0052 + 1.6021302244 * d } },
+      { key: "mars",    en: "Mars",    th: "ดาวอังคาร", glyph: "♂", el: { N: 49.5574 + 2.11081e-5 * d, i: 1.8497 - 1.78e-8 * d, w: 286.5016 + 2.92961e-5 * d, a: 1.523688, e: 0.093405 + 2.516e-9 * d, M: 18.6021 + 0.5240207766 * d } },
+      { key: "jupiter", en: "Jupiter", th: "ดาวพฤหัส", glyph: "♃", el: { N: 100.4542 + 2.76854e-5 * d, i: 1.3030 - 1.557e-7 * d, w: 273.8777 + 1.64505e-5 * d, a: 5.20256, e: 0.048498 + 4.469e-9 * d, M: 19.8950 + 0.0830853001 * d } },
+      { key: "saturn",  en: "Saturn",  th: "ดาวเสาร์", glyph: "♄", el: { N: 113.6634 + 2.38980e-5 * d, i: 2.4886 - 1.081e-7 * d, w: 339.3939 + 2.97661e-5 * d, a: 9.55475, e: 0.055546 - 9.499e-9 * d, M: 316.9670 + 0.0334442282 * d } }
+    ];
+
+    const bodies = [
+      { key: "sun", en: "Sun", th: "อาทิตย์", glyph: "☉", lon: sunLon },
+      { key: "moon", en: "Moon", th: "จันทร์", glyph: "☽", lon: moonLon }
+    ];
+
+    planetDefs.forEach((p) => {
+      const h = helioEcliptic(p.el);
+      const xg = h.xh + xs;
+      const yg = h.yh + ys;
+      bodies.push({ key: p.key, en: p.en, th: p.th, glyph: p.glyph, lon: norm(atan2d(yg, xg)) });
+    });
+
+    // Mean North Node
+    bodies.push({ key: "node", en: "North Node", th: "ราหู (N.Node)", glyph: "☊", lon: Nm });
+
+    // Obliquity & Ascendant (Local Sidereal Time)
+    const oblecl = 23.4393 - 3.563e-7 * d;
+    const utHours = utcDate.getUTCHours() + utcDate.getUTCMinutes() / 60 + utcDate.getUTCSeconds() / 3600;
+    const gmst0 = norm(Ls + 180);
+    const lst = norm(gmst0 + utHours * 15 + city.lon);
+    // Standard ecliptic Ascendant formula (eastern horizon intersection)
+    const ascLon = norm(atan2d(cosd(lst), -(sind(lst) * cosd(oblecl) + tand(city.lat) * sind(oblecl))));
+
+    const ascSignIdx = Math.floor(ascLon / 30);
+    const enrich = (lon) => {
+      const signIdx = Math.floor(lon / 30);
+      const sign = ZODIAC[signIdx];
+      const degInSign = lon % 30;
+      const dInt = Math.floor(degInSign);
+      const mInt = Math.floor((degInSign - dInt) * 60);
+      const house = ((signIdx - ascSignIdx + 12) % 12) + 1;
+      return { signIdx, sign, degInSign, labelDeg: `${dInt}°${String(mInt).padStart(2, "0")}'`, house };
+    };
+
+    const placements = bodies.map((b) => ({ ...b, ...enrich(b.lon) }));
+    const asc = { key: "asc", en: "Ascendant", th: "ลัคนา", glyph: "AC", lon: ascLon, ...enrich(ascLon) };
+
+    // Element balance (7 classical planets + Ascendant)
+    const elCounts = { Fire: 0, Earth: 0, Air: 0, Water: 0 };
+    [...placements.slice(0, 7), asc].forEach((p) => { elCounts[p.sign.element]++; });
+    const dominantElement = Object.entries(elCounts).sort((a, b) => b[1] - a[1])[0][0];
+
+    // Major Aspects (7 classical planets)
+    const aspectDefs = [
+      { name: "กุม (Conjunction)", glyph: "☌", angle: 0, orb: 8, color: "var(--gold)" },
+      { name: "โยค (Sextile)", glyph: "⚹", angle: 60, orb: 5, color: "var(--water)" },
+      { name: "ฉาก (Square)", glyph: "□", angle: 90, orb: 7, color: "var(--fire)" },
+      { name: "ตรีโกณ (Trine)", glyph: "△", angle: 120, orb: 7, color: "var(--earth)" },
+      { name: "เล็ง (Opposition)", glyph: "☍", angle: 180, orb: 8, color: "var(--fire)" }
+    ];
+    const aspects = [];
+    for (let i = 0; i < 7; i++) {
+      for (let j = i + 1; j < 7; j++) {
+        let diff = Math.abs(placements[i].lon - placements[j].lon);
+        if (diff > 180) diff = 360 - diff;
+        for (const a of aspectDefs) {
+          const orb = Math.abs(diff - a.angle);
+          if (orb <= a.orb) {
+            aspects.push({
+              p1: placements[i],
+              p2: placements[j],
+              ...a,
+              orb: Number(orb.toFixed(1))
+            });
+          }
+        }
+      }
+    }
+    aspects.sort((a, b) => a.orb - b.orb);
+
+    return {
+      dateStr, timeStr, city, jd,
+      sun: placements[0],
+      moon: placements[1],
+      node: placements[7],
+      asc,
+      placements,
+      elCounts,
+      dominantElement,
+      aspects
+    };
+  }
+
+  /* ==========================================================================
+     3. SVG RENDERERS (NATAL WHEEL, HEXAGRAM, TAROT CARDS)
+     ========================================================================== */
+  function renderNatalWheelSVG(chart) {
+    const cx = 170, cy = 170;
+    const rOuter = 156, rZodiac = 124, rPlanet = 94, rInner = 64;
+    // Place Ascendant on the left (180° in SVG) and advance counter-clockwise (standard chart wheel)
+    const toAngleRad = (lon) => (180 - (lon - chart.asc.lon)) * DEG;
+    const pt = (r, lon) => {
+      const a = toAngleRad(lon);
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    };
+
+    let svg = `<svg viewBox="0 0 340 340" role="img" aria-label="แผนภูมิวงล้อดวงดาว Natal Chart Wheel">`;
+    // Rings
+    svg += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.3"/>`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${rZodiac}" fill="var(--bg)" stroke="var(--border-strong)" stroke-width="1.1"/>`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="3" fill="var(--gold)"/>`;
+
+    // 12 Zodiac divisions
+    for (let i = 0; i < 12; i++) {
+      const lon = i * 30;
+      const [x1, y1] = pt(rZodiac, lon);
+      const [x2, y2] = pt(rOuter, lon);
+      svg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border-strong)" stroke-width="0.9"/>`;
+
+      const [ix1, iy1] = pt(rInner, lon);
+      svg += `<line x1="${ix1.toFixed(1)}" y1="${iy1.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--border)" stroke-width="0.6" stroke-dasharray="2 3"/>`;
+
+      const mid = lon + 15;
+      const [gx, gy] = pt((rOuter + rZodiac) / 2, mid);
+      const z = ZODIAC[i];
+      svg += `<text x="${gx.toFixed(1)}" y="${(gy + 5).toFixed(1)}" text-anchor="middle" font-size="14" fill="${ELEMENTS[z.element].color}" opacity="0.92">${z.glyph}</text>`;
+    }
+
+    // Horizon ASC/DSC line
+    svg += `<line x1="${cx - rOuter}" y1="${cy}" x2="${cx - rInner}" y2="${cy}" stroke="var(--gold)" stroke-width="1.8"/>`;
+    svg += `<line x1="${cx + rInner}" y1="${cy}" x2="${cx + rOuter}" y2="${cy}" stroke="var(--border-strong)" stroke-width="1.2"/>`;
+    svg += `<text x="${cx - rInner - 6}" y="${cy - 5}" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--gold)">ASC</text>`;
+
+    // Aspect chords (top 6)
+    chart.aspects.slice(0, 6).forEach((asp) => {
+      const [x1, y1] = pt(rInner - 2, asp.p1.lon);
+      const [x2, y2] = pt(rInner - 2, asp.p2.lon);
+      const dash = asp.angle === 60 || asp.angle === 120 ? "" : "3 3";
+      svg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${asp.color}" stroke-width="1" opacity="0.55" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`;
+    });
+
+    // Collision-spread planet angles slightly
+    const sorted = chart.placements.map((p) => ({ ...p, drawLon: p.lon })).sort((a, b) => a.drawLon - b.drawLon);
+    const minGap = 11;
+    for (let pass = 0; pass < 4; pass++) {
+      for (let i = 0; i < sorted.length; i++) {
+        const next = sorted[(i + 1) % sorted.length];
+        let diff = norm(next.drawLon - sorted[i].drawLon);
+        if (diff < minGap) {
+          const push = (minGap - diff) / 2;
+          sorted[i].drawLon = norm(sorted[i].drawLon - push);
+          next.drawLon = norm(next.drawLon + push);
+        }
+      }
+    }
+
+    sorted.forEach((p) => {
+      const [tx, ty] = pt(rZodiac, p.lon);
+      const [tx2, ty2] = pt(rZodiac - 7, p.lon);
+      svg += `<line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="${ELEMENTS[p.sign.element].color}" stroke-width="1.3"/>`;
+
+      const [px, py] = pt(rPlanet, p.drawLon);
+      svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10.5" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="0.9"/>`;
+      svg += `<text x="${px.toFixed(1)}" y="${(py + 4.5).toFixed(1)}" text-anchor="middle" font-size="13" fill="var(--ink)">${p.glyph}</text>`;
+    });
+
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function renderHexagramSVG(bin, movingLine) {
+    // bin is bottom-to-top (index 0 = Yao 1 at bottom, index 5 = Yao 6 at top)
+    let lines = "";
+    for (let yao = 6; yao >= 1; yao--) {
+      const isYang = bin[yao - 1] === "1";
+      const isMoving = yao === movingLine;
+      const y = (6 - yao) * 12 + 4;
+      const color = isMoving ? "var(--gold)" : "var(--ink)";
+      if (isYang) {
+        lines += `<rect x="4" y="${y}" width="64" height="6" rx="1.5" fill="${color}"/>`;
+      } else {
+        lines += `<rect x="4" y="${y}" width="27" height="6" rx="1.5" fill="${color}"/>`;
+        lines += `<rect x="41" y="${y}" width="27" height="6" rx="1.5" fill="${color}"/>`;
+      }
+      if (isMoving) {
+        lines += `<circle cx="76" cy="${y + 3}" r="2.8" fill="var(--gold)"/>`;
+      }
+    }
+    return `<svg viewBox="0 0 84 74" width="84" height="74" aria-hidden="true">${lines}</svg>`;
+  }
+
+  function renderCardBackHTML() {
+    if (window.CUSTOM_CARD_ART.back) {
+      return `<img src="${window.CUSTOM_CARD_ART.back}" alt="หลังไพ่ทาโรต์" loading="lazy">`;
+    }
+    return `
+      <svg viewBox="0 0 200 310" width="100%" height="100%" aria-hidden="true">
+        <rect x="8" y="8" width="184" height="294" rx="10" fill="none" stroke="var(--card-back-line)" stroke-width="1.2" opacity="0.85"/>
+        <rect x="16" y="16" width="168" height="278" rx="6" fill="none" stroke="var(--card-back-line)" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.6"/>
+        <circle cx="100" cy="155" r="56" fill="none" stroke="var(--card-back-line)" stroke-width="1"/>
+        <circle cx="100" cy="155" r="44" fill="none" stroke="var(--card-back-line)" stroke-width="0.6" opacity="0.7"/>
+        <polygon points="100,90 116,140 166,155 116,170 100,220 84,170 34,155 84,140" fill="none" stroke="var(--card-back-line)" stroke-width="1" opacity="0.85"/>
+        <path d="M108 139 A18 18 0 1 0 108 171 A13 13 0 1 1 108 139 Z" fill="var(--card-back-line)"/>
+        <line x1="100" y1="26" x2="100" y2="80" stroke="var(--card-back-line)" stroke-width="0.7" opacity="0.65"/>
+        <line x1="100" y1="230" x2="100" y2="284" stroke="var(--card-back-line)" stroke-width="0.7" opacity="0.65"/>
+        <circle cx="100" cy="48" r="5" fill="none" stroke="var(--card-back-line)" stroke-width="0.9"/>
+        <circle cx="100" cy="262" r="5" fill="none" stroke="var(--card-back-line)" stroke-width="0.9"/>
+        <circle cx="30" cy="30" r="2.2" fill="var(--card-back-line)"/>
+        <circle cx="170" cy="30" r="2.2" fill="var(--card-back-line)"/>
+        <circle cx="30" cy="280" r="2.2" fill="var(--card-back-line)"/>
+        <circle cx="170" cy="280" r="2.2" fill="var(--card-back-line)"/>
+        <text x="100" y="70" text-anchor="middle" font-size="8" letter-spacing="3" fill="var(--card-back-line)" opacity="0.8">LUMEI</text>
+        <text x="100" y="246" text-anchor="middle" font-size="8" letter-spacing="3" fill="var(--card-back-line)" opacity="0.8">ORACLE</text>
+      </svg>
+    `;
+  }
+
+  // Bespoke minimalist celestial emblems for all 22 Major Arcana
+  function getMajorEmblem(idx) {
+    const g = "var(--gold)";
+    const k = "var(--ink)";
+    const s = "var(--accent-soft)";
+    const emblems = [
+      // 0 The Fool: sunrise over cliff & feather arc
+      `<circle cx="100" cy="64" r="18" fill="none" stroke="${g}" stroke-width="1.6"/>
+       <path d="M100 36 V42 M100 86 V92 M72 64 H78 M122 64 H128 M80 44 L85 49 M115 79 L120 84 M120 44 L115 49 M85 79 L80 84" stroke="${g}" stroke-width="1.2"/>
+       <path d="M35 162 L78 118 L108 136 L142 162" fill="none" stroke="${k}" stroke-width="1.6"/>
+       <path d="M78 118 Q106 88 134 102" fill="none" stroke="${g}" stroke-width="1.2" stroke-dasharray="3 3"/>
+       <circle cx="134" cy="102" r="3.5" fill="${g}"/>`,
+      // I The Magician: infinity & 4 elements diamond
+      `<path d="M74 58 C74 46 92 46 100 58 C108 70 126 70 126 58 C126 46 108 46 100 58 C92 70 74 70 74 58 Z" fill="none" stroke="${g}" stroke-width="1.6"/>
+       <line x1="100" y1="80" x2="100" y2="152" stroke="${k}" stroke-width="1.8"/>
+       <polygon points="100,90 126,116 100,142 74,116" fill="none" stroke="${g}" stroke-width="1.3"/>
+       <circle cx="62" cy="116" r="4" fill="${k}"/><circle cx="138" cy="116" r="4" fill="${g}"/>`,
+      // II High Priestess: pillars & triple moon
+      `<rect x="52" y="54" width="14" height="106" rx="2" fill="none" stroke="${k}" stroke-width="1.4"/>
+       <rect x="134" y="54" width="14" height="106" rx="2" fill="none" stroke="${g}" stroke-width="1.4"/>
+       <circle cx="100" cy="86" r="14" fill="none" stroke="${g}" stroke-width="1.6"/>
+       <path d="M80 76 A12 12 0 0 0 80 96" fill="none" stroke="${k}" stroke-width="1.3"/>
+       <path d="M120 76 A12 12 0 0 1 120 96" fill="none" stroke="${k}" stroke-width="1.3"/>
+       <path d="M68 124 Q100 144 132 124" fill="none" stroke="${s}" stroke-width="1.3"/>`,
+      // III Empress: Venus glyph & botanical crown
+      `<circle cx="100" cy="96" r="24" fill="none" stroke="${g}" stroke-width="1.8"/>
+       <line x1="100" y1="120" x2="100" y2="158" stroke="${g}" stroke-width="1.8"/>
+       <line x1="84" y1="140" x2="116" y2="140" stroke="${g}" stroke-width="1.8"/>
+       <path d="M68 62 L82 48 L100 60 L118 48 L132 62" fill="none" stroke="${k}" stroke-width="1.3"/>
+       <circle cx="100" cy="44" r="3" fill="${g}"/>`,
+      // IV Emperor: throne & Mars/Aries geometry
+      `<rect x="66" y="72" width="68" height="72" fill="none" stroke="${k}" stroke-width="1.7"/>
+       <polygon points="66,72 100,44 134,72" fill="none" stroke="${g}" stroke-width="1.5"/>
+       <circle cx="100" cy="108" r="16" fill="none" stroke="${g}" stroke-width="1.5"/>
+       <line x1="100" y1="92" x2="100" y2="124" stroke="${k}" stroke-width="1.2"/>
+       <line x1="84" y1="108" x2="116" y2="108" stroke="${k}" stroke-width="1.2"/>`,
+      // V Hierophant: crossed keys & triple cross
+      `<line x1="100" y1="44" x2="100" y2="156" stroke="${g}" stroke-width="1.8"/>
+       <line x1="86" y1="60" x2="114" y2="60" stroke="${g}" stroke-width="1.6"/>
+       <line x1="78" y1="76" x2="122" y2="76" stroke="${g}" stroke-width="1.6"/>
+       <line x1="70" y1="92" x2="130" y2="92" stroke="${g}" stroke-width="1.6"/>
+       <line x1="72" y1="146" x2="128" y2="116" stroke="${k}" stroke-width="1.3"/>
+       <line x1="128" y1="146" x2="72" y2="116" stroke="${k}" stroke-width="1.3"/>`,
+      // VI Lovers: vesica piscis & sun
+      `<circle cx="82" cy="112" r="30" fill="none" stroke="${k}" stroke-width="1.5"/>
+       <circle cx="118" cy="112" r="30" fill="none" stroke="${g}" stroke-width="1.5"/>
+       <circle cx="100" cy="60" r="12" fill="none" stroke="${g}" stroke-width="1.4"/>
+       <path d="M100 72 V82 M84 150 L100 162 L116 150" fill="none" stroke="${g}" stroke-width="1.2"/>`,
+      // VII Chariot: shield, twin stars, wheels
+      `<polygon points="100,48 136,80 124,136 100,152 76,136 64,80" fill="none" stroke="${k}" stroke-width="1.6"/>
+       <circle cx="56" cy="134" r="16" fill="none" stroke="${g}" stroke-width="1.4"/>
+       <circle cx="144" cy="134" r="16" fill="none" stroke="${g}" stroke-width="1.4"/>
+       <polygon points="100,72 108,94 100,104 92,94" fill="${g}"/>
+       <circle cx="84" cy="54" r="2.5" fill="${g}"/><circle cx="116" cy="54" r="2.5" fill="${g}"/>`,
+      // VIII Strength: infinity over radiant heart/shield
+      `<path d="M76 58 C76 47 92 47 100 58 C108 69 124 69 124 58 C124 47 108 47 100 58 C92 69 76 69 76 58 Z" fill="none" stroke="${g}" stroke-width="1.6"/>
+       <circle cx="100" cy="112" r="30" fill="none" stroke="${k}" stroke-width="1.5"/>
+       <circle cx="100" cy="112" r="18" fill="none" stroke="${g}" stroke-width="1.2" stroke-dasharray="4 3"/>
+       <polygon points="100,98 112,112 100,126 88,112" fill="none" stroke="${g}" stroke-width="1.5"/>`,
+      // IX Hermit: glowing lantern & 6-point star
+      `<path d="M74 156 L100 66 L126 156" fill="none" stroke="${k}" stroke-width="1.4"/>
+       <polygon points="100,74 114,98 86,98" fill="none" stroke="${g}" stroke-width="1.4"/>
+       <polygon points="100,106 114,82 86,82" fill="none" stroke="${g}" stroke-width="1.4"/>
+       <circle cx="100" cy="52" r="6" fill="none" stroke="${g}" stroke-width="1.4"/>
+       <line x1="100" y1="58" x2="100" y2="70" stroke="${g}" stroke-width="1.2"/>`,
+      // X Wheel of Fortune: 8-spoke celestial wheel
+      `<circle cx="100" cy="106" r="46" fill="none" stroke="${k}" stroke-width="1.6"/>
+       <circle cx="100" cy="106" r="34" fill="none" stroke="${g}" stroke-width="1.2"/>
+       <circle cx="100" cy="106" r="10" fill="none" stroke="${g}" stroke-width="1.5"/>
+       <path d="M100 60 V152 M54 106 H146 M67 73 L133 139 M133 73 L67 139" stroke="${g}" stroke-width="1"/>`,
+      // XI Justice: balanced scales & upright sword
+      `<line x1="100" y1="42" x2="100" y2="158" stroke="${k}" stroke-width="1.8"/>
+       <line x1="60" y1="78" x2="140" y2="78" stroke="${g}" stroke-width="1.6"/>
+       <path d="M60 78 L48 112 H72 Z" fill="none" stroke="${g}" stroke-width="1.3"/>
+       <path d="M140 78 L128 112 H152 Z" fill="none" stroke="${g}" stroke-width="1.3"/>
+       <line x1="82" y1="158" x2="118" y2="158" stroke="${k}" stroke-width="1.6"/>`,
+      // XII Hanged Man: inverted triangle & halo
+      `<line x1="56" y1="52" x2="144" y2="52" stroke="${k}" stroke-width="1.8"/>
+       <line x1="100" y1="52" x2="100" y2="122" stroke="${k}" stroke-width="1.4"/>
+       <polygon points="74,80 126,80 100,122" fill="none" stroke="${g}" stroke-width="1.5"/>
+       <circle cx="100" cy="138" r="12" fill="none" stroke="${g}" stroke-width="1.6"/>
+       <circle cx="100" cy="138" r="19" fill="none" stroke="${g}" stroke-width="0.9" stroke-dasharray="2 3"/>`,
+      // XIII Death: eclipse rising sun & lotus petal
+      `<path d="M44 134 H156" stroke="${k}" stroke-width="1.5"/>
+       <path d="M70 134 A30 30 0 0 1 130 134" fill="none" stroke="${g}" stroke-width="1.8"/>
+       <circle cx="100" cy="78" r="22" fill="none" stroke="${k}" stroke-width="1.5"/>
+       <path d="M108 60 A20 20 0 1 0 108 96 A16 16 0 1 1 108 60 Z" fill="${g}"/>`,
+      // XIV Temperance: twin chalices & flowing wave
+      `<circle cx="100" cy="106" r="38" fill="none" stroke="${g}" stroke-width="1.2"/>
+       <polygon points="100,74 126,122 74,122" fill="none" stroke="${k}" stroke-width="1.5"/>
+       <path d="M62 84 C84 84 84 128 100 128 C116 128 116 84 138 84" fill="none" stroke="${s}" stroke-width="1.6"/>`,
+      // XV Devil: inverted pentagram/diamond & open chain
+      `<polygon points="100,152 60,72 140,72" fill="none" stroke="${k}" stroke-width="1.6"/>
+       <polygon points="100,56 126,106 74,106" fill="none" stroke="${g}" stroke-width="1.3"/>
+       <ellipse cx="78" cy="144" rx="12" ry="7" fill="none" stroke="${g}" stroke-width="1.3"/>
+       <ellipse cx="122" cy="144" rx="12" ry="7" fill="none" stroke="${g}" stroke-width="1.3"/>`,
+      // XVI Tower: spire & lightning bolt
+      `<rect x="78" y="80" width="44" height="78" fill="none" stroke="${k}" stroke-width="1.6"/>
+       <path d="M72 78 L84 62 L100 72 L116 62 L128 78" fill="none" stroke="${g}" stroke-width="1.4"/>
+       <polyline points="142,42 108,82 126,82 90,126" fill="none" stroke="${g}" stroke-width="2"/>`,
+      // XVII Star: 8-pointed star & 7 small stars
+      `<polygon points="100,48 110,88 150,98 110,108 100,148 90,108 50,98 90,88" fill="none" stroke="${g}" stroke-width="1.6"/>
+       <circle cx="100" cy="98" r="5" fill="${g}"/>
+       <circle cx="62" cy="60" r="2.5" fill="${k}"/><circle cx="138" cy="60" r="2.5" fill="${k}"/>
+       <circle cx="56" cy="134" r="2.5" fill="${k}"/><circle cx="144" cy="134" r="2.5" fill="${k}"/>
+       <path d="M62 158 Q82 150 100 158 T138 158" fill="none" stroke="${s}" stroke-width="1.3"/>`,
+      // XVIII Moon: crescent & reflection waves
+      `<circle cx="100" cy="82" r="28" fill="none" stroke="${k}" stroke-width="1.4"/>
+       <path d="M112 58 A25 25 0 1 0 112 106 A19 19 0 1 1 112 58 Z" fill="${g}"/>
+       <path d="M48 134 Q74 124 100 134 T152 134" fill="none" stroke="${s}" stroke-width="1.4"/>
+       <path d="M58 148 Q79 140 100 148 T142 148" fill="none" stroke="${s}" stroke-width="1.1"/>
+       <line x1="100" y1="112" x2="100" y2="162" stroke="${g}" stroke-width="1" stroke-dasharray="2 3"/>`,
+      // XIX Sun: bold radiant sun
+      `<circle cx="100" cy="104" r="28" fill="none" stroke="${g}" stroke-width="2"/>
+       <circle cx="100" cy="104" r="10" fill="${g}"/>
+       <path d="M100 44 V66 M100 142 V164 M40 104 H62 M138 104 H160 M58 62 L73 77 M127 131 L142 146 M142 62 L127 77 M73 131 L58 146" stroke="${g}" stroke-width="1.6"/>`,
+      // XX Judgement: rising wings & harmonic rings
+      `<circle cx="100" cy="106" r="18" fill="none" stroke="${g}" stroke-width="1.5"/>
+       <circle cx="100" cy="106" r="34" fill="none" stroke="${g}" stroke-width="1" opacity="0.7"/>
+       <circle cx="100" cy="106" r="48" fill="none" stroke="${k}" stroke-width="0.8" stroke-dasharray="3 3"/>
+       <path d="M50 86 Q76 66 100 94 Q124 66 150 86" fill="none" stroke="${k}" stroke-width="1.6"/>
+       <line x1="100" y1="48" x2="100" y2="160" stroke="${g}" stroke-width="1.2"/>`,
+      // XXI World: laurel wreath & diamond center
+      `<ellipse cx="100" cy="106" rx="34" ry="50" fill="none" stroke="${g}" stroke-width="2"/>
+       <ellipse cx="100" cy="106" rx="42" ry="56" fill="none" stroke="${k}" stroke-width="0.9" stroke-dasharray="4 3"/>
+       <polygon points="100,82 118,106 100,130 82,106" fill="none" stroke="${g}" stroke-width="1.6"/>
+       <circle cx="52" cy="54" r="3" fill="${k}"/><circle cx="148" cy="54" r="3" fill="${k}"/>
+       <circle cx="52" cy="158" r="3" fill="${k}"/><circle cx="148" cy="158" r="3" fill="${k}"/>`
+    ];
+    return emblems[idx] || emblems[0];
+  }
+
+  function getMinorEmblem(card) {
+    const c = card.color;
+    const k = "var(--ink)";
+    const suitIcons = {
+      wands: `<line x1="100" y1="46" x2="100" y2="162" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M100 72 Q120 60 116 48 M100 98 Q80 86 84 74 M100 124 Q118 114 114 102" fill="none" stroke="${c}" stroke-width="1.5"/>`,
+      cups: `<path d="M68 68 H132 C132 104 118 118 100 122 C82 118 68 104 68 68 Z" fill="none" stroke="${c}" stroke-width="2"/>
+             <line x1="100" y1="122" x2="100" y2="152" stroke="${c}" stroke-width="2"/>
+             <line x1="78" y1="152" x2="122" y2="152" stroke="${c}" stroke-width="2.2"/>`,
+      swords: `<line x1="100" y1="42" x2="100" y2="146" stroke="${c}" stroke-width="2.4"/>
+               <polygon points="100,38 95,52 105,52" fill="${c}"/>
+               <line x1="72" y1="126" x2="128" y2="126" stroke="${k}" stroke-width="2.2"/>
+               <circle cx="100" cy="152" r="5" fill="none" stroke="${c}" stroke-width="1.8"/>`,
+      pentacles: `<circle cx="100" cy="104" r="38" fill="none" stroke="${c}" stroke-width="2.2"/>
+                  <polygon points="100,72 109,94 132,94 113,108 120,130 100,116 80,130 87,108 68,94 91,94" fill="none" stroke="${c}" stroke-width="1.4"/>`
+    };
+    const isCourt = card.rankIndex >= 11;
+    const crown = isCourt
+      ? `<path d="M74 52 L84 40 L100 49 L116 40 L126 52 Z" fill="none" stroke="var(--gold)" stroke-width="1.5"/>`
+      : "";
+    const countDots = !isCourt
+      ? (() => {
+          const n = card.rankIndex;
+          const r = 64;
+          let dots = "";
+          for (let i = 0; i < n; i++) {
+            const a = (-90 + (360 / n) * i) * DEG;
+            const dx = 100 + r * Math.cos(a);
+            const dy = 104 + r * Math.sin(a);
+            dots += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="3.2" fill="${c}" opacity="0.82"/>`;
+          }
+          return dots;
+        })()
+      : `<circle cx="100" cy="104" r="58" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="4 4" opacity="0.7"/>`;
+
+    return `${countDots}${suitIcons[card.suitKey]}${crown}
+            <circle cx="100" cy="104" r="48" fill="none" stroke="var(--border-strong)" stroke-width="0.7" opacity="0.7"/>`;
+  }
+
+  function renderCardFace(card, isReversed) {
+    const revClass = isReversed ? " is-reversed" : "";
+    const exactImg = window.CUSTOM_CARD_ART[card.artKey];
+    const suitImg = card.suitKey ? window.CUSTOM_CARD_ART["suit_" + card.suitKey] : null;
+    let artHTML = "";
+
+    if (exactImg) {
+      artHTML = `<img class="card-art-img" src="${exactImg}" alt="${card.th} (${card.en})" loading="lazy">`;
+    } else if (suitImg) {
+      artHTML = `
+        <img class="card-art-img" src="${suitImg}" alt="${card.th} (${card.en})" loading="lazy">
+        <div class="card-suit-overlay">
+          <div style="text-align:center;">
+            <div style="font-family:var(--font-serif);font-size:38px;font-weight:700;line-height:1;">${card.rankCode}</div>
+            <div style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;margin-top:4px;">${SUITS[card.suitKey].en}</div>
+          </div>
+        </div>`;
+    } else {
+      const inner = card.arcana === "major" ? getMajorEmblem(card.majorIndex) : getMinorEmblem(card);
+      artHTML = `
+        <svg viewBox="0 0 200 208" role="img" aria-label="${card.th} (${card.en})">
+          <rect x="14" y="10" width="172" height="188" rx="86" fill="none" stroke="var(--border-strong)" stroke-width="0.9" opacity="0.75"/>
+          ${inner}
+        </svg>`;
+    }
+
+    const arcLabel = card.arcana === "major" ? "MAJOR" : SUITS[card.suitKey].glyph + " " + card.elementTh;
+    return `
+      <div class="card-frame">
+        <div class="card-top-bar">
+          <span>${card.rankCode}</span>
+          <span>${arcLabel}</span>
+        </div>
+        <div class="card-art-stage${revClass}">
+          ${artHTML}
+        </div>
+        <div class="card-bottom-bar">
+          <div class="card-name-th">${card.th}</div>
+          <div class="card-name-en">${card.en}</div>
+        </div>
+      </div>`;
+  }
+
+  /* ==========================================================================
+     4. WEB AUDIO API SYNTHESIZER (100% OFFLINE, DEFAULT OFF)
+     ========================================================================== */
+  let audioCtx = null;
+  let soundEnabled = false;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, gainPeak = 0.045, delay = 0, type = "sine") {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.03);
+  }
+
+  function playCastChime() {
+    // Gentle pentatonic bell triad
+    playTone(528, 1.1, 0.04, 0, "sine");
+    playTone(660, 1.0, 0.03, 0.11, "sine");
+    playTone(792, 1.3, 0.028, 0.22, "triangle");
+  }
+
+  function playCardFlip() {
+    playTone(320, 0.09, 0.025, 0, "triangle");
+    playTone(480, 0.14, 0.02, 0.05, "sine");
+  }
+
+  function playToggle() {
+    playTone(600, 0.06, 0.018, 0, "sine");
+  }
+
+  /* ==========================================================================
+     5. CRYPTO RANDOM, CASTING ENGINE & INTERFERENCE RULES
+     ========================================================================== */
+  function cryptoRandInt(min, max) {
+    const range = max - min + 1;
+    const arr = new Uint32Array(1);
+    const limit = Math.floor(0xffffffff / range) * range;
+    let val;
+    do {
+      crypto.getRandomValues(arr);
+      val = arr[0];
+    } while (val >= limit);
+    return min + (val % range);
+  }
+
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function detectInterferenceRule(primaryHex, cards, movingLine) {
+    const shadowMajorIds = new Set([14, 16, 17]); // Death, Devil, Tower (1-indexed)
+    const hasShadowMajor = cards.some((c) => shadowMajorIds.has(c.card.id));
+    const shadowCount = cards.filter((c) => c.card.polarity === "shadow").length;
+    if (hasShadowMajor || shadowCount >= 2 || (movingLine === 1 && primaryHex.n === 44)) {
+      return INTERFERENCE_RULES[4];
+    }
+
+    const activeCards = cards.filter((c) => c.card.polarity === "active" && !c.reversed).length;
+    const passiveCards = cards.filter((c) => c.card.polarity === "receptive" || c.reversed).length;
+
+    if ((primaryHex.polarity === "still" || primaryHex.polarity === "block") && activeCards >= 2) {
+      return INTERFERENCE_RULES[2];
+    }
+    if (primaryHex.polarity === "active" && passiveCards >= 2) {
+      return INTERFERENCE_RULES[3];
+    }
+    if (primaryHex.polarity === "pivot" || cards.some((c) => c.card.polarity === "pivot")) {
+      return INTERFERENCE_RULES[5];
+    }
+    return INTERFERENCE_RULES[1];
+  }
+
+  function buildReading(config) {
+    const { query, mode, seedMode, birthDate, birthTime, cityId, icSeeds, tcSeeds, persona, allowReversed } = config;
+    const cleanQuery = (query || "").trim() || "ภาพรวมพลังงานและจังหวะชีวิตช่วงนี้เป็นอย่างไร?";
+
+    let i1, i2, i3, t1, t2, t3;
+    if (seedMode === "manual") {
+      const clamp = (v, lo, hi, fallback) => {
+        const n = parseInt(v, 10);
+        if (Number.isNaN(n)) return fallback;
+        return Math.min(hi, Math.max(lo, n));
+      };
+      i1 = clamp(icSeeds[0], 1, 64, cryptoRandInt(1, 64));
+      i2 = clamp(icSeeds[1], 1, 64, cryptoRandInt(1, 64));
+      i3 = clamp(icSeeds[2], 1, 64, cryptoRandInt(1, 64));
+      t1 = clamp(tcSeeds[0], 1, 78, cryptoRandInt(1, 78));
+      t2 = clamp(tcSeeds[1], 1, 78, cryptoRandInt(1, 78));
+      t3 = clamp(tcSeeds[2], 1, 78, cryptoRandInt(1, 78));
+      // Prevent duplicate cards gently when user picks identical numbers
+      const used = new Set([t1]);
+      while (used.has(t2)) t2 = (t2 % 78) + 1;
+      used.add(t2);
+      while (used.has(t3)) t3 = (t3 % 78) + 1;
+    } else {
+      i1 = cryptoRandInt(1, 64);
+      i2 = cryptoRandInt(1, 64);
+      i3 = cryptoRandInt(1, 64);
+      const pool = new Set();
+      while (pool.size < 3) pool.add(cryptoRandInt(1, 78));
+      [t1, t2, t3] = [...pool];
+    }
+
+    const primaryHex = HEX_BY_NUM[i1];
+    const movingLine = ((i2 - 1) % 6) + 1;
+    const binChars = primaryHex.bin.split("");
+    binChars[movingLine - 1] = binChars[movingLine - 1] === "1" ? "0" : "1";
+    const mutatedHex = HEX_BY_BIN[binChars.join("")] || HEX_BY_NUM[i3];
+    const targetHex = HEX_BY_NUM[i3];
+
+    const makeSlot = (id, slotKey, slotTh, slotEn) => ({
+      slotKey,
+      slotTh,
+      slotEn,
+      card: TAROT_DECK[id - 1],
+      reversed: allowReversed ? cryptoRandInt(0, 100) < 30 : false,
+      flipped: false
+    });
+
+    const cards = [
+      makeSlot(t1, "situation", "สถานการณ์ปัจจุบัน", "Situation"),
+      makeSlot(t2, "obstacle", "อุปสรรค / เงาที่ควรสังเกต", "Challenge / Shadow"),
+      makeSlot(t3, "advice", "คำแนะนำ / คานงัด", "Advice / Lever")
+    ];
+
+    const city = OFFLINE_CITIES.find((c) => c.id === cityId) || OFFLINE_CITIES[0];
+    const chart = mode === "tri" ? computeNatalChart(birthDate, birthTime, city) : null;
+    const rule = detectInterferenceRule(primaryHex, cards, movingLine);
+
+    return {
+      id: Date.now(),
+      createdAt: new Date().toISOString(),
+      query: cleanQuery,
+      mode,
+      seedMode,
+      seeds: { iching: [i1, i2, i3], tarot: [t1, t2, t3] },
+      allowReversed,
+      persona,
+      primaryHex,
+      movingLine,
+      mutatedHex,
+      targetHex,
+      cards,
+      chart,
+      rule
+    };
+  }
+
+  /* ==========================================================================
+     6. SYNTHESIS NARRATIVE & PROMPT BUILDER
+     ========================================================================== */
+  function cardMeaningText(slot) {
+    return slot.reversed ? slot.card.rev : slot.card.up;
+  }
+
+  function cardLabel(slot) {
+    return `${slot.card.th} (${slot.card.en}${slot.reversed ? " · กลับหัว" : ""})`;
+  }
+
+  function buildNarrativeHTML(r, persona) {
+    const [sit, obs, adv] = r.cards;
+    const pHex = r.primaryHex;
+    const mHex = r.mutatedHex;
+    const domEl = r.chart ? ELEMENTS[r.chart.dominantElement] : null;
+    const celLine = r.chart
+      ? `พื้นดวงดาวเด่นที่ <strong>☉ อาทิตย์ราศี${r.chart.sun.sign.th} (${r.chart.sun.sign.en})</strong>, <strong>☽ จันทร์ราศี${r.chart.moon.sign.th} (${r.chart.moon.sign.en})</strong> และ <strong>AC ลัคนาราศี${r.chart.asc.sign.th} (${r.chart.asc.sign.en})</strong> โดยมีธาตุ<strong>${domEl.th} (${domEl.en})</strong> เป็นแกนหลัก`
+      : "";
+
+    if (persona === "warm") {
+      return `
+        <h4>🌸 สารจาก The Cozy Stargazer (สายฮีลใจและให้กำลังใจ)</h4>
+        <p>ถึงคุณที่กำลังตั้งใจมองหาความชัดเจน ${celLine ? celLine + " ซึ่งบอกว่าคุณมีจังหวะเติบโตที่เป็นธรรมชาติของตัวเองอยู่แล้วครับ" : "ลองหายใจลึกๆ สบายๆ แล้วค่อยๆ อ่านสัญญาณเหล่านี้ไปด้วยกันนะครับ"}</p>
+        <ul>
+          <li><strong>พื้นที่ที่คุณยืนอยู่ — ${escapeHTML(cardLabel(sit))}:</strong> ${escapeHTML(cardMeaningText(sit))}</li>
+          <li><strong>สิ่งที่อาจทำให้ใจตึง — ${escapeHTML(cardLabel(obs))}:</strong> ${escapeHTML(cardMeaningText(obs))} ไม่ต้องกดดันให้ตัวเองสมบูรณ์แบบนะครับ</li>
+          <li><strong>ของขวัญและทางไปต่อ — ${escapeHTML(cardLabel(adv))}:</strong> ${escapeHTML(cardMeaningText(adv))} คู่กับอี้จิง <strong>H${pHex.n} (${pHex.zh} · ${escapeHTML(pHex.th)})</strong> ที่ชวนให้ <em>${escapeHTML(pHex.taskTh)}</em> เพื่อค่อยๆ ไหลผ่านเส้นที่ ${r.movingLine} สู่ <strong>H${mHex.n} (${mHex.zh} · ${escapeHTML(mHex.th)})</strong></li>
+        </ul>
+        <blockquote class="narrative-quote">&ldquo;อะไรที่อ่านแล้วใจสว่าง ขอให้หยิบไปเติมพลัง ส่วนความกังวลใดๆ ขอให้ปล่อยผ่านไปเหมือนสายลมครับ&rdquo;</blockquote>
+      `;
+    }
+
+    if (persona === "jungian") {
+      return `
+        <h4>🪞 ภาพสะท้อนจาก The Archetypal Mirror (สายจิตวิทยาและสัญลักษณ์)</h4>
+        <p>${celLine ? celLine + " — แทนบทสนทนาระหว่างตัวตนรู้สำนึก (Sun), แรงขับทางอารมณ์ภายใน (Moon) และหน้ากากที่สื่อสารกับโลก (Ascendant)" : "ไพ่และอี้จิงชุดนี้ทำหน้าที่เป็นกระจกสะท้อนรูปแบบความคิดที่กำลังทำงานอยู่ใต้พื้นผิว"}</p>
+        <ul>
+          <li><strong>จิตสำนึกและกรอบการมอง (Persona — ${escapeHTML(cardLabel(sit))}):</strong> ${escapeHTML(cardMeaningText(sit))}</li>
+          <li><strong>เงาและแรงต้านภายใน (Shadow — ${escapeHTML(cardLabel(obs))}):</strong> ${escapeHTML(cardMeaningText(obs))} การสังเกตเห็นเงาโดยไม่ตัดสินคือก้าวแรกของการคืนอิสรภาพให้ตัวเอง</li>
+          <li><strong>คานงัดแห่งการหลอมรวม (Integration — ${escapeHTML(cardLabel(adv))}):</strong> ${escapeHTML(cardMeaningText(adv))} สอดคล้องกับการแปรผันจาก <strong>H${pHex.n} (${pHex.zh})</strong> ผ่าน Yao ${r.movingLine} สู่ <strong>H${mHex.n} (${mHex.zh})</strong> &mdash; ลองระวังจุดบอดเรื่อง <em>${escapeHTML(pHex.riskTh)}</em></li>
+        </ul>
+        <blockquote class="narrative-quote">&ldquo;สัญลักษณ์ไม่ได้กำหนดอนาคตภายนอก แต่ช่วยส่องไฟลงไปยังห้องเงียบในใจ เพื่อคืนสิทธิ์ในการเลือกอย่างรู้ตัวให้คุณ&rdquo;</blockquote>
+      `;
+    }
+
+    // Default: navigator
+    return `
+      <h4>🧭 บทสรุปจาก The Decisive Navigator (สายกลยุทธ์และจังหวะ)</h4>
+      <p>${celLine ? celLine + " " : ""}สำหรับคำถาม <em>&ldquo;${escapeHTML(r.query)}&rdquo;</em> ระบบจับสัญญาณได้ตรงกับกฎ <strong>Rule ${r.rule.id}: ${escapeHTML(r.rule.th)} (${r.rule.en})</strong></p>
+      <ul>
+        <li><strong>จังหวะใหญ่ (Macro Vector — H${pHex.n} ${pHex.zh} &rarr; H${mHex.n} ${mHex.zh}):</strong> จาก <em>${escapeHTML(pHex.th)}</em> กำลังเกิดแรงขยับที่เส้นที่ ${r.movingLine} มุ่งสู่ <em>${escapeHTML(mHex.th)}</em> (ผังอ้างอิงปลายทาง: H${r.targetHex.n} ${r.targetHex.zh})</li>
+        <li><strong>จุดยืนปัจจุบัน (${escapeHTML(cardLabel(sit))}):</strong> ${escapeHTML(cardMeaningText(sit))}</li>
+        <li><strong>จุดเสียดทานที่ต้องระวัง (${escapeHTML(cardLabel(obs))}):</strong> ${escapeHTML(cardMeaningText(obs))} ควบคู่กับข้อควรระวังของอี้จิงคือ <em>${escapeHTML(pHex.riskTh)}</em></li>
+        <li><strong>คานงัดเชิงปฏิบัติ (${escapeHTML(cardLabel(adv))}):</strong> ${escapeHTML(cardMeaningText(adv))} &mdash; แนวทางหลักคือ <strong>${escapeHTML(pHex.taskTh)}</strong></li>
+      </ul>
+      <blockquote class="narrative-quote">&ldquo;กลยุทธ์ที่ดีไม่ใช่การเดาอนาคต แต่คือการอ่านจังหวะให้ชัด วางตำแหน่งให้ถูก แล้วเลือกก้าวต่อไปด้วยตัวเอง&rdquo;</blockquote>
+    `;
+  }
+
+  function buildAIPrompt(r) {
+    const lines = [
+      "ช่วยอ่านและสังเคราะห์ผลการเสี่ยงทาย Tri-System นี้ให้ละเอียดขึ้นแบบไม่ฟันธงตายตัว (Non-Fatalistic · Warn -> Frame -> Yield):",
+      `- คำถาม: ${r.query}`,
+      `- โทนที่ต้องการ: ${r.persona} (navigator=กลยุทธ์ / warm=อบอุ่น / jungian=จิตวิทยาเชิงลึก)`,
+      `- เลขเสี่ยงทาย: I Ching [${r.seeds.iching.join(", ")}] | Tarot [${r.seeds.tarot.join(", ")}]`
+    ];
+    if (r.chart) {
+      lines.push(
+        `- ดวงดาว (Stellium-lite, ~0.5°-2°): Sun ${r.chart.sun.sign.en} ${r.chart.sun.labelDeg} (H${r.chart.sun.house}), Moon ${r.chart.moon.sign.en} ${r.chart.moon.labelDeg} (H${r.chart.moon.house}), Ascendant ${r.chart.asc.sign.en} ${r.chart.asc.labelDeg}, North Node ${r.chart.node.sign.en}`,
+        `- ธาตุเด่น: ${r.chart.dominantElement} (Fire ${r.chart.elCounts.Fire}, Earth ${r.chart.elCounts.Earth}, Air ${r.chart.elCounts.Air}, Water ${r.chart.elCounts.Water})`,
+        `- มุมสัมพันธ์เด่น: ${r.chart.aspects.slice(0, 4).map((a) => `${a.p1.en} ${a.glyph} ${a.p2.en} (orb ${a.orb}°)`).join(", ") || "ไม่มี"}`
+      );
+    }
+    lines.push(
+      `- อี้จิง: หลัก H${r.primaryHex.n} ${r.primaryHex.zh} ${r.primaryHex.en} (${r.primaryHex.th}) | เส้นแปรผัน Yao ${r.movingLine} -> แปรผัน H${r.mutatedHex.n} ${r.mutatedHex.zh} ${r.mutatedHex.en} | ปลายทาง H${r.targetHex.n} ${r.targetHex.zh} ${r.targetHex.en}`,
+      `- ไพ่ทาโรต์:`,
+      `  1) สถานการณ์: ${cardLabel(r.cards[0])}`,
+      `  2) อุปสรรค/เงา: ${cardLabel(r.cards[1])}`,
+      `  3) คำแนะนำ: ${cardLabel(r.cards[2])}`,
+      `- กฎปะทะที่ตรวจพบ: Rule ${r.rule.id} — ${r.rule.th} (${r.rule.en})`,
+      "",
+      "ขอสรุปเป็นภาษาไทยที่อ่านเข้าใจง่าย แบ่งเป็น: 1) ภาพรวมจังหวะ 2) สิ่งที่ควรระวัง/เงา 3) 2-3 ก้าวเล็กๆ ที่ลงมือได้จริงในสัปดาห์นี้"
+    );
+    return lines.join("\n");
+  }
+
+  function buildShortSummary(r) {
+    return [
+      `⟡🌙⟡ Lumei Pocket Oracle`,
+      `คำถาม: ${r.query}`,
+      r.chart ? `ดาว: ☉${r.chart.sun.sign.th} · ☽${r.chart.moon.sign.th} · AC ${r.chart.asc.sign.th}` : null,
+      `อี้จิง: H${r.primaryHex.n} ${r.primaryHex.zh} (เส้น ${r.movingLine}) → H${r.mutatedHex.n} ${r.mutatedHex.zh}`,
+      `ทาโรต์: ${r.cards.map((s) => `${s.card.th}${s.reversed ? " (กลับหัว)" : ""}`).join(" / ")}`,
+      `กฎปะทะ: ${r.rule.th} (${r.rule.en})`
+    ].filter(Boolean).join("\n");
+  }
+
+  /* ==========================================================================
+     7. HISTORY (LOCALSTORAGE ONLY) & CLIPBOARD
+     ========================================================================== */
+  const HISTORY_KEY = "lumei_pocket_oracle_history_v1";
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHistoryEntry(r) {
+    try {
+      const list = loadHistory().filter((item) => item.id !== r.id);
+      list.unshift(r);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 20)));
+      updateHistoryCount();
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }
+
+  function clearHistory() {
+    try {
+      localStorage.removeItem(HISTORY_KEY);
+    } catch {}
+    updateHistoryCount();
+  }
+
+  function copyText(text, okMsg) {
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(okMsg);
+      } catch {
+        showToast("คัดลอกอัตโนมัติไม่สำเร็จ ลองเลือกข้อความด้วยตนเอง");
+      }
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ==========================================================================
+     8. UI STATE & RENDERING
+     ========================================================================== */
+  const state = {
+    mode: "quick",
+    seedMode: "random",
+    persona: "navigator",
+    theme: "paper",
+    currentReading: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+  }
+
+  function updateHistoryCount() {
+    $("historyCount").textContent = String(loadHistory().length);
+  }
+
+  function renderHexCard(hex, tagText, movingLine, isPrimary) {
+    const up = TRIGRAMS[hex.up];
+    const lo = TRIGRAMS[hex.lo];
+    return `
+      <div class="hex-card">
+        <div class="hex-svg-box">
+          <div class="hex-char">${hex.zh}</div>
+          ${renderHexagramSVG(hex.bin, isPrimary ? movingLine : 0)}
+          <div class="hex-num">H${String(hex.n).padStart(2, "0")} &middot; ${hex.bin}</div>
+        </div>
+        <div>
+          <span class="hex-tag${isPrimary ? " moving" : ""}">${tagText}</span>
+          <h3 class="hex-title">${escapeHTML(hex.th)}</h3>
+          <div class="hex-en">${escapeHTML(hex.en)}</div>
+          <div class="hex-trigrams">บน: ${up.glyph} ${up.th} (${up.en}) &nbsp;&middot;&nbsp; ล่าง: ${lo.glyph} ${lo.th} (${lo.en})</div>
+          <p class="hex-note"><strong>แนวทาง:</strong> ${escapeHTML(hex.taskTh)}</p>
+          <p class="hex-note"><strong>ควรระวัง:</strong> ${escapeHTML(hex.riskTh)}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderReading(r) {
+    state.currentReading = r;
+    $("resultsSection").classList.remove("hidden");
+
+    // Meta Strip
+    const dt = new Date(r.createdAt);
+    const dtLabel = dt.toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" });
+    $("metaStrip").innerHTML = `
+      <div class="meta-card">
+        <span class="meta-label">คำถาม (Inquiry)</span>
+        <span class="meta-val">${escapeHTML(r.query)}</span>
+      </div>
+      <div class="meta-card">
+        <span class="meta-label">โหมด (Mode)</span>
+        <span class="meta-val">${r.mode === "tri" ? "Tri-System เต็มชุด" : "อี้จิง + ทาโรต์"}</span>
+      </div>
+      <div class="meta-card">
+        <span class="meta-label">รหัสเสี่ยงทาย (Seeds)</span>
+        <span class="meta-val" style="font-family:var(--font-mono);font-size:12.5px;">IC [${r.seeds.iching.join(",")}] &middot; TC [${r.seeds.tarot.join(",")}]</span>
+      </div>
+      <div class="meta-card">
+        <span class="meta-label">เวลาที่เปิด (Timestamp)</span>
+        <span class="meta-val">${dtLabel}</span>
+      </div>
+    `;
+
+    // Astrology Panel
+    if (r.chart) {
+      const c = r.chart;
+      $("astroPanel").classList.remove("hidden");
+      $("astroSubtitle").textContent = `${c.city.label} · ${c.dateStr} ${c.timeStr} (UTC${c.city.tz >= 0 ? "+" : ""}${c.city.tz})`;
+      $("natalWheelMount").innerHTML = renderNatalWheelSVG(c);
+
+      $("triadGrid").innerHTML = [
+        { role: "อาทิตย์ · Sun", p: c.sun },
+        { role: "จันทร์ · Moon", p: c.moon },
+        { role: "ลัคนา · Ascendant", p: c.asc }
+      ].map(({ role, p }) => `
+        <div class="triad-tile">
+          <span class="triad-icon">${p.glyph}</span>
+          <div class="triad-role">${role}</div>
+          <div class="triad-sign">${p.sign.glyph} ${p.sign.th}</div>
+          <div class="triad-en">${p.sign.en} &middot; ${p.labelDeg}</div>
+        </div>
+      `).join("");
+
+      $("planetList").innerHTML = c.placements.map((p) => `
+        <div class="planet-chip">
+          <span class="planet-name"><span>${p.glyph}</span> ${p.th}</span>
+          <span class="planet-pos">${p.sign.glyph} ${p.sign.th} ${p.labelDeg} &middot; H${p.house}</span>
+        </div>
+      `).join("");
+
+      $("elementBars").innerHTML = Object.entries(ELEMENTS).map(([key, el]) => {
+        const count = c.elCounts[key];
+        const pct = Math.round((count / 8) * 100);
+        return `
+          <div class="el-box">
+            <div class="el-head"><span>${el.th} (${el.en})</span><span>${count}/8</span></div>
+            <div class="el-track"><div class="el-fill" style="width:${pct}%;background:${el.color};"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      $("aspectList").innerHTML = c.aspects.length
+        ? c.aspects.slice(0, 6).map((a) => `
+            <span class="aspect-pill">${a.p1.glyph} ${a.p1.th} ${a.glyph} ${a.p2.glyph} ${a.p2.th} &middot; ${a.name} (${a.orb}&deg;)</span>
+          `).join("")
+        : `<span class="field-hint">ไม่มีมุมสัมพันธ์หลักภายในค่า orb ที่กำหนด</span>`;
+    } else {
+      $("astroPanel").classList.add("hidden");
+    }
+
+    // I Ching Panel
+    $("ichingSubtitle").textContent = `เส้นแปรผัน Yao ${r.movingLine} (จากล่างขึ้นบน) · ผังอ้างอิงปลายทาง H${r.targetHex.n} ${r.targetHex.zh}`;
+    $("ichingGrid").innerHTML =
+      renderHexCard(r.primaryHex, `ผังหลัก · เส้นแปรผันที่ ${r.movingLine}`, r.movingLine, true) +
+      renderHexCard(r.mutatedHex, "ผังแปรผัน (Transformed)", 0, false);
+
+    // Tarot Panel
+    const backHTML = renderCardBackHTML();
+    $("tarotGrid").innerHTML = r.cards.map((slot, idx) => `
+      <div class="tarot-slot">
+        <div class="slot-label">${slot.slotEn}<span>${idx + 1}. ${slot.slotTh}</span></div>
+        <button type="button" class="card-scene${slot.flipped ? " is-flipped" : ""}" data-card-idx="${idx}" aria-label="พลิกไพ่ใบที่ ${idx + 1}: ${slot.slotTh}">
+          <div class="card-inner">
+            <div class="card-face card-back">${backHTML}</div>
+            <div class="card-face card-front">${renderCardFace(slot.card, slot.reversed)}</div>
+          </div>
+        </button>
+        <div class="tap-hint" data-hint-idx="${idx}">${slot.flipped ? "แตะอีกครั้งเพื่อคว่ำ/พลิก" : "แตะที่ไพ่เพื่อเปิด"}</div>
+        <div class="tarot-detail${slot.flipped ? " revealed" : ""}" data-detail-idx="${idx}">
+          ${slot.flipped ? renderTarotDetailInner(slot) : "<em>ซ่อนคำทำนายไว้จนกว่าจะพลิกเปิดไพ่...</em>"}
+        </div>
+      </div>
+    `).join("");
+
+    // Synthesis Panel
+    $("ruleBannerMount").innerHTML = `
+      <div class="rule-banner">
+        <span class="rule-num">RULE ${r.rule.id}</span>
+        <div>
+          <h3 class="rule-title">${escapeHTML(r.rule.th)} (${r.rule.en})</h3>
+          <p class="rule-desc">${escapeHTML(r.rule.desc)}</p>
+        </div>
+      </div>
+    `;
+
+    syncLivePersona(r.persona);
+  }
+
+  function renderTarotDetailInner(slot) {
+    const revBadge = slot.reversed ? `<span class="mini-badge reversed">กลับหัว (Reversed)</span>` : "";
+    const kwBadges = slot.card.kw.map((k) => `<span class="mini-badge">${escapeHTML(k)}</span>`).join("");
+    return `
+      <div class="badge-row">${revBadge}${kwBadges}</div>
+      <div>${escapeHTML(cardMeaningText(slot))}</div>
+    `;
+  }
+
+  function flipCard(idx, forceOpen = false) {
+    const r = state.currentReading;
+    if (!r) return;
+    const slot = r.cards[idx];
+    if (!slot) return;
+    if (forceOpen && slot.flipped) return;
+    slot.flipped = forceOpen ? true : !slot.flipped;
+    playCardFlip();
+
+    const btn = document.querySelector(`.card-scene[data-card-idx="${idx}"]`);
+    const hint = document.querySelector(`[data-hint-idx="${idx}"]`);
+    const detail = document.querySelector(`[data-detail-idx="${idx}"]`);
+    if (btn) btn.classList.toggle("is-flipped", slot.flipped);
+    if (hint) hint.textContent = slot.flipped ? "แตะอีกครั้งเพื่อคว่ำ/พลิก" : "แตะที่ไพ่เพื่อเปิด";
+    if (detail) {
+      detail.classList.toggle("revealed", slot.flipped);
+      detail.innerHTML = slot.flipped ? renderTarotDetailInner(slot) : "<em>ซ่อนคำทำนายไว้จนกว่าจะพลิกเปิดไพ่...</em>";
+    }
+  }
+
+  function syncLivePersona(persona) {
+    const r = state.currentReading;
+    if (!r) return;
+    r.persona = persona;
+    document.querySelectorAll("[data-live-persona]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.livePersona === persona);
+    });
+    $("narrativeBox").innerHTML = buildNarrativeHTML(r, persona);
+  }
+
+  function renderHistoryModal() {
+    const list = loadHistory();
+    const container = $("historyList");
+    if (!list.length) {
+      container.innerHTML = `<p style="text-align:center;color:var(--muted);padding:24px 0;">ยังไม่มีประวัติการเสี่ยงทายในเครื่องนี้</p>`;
+      return;
+    }
+    container.innerHTML = list.map((item) => {
+      const dt = new Date(item.createdAt).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" });
+      const cardsText = item.cards.map((s) => s.card.th).join(" · ");
+      return `
+        <button type="button" class="history-item" data-history-id="${item.id}">
+          <div class="history-q">${escapeHTML(item.query)}</div>
+          <div class="history-meta">${dt} &middot; H${item.primaryHex.n} ${item.primaryHex.zh} &middot; ${escapeHTML(cardsText)}</div>
+        </button>
+      `;
+    }).join("");
+  }
+
+  /* ==========================================================================
+     9. INIT & EVENT LISTENERS
+     ========================================================================== */
+  function init() {
+    // Populate offline cities
+    const citySel = $("birthCity");
+    citySel.innerHTML = OFFLINE_CITIES.map((c) => `<option value="${c.id}">${escapeHTML(c.label)}</option>`).join("");
+
+    // Restore theme preference (default Paper)
+    try {
+      const savedTheme = localStorage.getItem("lumei_pocket_oracle_theme");
+      if (savedTheme === "ink") setTheme("ink", false);
+    } catch {}
+
+    updateHistoryCount();
+
+    // Sample chips
+    document.querySelectorAll("[data-sample]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("queryInput").value = btn.dataset.sample;
+        playToggle();
+      });
+    });
+
+    // Mode toggle
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+        $("birthBox").classList.toggle("hidden", state.mode !== "tri");
+        playToggle();
+      });
+    });
+
+    // Seed mode toggle
+    document.querySelectorAll("[data-seed]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.seedMode = btn.dataset.seed;
+        document.querySelectorAll("[data-seed]").forEach((b) => b.classList.toggle("active", b === btn));
+        $("manualSeedBox").classList.toggle("hidden", state.seedMode !== "manual");
+        playToggle();
+      });
+    });
+
+    // Persona toggle (form)
+    document.querySelectorAll("[data-persona]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.persona = btn.dataset.persona;
+        document.querySelectorAll("[data-persona]").forEach((b) => b.classList.toggle("active", b === btn));
+        playToggle();
+      });
+    });
+
+    // Live persona toggle (results)
+    document.querySelectorAll("[data-live-persona]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        syncLivePersona(btn.dataset.livePersona);
+        playToggle();
+      });
+    });
+
+    // Theme toggle
+    $("btnTheme").addEventListener("click", () => {
+      setTheme(state.theme === "paper" ? "ink" : "paper", true);
+      playToggle();
+    });
+
+    // Sound toggle (starts OFF by default)
+    $("btnSound").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      $("btnSound").setAttribute("aria-pressed", String(soundEnabled));
+      $("soundIcon").textContent = soundEnabled ? "🔊" : "🔇";
+      $("soundLabel").textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+      if (soundEnabled) playToggle();
+    });
+
+    // Form submit (Cast Oracle)
+    $("oracleForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const reading = buildReading({
+        query: $("queryInput").value,
+        mode: state.mode,
+        seedMode: state.seedMode,
+        birthDate: $("birthDate").value,
+        birthTime: $("birthTime").value,
+        cityId: $("birthCity").value,
+        icSeeds: [$("ic1").value, $("ic2").value, $("ic3").value],
+        tcSeeds: [$("tc1").value, $("tc2").value, $("tc3").value],
+        persona: state.persona,
+        allowReversed: $("toggleReversed").checked
+      });
+      saveHistoryEntry(reading);
+      renderReading(reading);
+      playCastChime();
+      $("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    // Card flip delegation
+    $("tarotGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".card-scene");
+      if (!btn) return;
+      flipCard(Number(btn.dataset.cardIdx));
+    });
+
+    // Reveal all cards
+    $("btnRevealAll").addEventListener("click", () => {
+      [0, 1, 2].forEach((i) => setTimeout(() => flipCard(i, true), i * 160));
+    });
+
+    // Copy buttons
+    $("btnCopyPrompt").addEventListener("click", () => {
+      if (!state.currentReading) return;
+      copyText(buildAIPrompt(state.currentReading), "คัดลอก Prompt สำหรับ AI แล้ว!");
+    });
+    $("btnCopySummary").addEventListener("click", () => {
+      if (!state.currentReading) return;
+      copyText(buildShortSummary(state.currentReading), "คัดลอกสรุปสั้นแล้ว!");
+    });
+
+    // Cast again
+    $("btnCastAgain").addEventListener("click", () => {
+      $("ritualPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("queryInput").focus();
+    });
+
+    // History modal
+    $("btnHistory").addEventListener("click", () => {
+      renderHistoryModal();
+      $("historyModal").classList.remove("hidden");
+    });
+    $("btnCloseHistory").addEventListener("click", () => $("historyModal").classList.add("hidden"));
+    $("historyModal").addEventListener("click", (e) => {
+      if (e.target === $("historyModal")) $("historyModal").classList.add("hidden");
+    });
+    $("historyList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-history-id]");
+      if (!btn) return;
+      const id = Number(btn.dataset.historyId);
+      const found = loadHistory().find((item) => item.id === id);
+      if (found) {
+        found.cards.forEach((s) => { s.flipped = true; });
+        renderReading(found);
+        $("historyModal").classList.add("hidden");
+        $("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+    $("btnClearHistory").addEventListener("click", () => {
+      clearHistory();
+      renderHistoryModal();
+      showToast("ล้างประวัติการเสี่ยงทายแล้ว");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") $("historyModal").classList.add("hidden");
+    });
+  }
+
+  function setTheme(theme, persist) {
+    state.theme = theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    $("btnTheme").setAttribute("aria-pressed", String(theme === "ink"));
+    $("themeLabel").textContent = theme === "ink" ? "ธีม: Ink" : "ธีม: Paper";
+    if (persist) {
+      try { localStorage.setItem("lumei_pocket_oracle_theme", theme); } catch {}
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
