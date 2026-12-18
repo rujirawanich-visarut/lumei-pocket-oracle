@@ -1320,8 +1320,8 @@
     <!-- MASTHEAD -->
     <section class="masthead">
       <div class="masthead-eyebrow">⟡🌙⟡ Stellium &times; I Ching 64 &times; Tarot 78</div>
-      <h1>กระจกสะท้อนจังหวะและทางเลือก</h1>
-      <p>ผสานดวงดาว อี้จิง และไพ่ทาโรต์ครบสำรับในไฟล์เดียว ทำงานแบบออฟไลน์ 100% บนเครื่องของคุณ</p>
+      <h1>เข็มทิศชีวิต จูนคลื่นจักรวาล</h1>
+      <p>แบบไม่ต้องเสียตังค์ค่าไลฟ์โค้ช — ผสานดวงดาว อี้จิง และไพ่ทาโรต์ครบสำรับในไฟล์เดียว ทำงานออฟไลน์ 100%</p>
       <div class="divider-ornament" aria-hidden="true">✦ ✦ ✦</div>
     </section>
 
@@ -1341,10 +1341,10 @@
             </label>
             <textarea class="textarea" id="queryInput" placeholder="เช่น ช่วงนี้ควรลุยโปรเจกต์ใหม่เลย หรือค่อยๆ วางรากฐานก่อนดี?"></textarea>
             <div class="sample-chips" aria-label="ตัวอย่างคำถาม">
-              <button type="button" class="chip" data-sample="ภาพรวมพลังงานและจังหวะชีวิตช่วงนี้เป็นอย่างไร?">ภาพรวมช่วงนี้</button>
-              <button type="button" class="chip" data-sample="โปรเจกต์ที่กำลังคิดอยู่ ควรเริ่มลงมือเลยหรือรอจังหวะก่อน?">งาน / โปรเจกต์ใหม่</button>
-              <button type="button" class="chip" data-sample="เรื่องที่ลังเลอยู่ตอนนี้ มีมุมไหนที่ฉันยังมองข้ามไปไหม?">ช่วยตัดสินใจ</button>
-              <button type="button" class="chip" data-sample="พลังงานประจำวันนี้ อยากให้ฉันโฟกัสและปล่อยวางเรื่องอะไร?">เช็กพลังวันนี้</button>
+              <button type="button" class="chip" data-sample="ช่วงนี้จักรวาลกำลังจัดบททดสอบอะไรให้ฉันได้เติบโต (หรือแค่แกล้งกันเฉยๆ)?">สแกนคลื่นชีวิต</button>
+              <button type="button" class="chip" data-sample="งานหรือโปรเจกต์นี้ จักรวาลไฟเขียวให้ลุยต่อ หรือให้เบรกก่อนดี?">ปลดล็อกงาน/เงิน</button>
+              <button type="button" class="chip" data-sample="ทางเลือกที่กำลังลังเลอยู่ ควรไปทางไหนให้ชีวิตง่ายและสบายใจสุด?">ปรับ Mindset ทางแยก</button>
+              <button type="button" class="chip" data-sample="วันนี้ควรโฟกัสเรื่องไหน และควรปล่อยวางดราม่าเรื่องอะไรดี?">จูนพลังงานวันนี้</button>
             </div>
           </div>
 
@@ -1458,7 +1458,7 @@
 
             <button type="submit" class="btn-primary" id="btnCast">
               <span aria-hidden="true">✦</span>
-              <span>เสี่ยงทาย (Cast Oracle)</span>
+              <span>กดจูนคลื่นจักรวาล (ฟรี)</span>
             </button>
           </div>
         </form>
@@ -2656,28 +2656,49 @@
   }
 
   function buildAIPrompt(r) {
+    const personaDescriptions = {
+      navigator: "กลยุทธ์ ชัดเจน ตรงประเด็น มองเป็นเกมและทางเลือก",
+      warm: "อบอุ่น เป็นกันเอง เหมือนเพื่อนคุยกัน",
+      jungian: "จิตวิทยาเชิงลึก สะท้อนเงาและแรงจูงใจภายใน"
+    };
+    const activePersona = personaDescriptions[r.persona] ? r.persona : "navigator";
+    const systemLabel = r.chart ? "Tri-System (โหราศาสตร์ + อี้จิง + ทาโรต์)" : "อี้จิง + ทาโรต์";
+    const ruleDesc = r.rule.desc || (INTERFERENCE_RULES[r.rule.id] && INTERFERENCE_RULES[r.rule.id].desc) || "";
+
     const lines = [
-      "ช่วยอ่านและสังเคราะห์ผลการเสี่ยงทาย Tri-System นี้ให้ละเอียดขึ้นแบบไม่ฟันธงตายตัว (Non-Fatalistic · Warn -> Frame -> Yield):",
+      `ช่วยอ่านและสังเคราะห์ผลการเสี่ยงทาย ${systemLabel} นี้แบบไม่ฟันธงตายตัว (Non-Fatalistic · Warn -> Frame -> Yield) โดยให้เชื่อมโยงความหมายที่สอดคล้องหรือขัดแย้งกันระหว่างทุกระบบเข้าด้วยกัน ไม่ต้องแปลแยกทีละใบหรือทีละระบบ:`,
+      "",
       `- คำถาม: ${r.query}`,
-      `- โทนที่ต้องการ: ${r.persona} (navigator=กลยุทธ์ / warm=อบอุ่น / jungian=จิตวิทยาเชิงลึก)`,
-      `- เลขเสี่ยงทาย: I Ching [${r.seeds.iching.join(", ")}] | Tarot [${r.seeds.tarot.join(", ")}]`
+      `- โทนที่ต้องการ: ${activePersona} — ${personaDescriptions[activePersona]} (ใช้ภาษาธรรมดาที่จับต้องได้ หลีกเลี่ยงภาษาดูดวงคลุมเครือหรือคำคมไลฟ์โค้ช)`
     ];
     if (r.chart) {
+      const c = r.chart;
+      const aspectText = c.aspects.slice(0, 4).map((a) => `${a.p1.en} ${a.glyph} ${a.p2.en} (orb ${a.orb}°)`).join(", ") || "ไม่มี";
       lines.push(
-        `- ดวงดาว (Stellium-lite, ~0.5°-2°): Sun ${r.chart.sun.sign.en} ${r.chart.sun.labelDeg} (H${r.chart.sun.house}), Moon ${r.chart.moon.sign.en} ${r.chart.moon.labelDeg} (H${r.chart.moon.house}), Ascendant ${r.chart.asc.sign.en} ${r.chart.asc.labelDeg}, North Node ${r.chart.node.sign.en}`,
-        `- ธาตุเด่น: ${r.chart.dominantElement} (Fire ${r.chart.elCounts.Fire}, Earth ${r.chart.elCounts.Earth}, Air ${r.chart.elCounts.Air}, Water ${r.chart.elCounts.Water})`,
-        `- มุมสัมพันธ์เด่น: ${r.chart.aspects.slice(0, 4).map((a) => `${a.p1.en} ${a.glyph} ${a.p2.en} (orb ${a.orb}°)`).join(", ") || "ไม่มี"}`
+        `- ดวงดาว (Stellium-lite, ~0.5°-2°):`,
+        `  • Sun: ${c.sun.sign.en} ${c.sun.labelDeg} (H${c.sun.house})`,
+        `  • Moon: ${c.moon.sign.en} ${c.moon.labelDeg} (H${c.moon.house})`,
+        `  • Ascendant: ${c.asc.sign.en} ${c.asc.labelDeg}`,
+        `  • North Node: ${c.node.sign.en}`,
+        `  • ธาตุเด่น: ${c.dominantElement} (Fire ${c.elCounts.Fire}, Earth ${c.elCounts.Earth}, Air ${c.elCounts.Air}, Water ${c.elCounts.Water})`,
+        `  • มุมสัมพันธ์เด่น: ${aspectText}`
       );
     }
     lines.push(
-      `- อี้จิง: หลัก H${r.primaryHex.n} ${r.primaryHex.zh} ${r.primaryHex.en} (${r.primaryHex.th}) | เส้นแปรผัน Yao ${r.movingLine} -> แปรผัน H${r.mutatedHex.n} ${r.mutatedHex.zh} ${r.mutatedHex.en} | ปลายทาง H${r.targetHex.n} ${r.targetHex.zh} ${r.targetHex.en}`,
+      `- อี้จิง:`,
+      `  • หลัก: H${r.primaryHex.n} ${r.primaryHex.zh} ${r.primaryHex.en} (${r.primaryHex.th})`,
+      `  • เส้นแปรผัน: Yao ${r.movingLine} -> แปรผัน: H${r.mutatedHex.n} ${r.mutatedHex.zh} ${r.mutatedHex.en}`,
+      `  • ปลายทาง: H${r.targetHex.n} ${r.targetHex.zh} ${r.targetHex.en}`,
       `- ไพ่ทาโรต์:`,
       `  1) สถานการณ์: ${cardLabel(r.cards[0])}`,
       `  2) อุปสรรค/เงา: ${cardLabel(r.cards[1])}`,
       `  3) คำแนะนำ: ${cardLabel(r.cards[2])}`,
-      `- กฎปะทะที่ตรวจพบ: Rule ${r.rule.id} — ${r.rule.th} (${r.rule.en})`,
+      `- กฎปะทะที่ตรวจพบ: Rule ${r.rule.id} — ${r.rule.th} (${r.rule.en})${ruleDesc ? `: ${ruleDesc}` : ""}`,
       "",
-      "ขอสรุปเป็นภาษาไทยที่อ่านเข้าใจง่าย แบ่งเป็น: 1) ภาพรวมจังหวะ 2) สิ่งที่ควรระวัง/เงา 3) 2-3 ก้าวเล็กๆ ที่ลงมือได้จริงในสัปดาห์นี้"
+      "ขอสรุปเป็นภาษาไทยที่อ่านเข้าใจง่าย แบ่งเป็น:",
+      "1) ภาพรวมจังหวะ (Frame)",
+      "2) สิ่งที่ควรระวัง/เงา (Warn)",
+      "3) 2-3 ก้าวเล็กๆ ที่ลงมือได้จริงในสัปดาห์นี้ (Yield)"
     );
     return lines.join("\n");
   }
