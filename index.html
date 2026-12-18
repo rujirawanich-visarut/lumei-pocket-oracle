@@ -424,15 +424,387 @@
     display: none !important;
   }
 
-  .seed-row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+  /* Interactive Manual Seed Ritual Pickers */
+  .ritual-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
   }
 
-  .seed-row input {
+  .ritual-box-title {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .ritual-shortcuts {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .chip-btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .chip-btn:hover {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+    color: var(--ink);
+  }
+
+  .chip-btn.chip-accent {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .chip-btn.chip-accent:hover {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .ritual-picker-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .ritual-divider {
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* 1) I Ching Ink Stamps (Press & Hold) */
+  .stamp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 560px;
+    margin: 10px auto 2px;
+  }
+
+  .ink-stamp {
+    appearance: none;
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 10px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 112px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: border-color 0.18s ease, transform 0.12s ease, background-color 0.18s ease;
+  }
+
+  .ink-stamp:hover {
+    border-color: var(--gold);
+  }
+
+  .ink-stamp:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .stamp-seal {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    border: 1px dashed var(--border-strong);
+    border-radius: 9px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: border-color 0.18s ease, border-style 0.18s ease;
+  }
+
+  .stamp-role {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+  }
+
+  .stamp-num {
+    font-family: var(--font-serif);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stamp-status {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .stamp-ripple {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: radial-gradient(circle, rgba(20, 20, 19, 0.16), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  [data-theme="ink"] .stamp-ripple {
+    border-color: var(--gold);
+    background: radial-gradient(circle, rgba(227, 179, 65, 0.2), transparent 70%);
+  }
+
+  .ink-stamp.is-holding {
+    transform: scale(0.95);
+    border-color: var(--ink);
+    background: var(--surface-2);
+  }
+
+  [data-theme="ink"] .ink-stamp.is-holding {
+    border-color: var(--gold);
+  }
+
+  .ink-stamp.is-holding .stamp-seal {
+    border-style: solid;
+    border-color: var(--gold);
+  }
+
+  .ink-stamp.is-holding .stamp-num {
+    color: var(--ink);
+  }
+
+  .ink-stamp.is-holding .stamp-status {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .ink-stamp.is-holding .stamp-ripple {
+    animation: inkRipple 0.9s ease-out infinite;
+  }
+
+  .ink-stamp.is-holding .stamp-ripple.r2 {
+    animation-delay: 0.45s;
+  }
+
+  @keyframes inkRipple {
+    0% { transform: scale(0.6); opacity: 0.72; }
+    100% { transform: scale(6.2); opacity: 0; }
+  }
+
+  .ink-stamp.is-stamped {
+    border-color: #9e382b;
+    background: var(--surface);
+  }
+
+  .ink-stamp.is-stamped .stamp-seal {
+    border: 1.5px solid #9e382b;
+  }
+
+  .ink-stamp.is-stamped .stamp-num {
+    color: #9e382b;
+  }
+
+  .ink-stamp.is-stamped .stamp-status {
+    color: #9e382b;
+    opacity: 0.85;
+  }
+
+  [data-theme="ink"] .ink-stamp.is-stamped,
+  [data-theme="ink"] .ink-stamp.is-stamped .stamp-seal {
+    border-color: #e07a5f;
+  }
+
+  [data-theme="ink"] .ink-stamp.is-stamped .stamp-num,
+  [data-theme="ink"] .ink-stamp.is-stamped .stamp-status {
+    color: #e88d74;
+  }
+
+  .ink-stamp.stamp-pop {
+    animation: stampPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes stampPop {
+    0% { transform: scale(1.12); }
+    55% { transform: scale(0.94); }
+    100% { transform: scale(1); }
+  }
+
+  /* 2) Tarot Card Fan & 3 Pick Slots */
+  .pick-status-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--tag-bg);
+    color: var(--tag-fg);
+    border: 1px solid var(--border);
+  }
+
+  .pick-status-pill.done {
+    background: var(--gold-soft);
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .tarot-fan {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 24px 24px 36px;
+    margin: 4px 0 8px;
+    min-height: 158px;
+    overflow: hidden;
+  }
+
+  .fan-card {
+    appearance: none;
+    position: relative;
+    width: 64px;
+    aspect-ratio: 2 / 3.05;
+    margin-left: -18px;
+    padding: 3px;
+    border-radius: 7px;
+    border: 1.2px solid var(--card-back-line);
+    background: var(--card-back-bg);
+    cursor: pointer;
+    flex-shrink: 0;
+    transform-origin: bottom center;
+    transform: translateY(var(--arc-y, 0px)) rotate(var(--arc-rot, 0deg));
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, border-color 0.16s ease;
+    overflow: hidden;
+  }
+
+  .fan-card:first-child {
+    margin-left: 0;
+  }
+
+  .fan-card:hover:not(.is-picked),
+  .fan-card:focus-visible:not(.is-picked) {
+    transform: translateY(calc(var(--arc-y, 0px) - 16px)) rotate(var(--arc-rot, 0deg)) scale(1.07);
+    z-index: 20 !important;
+    border-color: #f5d682;
+    outline: none;
+  }
+
+  .fan-card.is-picked {
+    transform: translateY(calc(var(--arc-y, 0px) - 34px)) rotate(var(--arc-rot, 0deg)) scale(0.92);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tarot-fan.is-complete .fan-card:not(.is-picked) {
+    opacity: 0.42;
+  }
+
+  .fan-card svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .fan-card img.fan-back-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 5px;
+  }
+
+  .tarot-pick-slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .tarot-pick-slot {
+    appearance: none;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
     text-align: center;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .tarot-pick-slot:disabled {
+    cursor: default;
+    opacity: 0.78;
+  }
+
+  .tarot-pick-slot.is-filled {
+    border-style: solid;
+    border-color: var(--gold);
+    background: var(--gold-soft);
+  }
+
+  .tarot-pick-slot.is-filled:hover {
+    background: var(--surface-2);
+  }
+
+  .pick-slot-role {
+    font-size: 11px;
+    color: var(--muted);
+    display: block;
+  }
+
+  .pick-slot-val {
     font-family: var(--font-mono);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    display: block;
+    margin: 1px 0;
+  }
+
+  .pick-slot-hint {
+    font-size: 10.5px;
+    color: var(--muted);
+    display: block;
   }
 
   .options-bar {
@@ -1057,81 +1429,151 @@
   }
 
   /* ==========================================================================
-     6. SYNTHESIS & INTERFERENCE RULE
+     6. AI CONTEXT CONSOLE (#synthesisPanel — Obsidian Black & Purple)
      ========================================================================== */
-  .rule-banner {
+  #synthesisPanel {
+    background: linear-gradient(160deg, #120e1c 0%, #1b132b 100%);
+    border: 1px solid #5b3e96;
+    color: #f7f5ff;
+  }
+
+  #synthesisPanel .panel-header {
+    border-bottom-color: rgba(159, 122, 234, 0.28);
+    align-items: center;
+  }
+
+  #synthesisPanel .panel-title {
+    color: #f7f5ff;
+  }
+
+  #synthesisPanel .panel-sub {
+    color: #c9bfe0;
+    display: block;
+    margin-top: 2px;
+  }
+
+  #synthesisPanel .segmented {
+    background: rgba(11, 8, 18, 0.85);
+    border-color: #4b3375;
+  }
+
+  #synthesisPanel .seg-btn {
+    color: #c9bfe0;
+  }
+
+  #synthesisPanel .seg-btn:hover {
+    color: #f7f5ff;
+  }
+
+  #synthesisPanel .seg-btn.active {
+    background: #7c3aed;
+    border-color: #a78bfa;
+    color: #f7f5ff;
+  }
+
+  .prompt-meta-bar {
     display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 14px 16px;
-    border-radius: var(--radius-sm);
-    background: var(--gold-soft);
-    border: 1px solid var(--gold);
-    margin-bottom: 18px;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #c9bfe0;
   }
 
-  .rule-num {
+  .prompt-meta-bar strong {
+    color: #f7f5ff;
+    font-weight: 600;
+  }
+
+  .prompt-char-badge {
     font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--gold);
-    background: var(--surface);
-    border: 1px solid var(--gold);
-    padding: 4px 8px;
-    border-radius: 6px;
-    flex-shrink: 0;
+    font-size: 11.5px;
+    color: #c4b5fd;
+    background: rgba(124, 58, 237, 0.16);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
   }
 
-  .rule-title {
-    font-family: var(--font-serif);
-    font-size: 16px;
-    font-weight: 700;
-    margin: 0 0 3px;
-  }
-
-  .rule-desc {
-    font-size: 13.5px;
-    color: var(--ink-2);
+  .prompt-console {
     margin: 0;
-  }
-
-  .narrative-box {
-    background: var(--bg);
-    border: 1px solid var(--border);
+    background: #0b0812;
+    border: 1px solid #4b3375;
     border-radius: var(--radius-sm);
-    padding: 20px 22px;
-    font-size: 15px;
-    line-height: 1.75;
-    color: var(--ink-2);
+    padding: 18px 20px;
+    color: #f7f5ff;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.72;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 440px;
+    overflow-y: auto;
+    -webkit-user-select: text;
+    user-select: text;
   }
 
-  .narrative-box h4 {
-    font-family: var(--font-serif);
-    font-size: 17px;
-    color: var(--ink);
-    margin: 0 0 10px;
+  .prompt-console:focus-visible {
+    outline: 2px solid #c4b5fd;
+    outline-offset: 2px;
   }
 
-  .narrative-box p { margin: 0 0 12px; }
-
-  .narrative-box ul {
-    margin: 0 0 14px;
-    padding-left: 20px;
-  }
-
-  .narrative-box li { margin-bottom: 8px; }
-
-  .narrative-box strong { color: var(--ink); }
-
-  .narrative-quote {
-    margin: 14px 0 0;
-    padding: 10px 14px;
-    border-left: 3px solid var(--gold);
-    background: var(--surface);
-    font-family: var(--font-serif);
-    font-style: italic;
-    color: var(--ink);
+  #synthesisPanel .btn-copy-primary {
+    appearance: none;
+    border: 1px solid #a78bfa;
+    background: #7c3aed;
+    color: #f7f5ff;
+    font-family: var(--font-sans);
     font-size: 14.5px;
+    font-weight: 600;
+    padding: 11px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  }
+
+  #synthesisPanel .btn-copy-primary:hover {
+    background: #8b5cf6;
+    border-color: #c4b5fd;
+  }
+
+  #synthesisPanel .btn-copy-primary:active {
+    transform: scale(0.985);
+  }
+
+  #synthesisPanel .btn-copy-primary.is-copied {
+    background: #5b21b6;
+    border-color: #c4b5fd;
+  }
+
+  #synthesisPanel .btn-ghost {
+    appearance: none;
+    border: 1px solid #4b3375;
+    background: rgba(11, 8, 18, 0.55);
+    color: #f7f5ff;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 9px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  #synthesisPanel .btn-ghost:hover {
+    background: rgba(124, 58, 237, 0.22);
+    border-color: #9f7aea;
   }
 
   .action-row {
@@ -1287,6 +1729,16 @@
     .hex-card { flex-direction: column; align-items: stretch; }
     .hex-svg-box { flex-direction: row; justify-content: center; gap: 14px; }
     .meta-strip { grid-template-columns: 1fr; }
+    .stamp-grid { gap: 8px; }
+    .ink-stamp { min-height: 98px; padding: 7px; }
+    .stamp-num { font-size: 24px; }
+    .stamp-role { font-size: 10.5px; }
+    .stamp-status { font-size: 10px; }
+    .tarot-fan { padding: 20px 18px 32px; min-height: 120px; }
+    .fan-card { width: 40px; margin-left: -21px; border-radius: 5px; padding: 2px; }
+    .tarot-pick-slots { gap: 6px; }
+    .tarot-pick-slot { padding: 7px 5px; }
+    .pick-slot-val { font-size: 15px; }
   }
 </style>
 </head>
@@ -1329,7 +1781,7 @@
     <main>
       <section class="panel" id="ritualPanel" aria-label="ตั้งคำถามและเสี่ยงทาย">
         <div class="panel-header">
-          <h2 class="panel-title">1. ตั้งจิตและเลือกโหมด</h2>
+          <h2 class="panel-title">1. ตั้งจิตและจูนคลื่น</h2>
           <span class="panel-sub">Inquiry &amp; Ritual Setup</span>
         </div>
 
@@ -1348,41 +1800,11 @@
             </div>
           </div>
 
-          <div class="form-grid">
-            <div>
-              <div class="field-label"><span>รูปแบบการดูดวง</span></div>
-              <div class="segmented" role="group" aria-label="เลือกรูปแบบการดูดวง">
-                <button type="button" class="seg-btn active" data-mode="quick">
-                  อี้จิง + ทาโรต์
-                  <small>เร็ว ไม่ต้องใส่วันเกิด</small>
-                </button>
-                <button type="button" class="seg-btn" data-mode="tri">
-                  Tri-System เต็มชุด
-                  <small>+ ผูกดวงดาว Stellium</small>
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <div class="field-label"><span>วิธีสุ่มตัวเลข</span></div>
-              <div class="segmented" role="group" aria-label="เลือกวิธีสุ่ม">
-                <button type="button" class="seg-btn active" data-seed="random">
-                  สุ่มอัตโนมัติ
-                  <small>crypto.getRandomValues</small>
-                </button>
-                <button type="button" class="seg-btn" data-seed="manual">
-                  ตั้งจิตกรอกเลขเอง
-                  <small>อี้จิง 1–64 / ทาโรต์ 1–78</small>
-                </button>
-              </div>
-            </div>
-          </div>
-
           <!-- Birth Info (Tri-System mode) -->
-          <div class="sub-box hidden" id="birthBox">
+          <div class="sub-box" id="birthBox" style="margin-top:18px;">
             <div class="field-label">
-              <span>ข้อมูลเกิดสำหรับผูกดวงดาวคร่าวๆ (Birth Data)</span>
-              <span class="field-hint">คำนวณในเครื่องเท่านั้น ไม่ส่งออก</span>
+              <span>ข้อมูลเกิดสำหรับผูกดวงดาว (Tri-System)</span>
+              <span class="field-hint">ไม่บังคับ — ลบวันเกิดออกเพื่อข้ามดวงดาว &middot; คำนวณในเครื่องเท่านั้น</span>
             </div>
             <div class="form-grid-3">
               <div>
@@ -1400,52 +1822,88 @@
             </div>
           </div>
 
-          <!-- Manual Seeds -->
-          <div class="sub-box hidden" id="manualSeedBox">
-            <div class="form-grid" style="margin-top:0;">
-              <div>
-                <div class="field-label">
-                  <span>เลขอี้จิง 3 ตัว (1–64)</span>
-                  <span class="field-hint">หลัก / เส้นแปรผัน / ปลายทาง</span>
-                </div>
-                <div class="seed-row">
-                  <input type="number" class="input" id="ic1" min="1" max="64" placeholder="1–64" aria-label="เลขอี้จิงตัวที่ 1">
-                  <input type="number" class="input" id="ic2" min="1" max="64" placeholder="1–64" aria-label="เลขอี้จิงตัวที่ 2">
-                  <input type="number" class="input" id="ic3" min="1" max="64" placeholder="1–64" aria-label="เลขอี้จิงตัวที่ 3">
-                </div>
-              </div>
-              <div>
-                <div class="field-label">
-                  <span>เลขทาโรต์ 3 ตัว (1–78)</span>
-                  <span class="field-hint">สถานการณ์ / เงา / คำแนะนำ</span>
-                </div>
-                <div class="seed-row">
-                  <input type="number" class="input" id="tc1" min="1" max="78" placeholder="1–78" aria-label="เลขทาโรต์ตัวที่ 1">
-                  <input type="number" class="input" id="tc2" min="1" max="78" placeholder="1–78" aria-label="เลขทาโรต์ตัวที่ 2">
-                  <input type="number" class="input" id="tc3" min="1" max="78" placeholder="1–78" aria-label="เลขทาโรต์ตัวที่ 3">
-                </div>
-              </div>
-            </div>
-          </div>
+          <!-- Manual Seeds (Interactive Ritual Pickers) -->
+          <div class="sub-box" id="manualSeedBox">
+            <input type="hidden" id="ic1" value="">
+            <input type="hidden" id="ic2" value="">
+            <input type="hidden" id="ic3" value="">
+            <input type="hidden" id="tc1" value="">
+            <input type="hidden" id="tc2" value="">
+            <input type="hidden" id="tc3" value="">
 
-          <div style="margin-top:18px;">
-            <div class="field-label">
-              <span>โทนการอ่านคำทำนาย (Persona)</span>
-              <span class="field-hint">สลับดูภายหลังได้โดยไม่ต้องเสี่ยงทายใหม่</span>
+            <div class="ritual-box-head">
+              <span class="ritual-box-title">ตั้งจิตเลือกด้วยตัวเอง (Ritual Picker)</span>
+              <div class="ritual-shortcuts">
+                <button type="button" class="chip-btn chip-accent" id="btnQuickFill">✦ ขี้เกียจจิ้ม สุ่มให้เลย</button>
+                <button type="button" class="chip-btn" id="btnClearSeeds">↺ ล้างค่า</button>
+              </div>
             </div>
-            <div class="segmented segmented-3" role="group" aria-label="เลือกโทนการอ่าน">
-              <button type="button" class="seg-btn active" data-persona="navigator">
-                🧭 Navigator
-                <small>กลยุทธ์ จังหวะ &amp; ทางเลือก</small>
-              </button>
-              <button type="button" class="seg-btn" data-persona="warm">
-                🌸 Warm
-                <small>อบอุ่น ฮีลใจ &amp; ประคองพลัง</small>
-              </button>
-              <button type="button" class="seg-btn" data-persona="jungian">
-                🪞 Jungian
-                <small>จิตวิทยา เงา &amp; สัญลักษณ์</small>
-              </button>
+
+            <div class="ritual-picker-stack">
+              <!-- I Ching Ink Stamps -->
+              <div>
+                <div class="field-label">
+                  <span>1) ตราประทับหมึกอี้จิง (1–64)</span>
+                  <span class="field-hint">กดค้างเพื่อจูนคลื่น แล้วปล่อยเพื่อประทับ</span>
+                </div>
+                <div class="stamp-grid" role="group" aria-label="ตราประทับหมึกอี้จิง 3 ช่อง">
+                  <button type="button" class="ink-stamp" data-ic-idx="0" aria-label="ตราประทับอี้จิง ช่องหลัก กดค้างเพื่อจูน">
+                    <span class="stamp-ripple" aria-hidden="true"></span>
+                    <span class="stamp-ripple r2" aria-hidden="true"></span>
+                    <span class="stamp-seal">
+                      <span class="stamp-role">หลัก</span>
+                      <span class="stamp-num">—</span>
+                      <span class="stamp-status">กดค้างเพื่อจูน</span>
+                    </span>
+                  </button>
+                  <button type="button" class="ink-stamp" data-ic-idx="1" aria-label="ตราประทับอี้จิง ช่องเส้นแปรผัน กดค้างเพื่อจูน">
+                    <span class="stamp-ripple" aria-hidden="true"></span>
+                    <span class="stamp-ripple r2" aria-hidden="true"></span>
+                    <span class="stamp-seal">
+                      <span class="stamp-role">เส้นแปรผัน</span>
+                      <span class="stamp-num">—</span>
+                      <span class="stamp-status">กดค้างเพื่อจูน</span>
+                    </span>
+                  </button>
+                  <button type="button" class="ink-stamp" data-ic-idx="2" aria-label="ตราประทับอี้จิง ช่องปลายทาง กดค้างเพื่อจูน">
+                    <span class="stamp-ripple" aria-hidden="true"></span>
+                    <span class="stamp-ripple r2" aria-hidden="true"></span>
+                    <span class="stamp-seal">
+                      <span class="stamp-role">ปลายทาง</span>
+                      <span class="stamp-num">—</span>
+                      <span class="stamp-status">กดค้างเพื่อจูน</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="ritual-divider" aria-hidden="true"></div>
+
+              <!-- Tarot Card Fan -->
+              <div>
+                <div class="field-label">
+                  <span>2) พัดไพ่ทาโรต์ (1–78 · ไม่ซ้ำกัน)</span>
+                  <span class="pick-status-pill" id="tarotPickStatus">เลือกแล้ว 0/3 ใบ</span>
+                </div>
+                <div class="tarot-fan" id="tarotFan" role="group" aria-label="พัดไพ่ทาโรต์ 11 ใบ แตะเพื่อหยิบ 3 ใบ"></div>
+                <div class="tarot-pick-slots" role="group" aria-label="ไพ่ทาโรต์ที่เลือกแล้ว 3 ช่อง">
+                  <button type="button" class="tarot-pick-slot" data-tc-idx="0" disabled>
+                    <span class="pick-slot-role">1. สถานการณ์</span>
+                    <span class="pick-slot-val">—</span>
+                    <span class="pick-slot-hint">รอหยิบไพ่</span>
+                  </button>
+                  <button type="button" class="tarot-pick-slot" data-tc-idx="1" disabled>
+                    <span class="pick-slot-role">2. เงา</span>
+                    <span class="pick-slot-val">—</span>
+                    <span class="pick-slot-hint">รอหยิบไพ่</span>
+                  </button>
+                  <button type="button" class="tarot-pick-slot" data-tc-idx="2" disabled>
+                    <span class="pick-slot-role">3. คำแนะนำ</span>
+                    <span class="pick-slot-val">—</span>
+                    <span class="pick-slot-hint">รอหยิบไพ่</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1513,24 +1971,30 @@
           <div class="tarot-grid" id="tarotGrid"></div>
         </section>
 
-        <!-- Synthesis Panel -->
-        <section class="panel" id="synthesisPanel">
+        <!-- AI Context Console Panel -->
+        <section class="panel" id="synthesisPanel" aria-label="Prompt สำหรับ AI ผู้ช่วยส่วนตัว">
           <div class="panel-header">
-            <h2 class="panel-title">⟡ บทสรุปสังเคราะห์ (Tri-System Synthesis)</h2>
-            <div class="segmented segmented-3" style="max-width:340px;width:100%;" role="group" aria-label="สลับโทนคำทำนาย">
+            <div>
+              <h2 class="panel-title">⟡ Prompt สำหรับ AI ผู้ช่วยส่วนตัว</h2>
+              <span class="panel-sub">Context Engineer &middot; คัดลอกไปวางใน ChatGPT / Claude / Gemini</span>
+            </div>
+            <div class="segmented segmented-3" style="max-width:340px;width:100%;" role="group" aria-label="สลับบุคลิกของ AI">
               <button type="button" class="seg-btn" data-live-persona="navigator">🧭 Navigator</button>
               <button type="button" class="seg-btn" data-live-persona="warm">🌸 Warm</button>
               <button type="button" class="seg-btn" data-live-persona="jungian">🪞 Jungian</button>
             </div>
           </div>
-          <div id="ruleBannerMount"></div>
-          <div class="narrative-box" id="narrativeBox"></div>
+          <div class="prompt-meta-bar">
+            <span>แอปนี้รัน <strong>ออฟไลน์ 100%</strong> จึงไม่ได้แต่งบทสรุปแทน LLM &mdash; เลือกโทนแล้วคัดลอก Prompt ด้านล่างไปให้ AI ของคุณตีความได้เลย</span>
+            <span class="prompt-char-badge" id="promptCharCount">0 ตัวอักษร</span>
+          </div>
+          <pre class="prompt-console" id="promptConsole" tabindex="0" aria-label="ข้อความ Prompt สำหรับคัดลอกไปให้ AI"></pre>
           <div class="action-row">
             <div class="action-group">
-              <button type="button" class="btn-secondary" id="btnCopyPrompt">คัดลอก Prompt สำหรับ AI</button>
-              <button type="button" class="btn-secondary" id="btnCopySummary">คัดลอกสรุปสั้น</button>
+              <button type="button" class="btn-copy-primary" id="btnCopyPrompt">📋 คัดลอก Prompt สำหรับ AI</button>
+              <button type="button" class="btn-ghost" id="btnCopySummary">คัดลอกสรุปสั้น</button>
             </div>
-            <button type="button" class="btn-primary" id="btnCastAgain">เสี่ยงทายใหม่</button>
+            <button type="button" class="btn-ghost" id="btnCastAgain">จูนคลื่นใหม่</button>
           </div>
         </section>
       </section>
@@ -1718,40 +2182,6 @@
 
   const HEX_BY_NUM = Object.fromEntries(HEXAGRAMS.map(h => [h.n, h]));
   const HEX_BY_BIN = Object.fromEntries(HEXAGRAMS.map(h => [h.bin, h]));
-
-  // 5 Diagnostic Interference Rules (I Ching x Tarot)
-  const INTERFERENCE_RULES = {
-    1: {
-      id: 1,
-      th: "สอดคล้องสมบูรณ์",
-      en: "True Alignment",
-      desc: "จังหวะใหญ่จากอี้จิงและพลังงานจากไพ่ทาโรต์ชี้ไปในทิศทางเดียวกัน แรงเสียดทานภายในต่ำ เหมาะกับการเดินหน้าตามแผนอย่างมั่นใจ"
-    },
-    2: {
-      id: 2,
-      th: "แรงเสียดทานจากการฝืนเร่ง",
-      en: "Ego-Driven Friction",
-      desc: "ใจอยากพุ่งไปข้างหน้า (ไพ่สายรุก) แต่จังหวะภายนอกกำลังชวนให้นิ่งหรือพัก (อี้จิงสายหยุด/ติดขัด) ลองผ่อนคันเร่งและหันมาจัดระบบภายในก่อน"
-    },
-    3: {
-      id: 3,
-      th: "จังหวะเปิดแต่ใจยังลังเล",
-      en: "Psychological Paralysis",
-      desc: "ประตูโอกาสกำลังเปิด (อี้จิงสายขยายตัว) แต่ไพ่สะท้อนความระแวงหรือความเหนื่อยล้า ลองเริ่มจากก้าวเล็กที่สุดที่ปลอดภัยแทนการรอให้พร้อม 100%"
-    },
-    4: {
-      id: 4,
-      th: "สัญญาณเงาและจุดเปลี่ยน",
-      en: "Shadow Intrusion",
-      desc: "ไพ่เงาเข้มข้น (เช่น Devil / Tower / Death) ปรากฏคู่กับเส้นแปรผัน สะท้อนว่าถึงเวลาหันมามองความจริงที่อาจเคยเลี่ยง และปล่อยรูปแบบเดิมที่ไม่เวิร์กแล้ว"
-    },
-    5: {
-      id: 5,
-      th: "ทางแยกสำคัญ — สิทธิ์เลือกอยู่ที่คุณ",
-      en: "The Clutch / Turning Point",
-      desc: "พลังงานกำลังอยู่ที่จุดเปลี่ยนผ่าน คุณสามารถเลือกย้ำวงจรเดิม หรือหยิบคำแนะนำจากไพ่ใบที่ 3 มาสลับเกียร์สู่จังหวะใหม่ที่เบาสบายกว่า"
-    }
-  };
 
   // Tarot Suits
   const SUITS = {
@@ -2181,10 +2611,7 @@
     return `<svg viewBox="0 0 84 74" width="84" height="74" aria-hidden="true">${lines}</svg>`;
   }
 
-  function renderCardBackHTML() {
-    if (window.CUSTOM_CARD_ART.back) {
-      return `<img src="${window.CUSTOM_CARD_ART.back}" alt="หลังไพ่ทาโรต์" loading="lazy">`;
-    }
+  function getCardBackSVG() {
     return `
       <svg viewBox="0 0 200 310" width="100%" height="100%" aria-hidden="true">
         <rect x="8" y="8" width="184" height="294" rx="10" fill="none" stroke="var(--card-back-line)" stroke-width="1.2" opacity="0.85"/>
@@ -2205,6 +2632,17 @@
         <text x="100" y="246" text-anchor="middle" font-size="8" letter-spacing="3" fill="var(--card-back-line)" opacity="0.8">ORACLE</text>
       </svg>
     `;
+  }
+
+  let resolvedBackAssetUrl = null;
+  let backAssetProbed = false;
+
+  function renderCardBackHTML() {
+    const src = window.CUSTOM_CARD_ART.back || resolvedBackAssetUrl;
+    if (src) {
+      return `<img src="${src}" alt="หลังไพ่ทาโรต์" loading="lazy">`;
+    }
+    return getCardBackSVG();
   }
 
   // Bespoke minimalist celestial emblems for all 22 Major Arcana
@@ -2468,6 +2906,13 @@
     playTone(480, 0.14, 0.02, 0.05, "sine");
   }
 
+  function playStampChime(idx = 0) {
+    const notes = [396, 440, 528];
+    const base = notes[idx % notes.length];
+    playTone(base, 0.55, 0.036, 0, "sine");
+    playTone(base * 1.5, 0.42, 0.016, 0.03, "triangle");
+  }
+
   function playToggle() {
     playTone(600, 0.06, 0.018, 0, "sine");
   }
@@ -2494,29 +2939,6 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
-  }
-
-  function detectInterferenceRule(primaryHex, cards, movingLine) {
-    const shadowMajorIds = new Set([14, 16, 17]); // Death, Devil, Tower (1-indexed)
-    const hasShadowMajor = cards.some((c) => shadowMajorIds.has(c.card.id));
-    const shadowCount = cards.filter((c) => c.card.polarity === "shadow").length;
-    if (hasShadowMajor || shadowCount >= 2 || (movingLine === 1 && primaryHex.n === 44)) {
-      return INTERFERENCE_RULES[4];
-    }
-
-    const activeCards = cards.filter((c) => c.card.polarity === "active" && !c.reversed).length;
-    const passiveCards = cards.filter((c) => c.card.polarity === "receptive" || c.reversed).length;
-
-    if ((primaryHex.polarity === "still" || primaryHex.polarity === "block") && activeCards >= 2) {
-      return INTERFERENCE_RULES[2];
-    }
-    if (primaryHex.polarity === "active" && passiveCards >= 2) {
-      return INTERFERENCE_RULES[3];
-    }
-    if (primaryHex.polarity === "pivot" || cards.some((c) => c.card.polarity === "pivot")) {
-      return INTERFERENCE_RULES[5];
-    }
-    return INTERFERENCE_RULES[1];
   }
 
   function buildReading(config) {
@@ -2574,7 +2996,6 @@
 
     const city = OFFLINE_CITIES.find((c) => c.id === cityId) || OFFLINE_CITIES[0];
     const chart = mode === "tri" ? computeNatalChart(birthDate, birthTime, city) : null;
-    const rule = detectInterferenceRule(primaryHex, cards, movingLine);
 
     return {
       id: Date.now(),
@@ -2590,13 +3011,12 @@
       mutatedHex,
       targetHex,
       cards,
-      chart,
-      rule
+      chart
     };
   }
 
   /* ==========================================================================
-     6. SYNTHESIS NARRATIVE & PROMPT BUILDER
+     6. AI CONTEXT & PROMPT BUILDER
      ========================================================================== */
   function cardMeaningText(slot) {
     return slot.reversed ? slot.card.rev : slot.card.up;
@@ -2604,55 +3024,6 @@
 
   function cardLabel(slot) {
     return `${slot.card.th} (${slot.card.en}${slot.reversed ? " · กลับหัว" : ""})`;
-  }
-
-  function buildNarrativeHTML(r, persona) {
-    const [sit, obs, adv] = r.cards;
-    const pHex = r.primaryHex;
-    const mHex = r.mutatedHex;
-    const domEl = r.chart ? ELEMENTS[r.chart.dominantElement] : null;
-    const celLine = r.chart
-      ? `พื้นดวงดาวเด่นที่ <strong>☉ อาทิตย์ราศี${r.chart.sun.sign.th} (${r.chart.sun.sign.en})</strong>, <strong>☽ จันทร์ราศี${r.chart.moon.sign.th} (${r.chart.moon.sign.en})</strong> และ <strong>AC ลัคนาราศี${r.chart.asc.sign.th} (${r.chart.asc.sign.en})</strong> โดยมีธาตุ<strong>${domEl.th} (${domEl.en})</strong> เป็นแกนหลัก`
-      : "";
-
-    if (persona === "warm") {
-      return `
-        <h4>🌸 สารจาก The Cozy Stargazer (สายฮีลใจและให้กำลังใจ)</h4>
-        <p>ถึงคุณที่กำลังตั้งใจมองหาความชัดเจน ${celLine ? celLine + " ซึ่งบอกว่าคุณมีจังหวะเติบโตที่เป็นธรรมชาติของตัวเองอยู่แล้วครับ" : "ลองหายใจลึกๆ สบายๆ แล้วค่อยๆ อ่านสัญญาณเหล่านี้ไปด้วยกันนะครับ"}</p>
-        <ul>
-          <li><strong>พื้นที่ที่คุณยืนอยู่ — ${escapeHTML(cardLabel(sit))}:</strong> ${escapeHTML(cardMeaningText(sit))}</li>
-          <li><strong>สิ่งที่อาจทำให้ใจตึง — ${escapeHTML(cardLabel(obs))}:</strong> ${escapeHTML(cardMeaningText(obs))} ไม่ต้องกดดันให้ตัวเองสมบูรณ์แบบนะครับ</li>
-          <li><strong>ของขวัญและทางไปต่อ — ${escapeHTML(cardLabel(adv))}:</strong> ${escapeHTML(cardMeaningText(adv))} คู่กับอี้จิง <strong>H${pHex.n} (${pHex.zh} · ${escapeHTML(pHex.th)})</strong> ที่ชวนให้ <em>${escapeHTML(pHex.taskTh)}</em> เพื่อค่อยๆ ไหลผ่านเส้นที่ ${r.movingLine} สู่ <strong>H${mHex.n} (${mHex.zh} · ${escapeHTML(mHex.th)})</strong></li>
-        </ul>
-        <blockquote class="narrative-quote">&ldquo;อะไรที่อ่านแล้วใจสว่าง ขอให้หยิบไปเติมพลัง ส่วนความกังวลใดๆ ขอให้ปล่อยผ่านไปเหมือนสายลมครับ&rdquo;</blockquote>
-      `;
-    }
-
-    if (persona === "jungian") {
-      return `
-        <h4>🪞 ภาพสะท้อนจาก The Archetypal Mirror (สายจิตวิทยาและสัญลักษณ์)</h4>
-        <p>${celLine ? celLine + " — แทนบทสนทนาระหว่างตัวตนรู้สำนึก (Sun), แรงขับทางอารมณ์ภายใน (Moon) และหน้ากากที่สื่อสารกับโลก (Ascendant)" : "ไพ่และอี้จิงชุดนี้ทำหน้าที่เป็นกระจกสะท้อนรูปแบบความคิดที่กำลังทำงานอยู่ใต้พื้นผิว"}</p>
-        <ul>
-          <li><strong>จิตสำนึกและกรอบการมอง (Persona — ${escapeHTML(cardLabel(sit))}):</strong> ${escapeHTML(cardMeaningText(sit))}</li>
-          <li><strong>เงาและแรงต้านภายใน (Shadow — ${escapeHTML(cardLabel(obs))}):</strong> ${escapeHTML(cardMeaningText(obs))} การสังเกตเห็นเงาโดยไม่ตัดสินคือก้าวแรกของการคืนอิสรภาพให้ตัวเอง</li>
-          <li><strong>คานงัดแห่งการหลอมรวม (Integration — ${escapeHTML(cardLabel(adv))}):</strong> ${escapeHTML(cardMeaningText(adv))} สอดคล้องกับการแปรผันจาก <strong>H${pHex.n} (${pHex.zh})</strong> ผ่าน Yao ${r.movingLine} สู่ <strong>H${mHex.n} (${mHex.zh})</strong> &mdash; ลองระวังจุดบอดเรื่อง <em>${escapeHTML(pHex.riskTh)}</em></li>
-        </ul>
-        <blockquote class="narrative-quote">&ldquo;สัญลักษณ์ไม่ได้กำหนดอนาคตภายนอก แต่ช่วยส่องไฟลงไปยังห้องเงียบในใจ เพื่อคืนสิทธิ์ในการเลือกอย่างรู้ตัวให้คุณ&rdquo;</blockquote>
-      `;
-    }
-
-    // Default: navigator
-    return `
-      <h4>🧭 บทสรุปจาก The Decisive Navigator (สายกลยุทธ์และจังหวะ)</h4>
-      <p>${celLine ? celLine + " " : ""}สำหรับคำถาม <em>&ldquo;${escapeHTML(r.query)}&rdquo;</em> ระบบจับสัญญาณได้ตรงกับกฎ <strong>Rule ${r.rule.id}: ${escapeHTML(r.rule.th)} (${r.rule.en})</strong></p>
-      <ul>
-        <li><strong>จังหวะใหญ่ (Macro Vector — H${pHex.n} ${pHex.zh} &rarr; H${mHex.n} ${mHex.zh}):</strong> จาก <em>${escapeHTML(pHex.th)}</em> กำลังเกิดแรงขยับที่เส้นที่ ${r.movingLine} มุ่งสู่ <em>${escapeHTML(mHex.th)}</em> (ผังอ้างอิงปลายทาง: H${r.targetHex.n} ${r.targetHex.zh})</li>
-        <li><strong>จุดยืนปัจจุบัน (${escapeHTML(cardLabel(sit))}):</strong> ${escapeHTML(cardMeaningText(sit))}</li>
-        <li><strong>จุดเสียดทานที่ต้องระวัง (${escapeHTML(cardLabel(obs))}):</strong> ${escapeHTML(cardMeaningText(obs))} ควบคู่กับข้อควรระวังของอี้จิงคือ <em>${escapeHTML(pHex.riskTh)}</em></li>
-        <li><strong>คานงัดเชิงปฏิบัติ (${escapeHTML(cardLabel(adv))}):</strong> ${escapeHTML(cardMeaningText(adv))} &mdash; แนวทางหลักคือ <strong>${escapeHTML(pHex.taskTh)}</strong></li>
-      </ul>
-      <blockquote class="narrative-quote">&ldquo;กลยุทธ์ที่ดีไม่ใช่การเดาอนาคต แต่คือการอ่านจังหวะให้ชัด วางตำแหน่งให้ถูก แล้วเลือกก้าวต่อไปด้วยตัวเอง&rdquo;</blockquote>
-    `;
   }
 
   function buildAIPrompt(r) {
@@ -2663,7 +3034,6 @@
     };
     const activePersona = personaDescriptions[r.persona] ? r.persona : "navigator";
     const systemLabel = r.chart ? "Tri-System (โหราศาสตร์ + อี้จิง + ทาโรต์)" : "อี้จิง + ทาโรต์";
-    const ruleDesc = r.rule.desc || (INTERFERENCE_RULES[r.rule.id] && INTERFERENCE_RULES[r.rule.id].desc) || "";
 
     const lines = [
       `ช่วยอ่านและสังเคราะห์ผลการเสี่ยงทาย ${systemLabel} นี้แบบไม่ฟันธงตายตัว (Non-Fatalistic · Warn -> Frame -> Yield) โดยให้เชื่อมโยงความหมายที่สอดคล้องหรือขัดแย้งกันระหว่างทุกระบบเข้าด้วยกัน ไม่ต้องแปลแยกทีละใบหรือทีละระบบ:`,
@@ -2693,7 +3063,6 @@
       `  1) สถานการณ์: ${cardLabel(r.cards[0])}`,
       `  2) อุปสรรค/เงา: ${cardLabel(r.cards[1])}`,
       `  3) คำแนะนำ: ${cardLabel(r.cards[2])}`,
-      `- กฎปะทะที่ตรวจพบ: Rule ${r.rule.id} — ${r.rule.th} (${r.rule.en})${ruleDesc ? `: ${ruleDesc}` : ""}`,
       "",
       "ขอสรุปเป็นภาษาไทยที่อ่านเข้าใจง่าย แบ่งเป็น:",
       "1) ภาพรวมจังหวะ (Frame)",
@@ -2709,8 +3078,7 @@
       `คำถาม: ${r.query}`,
       r.chart ? `ดาว: ☉${r.chart.sun.sign.th} · ☽${r.chart.moon.sign.th} · AC ${r.chart.asc.sign.th}` : null,
       `อี้จิง: H${r.primaryHex.n} ${r.primaryHex.zh} (เส้น ${r.movingLine}) → H${r.mutatedHex.n} ${r.mutatedHex.zh}`,
-      `ทาโรต์: ${r.cards.map((s) => `${s.card.th}${s.reversed ? " (กลับหัว)" : ""}`).join(" / ")}`,
-      `กฎปะทะ: ${r.rule.th} (${r.rule.en})`
+      `ทาโรต์: ${r.cards.map((s) => `${s.card.th}${s.reversed ? " (กลับหัว)" : ""}`).join(" / ")}`
     ].filter(Boolean).join("\n");
   }
 
@@ -2774,8 +3142,8 @@
      8. UI STATE & RENDERING
      ========================================================================== */
   const state = {
-    mode: "quick",
-    seedMode: "random",
+    mode: "tri",
+    seedMode: "manual",
     persona: "navigator",
     theme: "paper",
     currentReading: null
@@ -2915,17 +3283,7 @@
       </div>
     `).join("");
 
-    // Synthesis Panel
-    $("ruleBannerMount").innerHTML = `
-      <div class="rule-banner">
-        <span class="rule-num">RULE ${r.rule.id}</span>
-        <div>
-          <h3 class="rule-title">${escapeHTML(r.rule.th)} (${r.rule.en})</h3>
-          <p class="rule-desc">${escapeHTML(r.rule.desc)}</p>
-        </div>
-      </div>
-    `;
-
+    // AI Context Console
     syncLivePersona(r.persona);
   }
 
@@ -2965,7 +3323,9 @@
     document.querySelectorAll("[data-live-persona]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.livePersona === persona);
     });
-    $("narrativeBox").innerHTML = buildNarrativeHTML(r, persona);
+    const promptText = buildAIPrompt(r);
+    $("promptConsole").textContent = promptText;
+    $("promptCharCount").textContent = `~${promptText.length.toLocaleString("th-TH")} ตัวอักษร`;
   }
 
   function renderHistoryModal() {
@@ -2990,6 +3350,279 @@
   /* ==========================================================================
      9. INIT & EVENT LISTENERS
      ========================================================================== */
+  function initRitualPickers() {
+    const FAN_COUNT = 11;
+    const roleLabelsIC = ["หลัก", "เส้นแปรผัน", "ปลายทาง"];
+    const stampBtns = Array.from(document.querySelectorAll(".ink-stamp"));
+    const slotBtns = Array.from(document.querySelectorAll(".tarot-pick-slot"));
+    const fanEl = $("tarotFan");
+    const statusEl = $("tarotPickStatus");
+
+    const holdIntervals = [null, null, null];
+    const icInputs = [$("ic1"), $("ic2"), $("ic3")];
+    const tcInputs = [$("tc1"), $("tc2"), $("tc3")];
+    const tcSlots = [null, null, null]; // { value, fanIdx } | null
+    let animTimers = [];
+
+    function clearAnimTimers() {
+      animTimers.forEach((t) => clearTimeout(t));
+      animTimers = [];
+    }
+
+    function applyBackImageToFan(url) {
+      if (!url || !fanEl) return;
+      fanEl.querySelectorAll(".fan-card").forEach((cardBtn) => {
+        if (cardBtn.querySelector("img.fan-back-img")) return;
+        const img = document.createElement("img");
+        img.className = "fan-back-img";
+        img.src = url;
+        img.alt = "หลังไพ่ทาโรต์";
+        img.loading = "lazy";
+        img.onerror = () => img.remove();
+        cardBtn.appendChild(img);
+      });
+    }
+
+    function ensureBackAsset() {
+      if (window.CUSTOM_CARD_ART.back) {
+        applyBackImageToFan(window.CUSTOM_CARD_ART.back);
+        return;
+      }
+      if (resolvedBackAssetUrl) {
+        applyBackImageToFan(resolvedBackAssetUrl);
+        return;
+      }
+      if (backAssetProbed) return;
+      backAssetProbed = true;
+      const probe = new Image();
+      probe.onload = () => {
+        if (probe.naturalWidth > 0) {
+          resolvedBackAssetUrl = "assets/cards/back.webp";
+          applyBackImageToFan(resolvedBackAssetUrl);
+        }
+      };
+      probe.src = "assets/cards/back.webp";
+    }
+
+    // Build 11-card symmetric fan (always starts with crisp inline SVG fallback)
+    if (fanEl) {
+      const mid = (FAN_COUNT - 1) / 2;
+      const svgBack = getCardBackSVG();
+      fanEl.innerHTML = Array.from({ length: FAN_COUNT }, (_, i) => {
+        const offset = i - mid;
+        const rot = (offset * 4).toFixed(1);
+        const arcY = (offset * offset * 0.95).toFixed(1);
+        const z = i + 1;
+        return `<button type="button" class="fan-card" data-fan-idx="${i}" style="--arc-rot:${rot}deg;--arc-y:${arcY}px;z-index:${z};" aria-label="หยิบไพ่ทาโรต์ใบที่ ${i + 1} จากพัดไพ่">${svgBack}</button>`;
+      }).join("");
+      if (window.CUSTOM_CARD_ART.back) applyBackImageToFan(window.CUSTOM_CARD_ART.back);
+    }
+
+    // --- I Ching Ink Stamps ---
+    function setStampEmpty(idx) {
+      const btn = stampBtns[idx];
+      if (!btn) return;
+      if (holdIntervals[idx]) {
+        clearInterval(holdIntervals[idx]);
+        holdIntervals[idx] = null;
+      }
+      icInputs[idx].value = "";
+      btn.classList.remove("is-holding", "is-stamped", "stamp-pop");
+      btn.querySelector(".stamp-num").textContent = "—";
+      btn.querySelector(".stamp-status").textContent = "กดค้างเพื่อจูน";
+      btn.setAttribute("aria-label", `ตราประทับอี้จิง ช่อง${roleLabelsIC[idx]} กดค้างเพื่อจูน`);
+    }
+
+    function lockStamp(idx, val, withSound = true) {
+      const btn = stampBtns[idx];
+      if (!btn) return;
+      if (holdIntervals[idx]) {
+        clearInterval(holdIntervals[idx]);
+        holdIntervals[idx] = null;
+      }
+      const num = typeof val === "number" ? val : cryptoRandInt(1, 64);
+      icInputs[idx].value = String(num);
+      btn.classList.remove("is-holding", "stamp-pop");
+      btn.classList.add("is-stamped");
+      btn.querySelector(".stamp-num").textContent = String(num);
+      btn.querySelector(".stamp-status").textContent = "ประทับแล้ว";
+      btn.setAttribute("aria-label", `ตราประทับอี้จิง ช่อง${roleLabelsIC[idx]} ได้เลข ${num} กดค้างเพื่อสุ่มใหม่`);
+      void btn.offsetWidth;
+      btn.classList.add("stamp-pop");
+      if (withSound) playStampChime(idx);
+    }
+
+    function startHoldStamp(idx, e) {
+      const btn = stampBtns[idx];
+      if (!btn || holdIntervals[idx]) return;
+      if (e && e.pointerType === "mouse" && e.button !== 0) return;
+      if (e && typeof btn.setPointerCapture === "function" && e.pointerId !== undefined) {
+        try { btn.setPointerCapture(e.pointerId); } catch {}
+      }
+      btn.classList.remove("is-stamped", "stamp-pop");
+      btn.classList.add("is-holding");
+      btn.querySelector(".stamp-status").textContent = "กำลังจูน...";
+      btn.querySelector(".stamp-num").textContent = String(cryptoRandInt(1, 64));
+      playTone(230 + idx * 35, 0.05, 0.014, 0, "sine");
+      holdIntervals[idx] = setInterval(() => {
+        btn.querySelector(".stamp-num").textContent = String(cryptoRandInt(1, 64));
+      }, 55);
+    }
+
+    function releaseHoldStamp(idx) {
+      if (!holdIntervals[idx]) return;
+      lockStamp(idx, cryptoRandInt(1, 64), true);
+    }
+
+    stampBtns.forEach((btn, idx) => {
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        startHoldStamp(idx, e);
+      });
+      btn.addEventListener("pointerup", () => releaseHoldStamp(idx));
+      btn.addEventListener("pointercancel", () => releaseHoldStamp(idx));
+      btn.addEventListener("lostpointercapture", () => releaseHoldStamp(idx));
+      btn.addEventListener("contextmenu", (e) => e.preventDefault());
+      btn.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && !e.repeat) {
+          e.preventDefault();
+          startHoldStamp(idx, null);
+        }
+      });
+      btn.addEventListener("keyup", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          releaseHoldStamp(idx);
+        }
+      });
+    });
+
+    // --- Tarot Card Fan & 3 Pick Slots ---
+    function syncTarotPickUI() {
+      const count = tcSlots.filter(Boolean).length;
+      if (statusEl) {
+        statusEl.textContent = count === 3 ? "✓ เลือกครบ 3 ใบแล้ว" : `เลือกแล้ว ${count}/3 ใบ`;
+        statusEl.classList.toggle("done", count === 3);
+      }
+      if (fanEl) fanEl.classList.toggle("is-complete", count === 3);
+      slotBtns.forEach((btn, idx) => {
+        const entry = tcSlots[idx];
+        if (entry) {
+          btn.disabled = false;
+          btn.classList.add("is-filled");
+          btn.querySelector(".pick-slot-val").textContent = `#${entry.value}`;
+          btn.querySelector(".pick-slot-hint").textContent = "แตะเพื่อหยิบใหม่";
+          tcInputs[idx].value = String(entry.value);
+        } else {
+          btn.disabled = true;
+          btn.classList.remove("is-filled");
+          btn.querySelector(".pick-slot-val").textContent = "—";
+          btn.querySelector(".pick-slot-hint").textContent = "รอหยิบไพ่";
+          tcInputs[idx].value = "";
+        }
+      });
+    }
+
+    function pickFanCard(fanIdx, forcedValue = null, withSound = true) {
+      const cardBtn = fanEl && fanEl.querySelector(`.fan-card[data-fan-idx="${fanIdx}"]`);
+      if (!cardBtn || cardBtn.classList.contains("is-picked")) return;
+      const slotIdx = tcSlots.findIndex((s) => s === null);
+      if (slotIdx === -1) {
+        showToast("เลือกครบ 3 ใบแล้ว — แตะที่ช่องด้านล่างเพื่อหยิบใหม่ได้");
+        return;
+      }
+      const used = new Set(tcSlots.filter(Boolean).map((s) => s.value));
+      let val = forcedValue;
+      if (typeof val !== "number" || used.has(val)) {
+        do { val = cryptoRandInt(1, 78); } while (used.has(val));
+      }
+      tcSlots[slotIdx] = { value: val, fanIdx };
+      cardBtn.classList.add("is-picked");
+      cardBtn.setAttribute("tabindex", "-1");
+      syncTarotPickUI();
+      if (withSound) playCardFlip();
+    }
+
+    function clearTarotSlot(slotIdx, withSound = true) {
+      const entry = tcSlots[slotIdx];
+      if (!entry) return;
+      const cardBtn = fanEl && fanEl.querySelector(`.fan-card[data-fan-idx="${entry.fanIdx}"]`);
+      if (cardBtn) {
+        cardBtn.classList.remove("is-picked");
+        cardBtn.removeAttribute("tabindex");
+      }
+      tcSlots[slotIdx] = null;
+      syncTarotPickUI();
+      if (withSound) playToggle();
+    }
+
+    if (fanEl) {
+      fanEl.addEventListener("click", (e) => {
+        const cardBtn = e.target.closest(".fan-card");
+        if (!cardBtn) return;
+        pickFanCard(Number(cardBtn.dataset.fanIdx), null, true);
+      });
+    }
+
+    slotBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => clearTarotSlot(idx, true));
+    });
+
+    // --- Shortcut Buttons ---
+    function clearAllSeeds(withSound = true) {
+      clearAnimTimers();
+      [0, 1, 2].forEach((i) => setStampEmpty(i));
+      [0, 1, 2].forEach((i) => clearTarotSlot(i, false));
+      syncTarotPickUI();
+      if (withSound) {
+        playToggle();
+        showToast("ล้างค่าที่เลือกแล้ว");
+      }
+    }
+
+    function quickFillAll() {
+      clearAllSeeds(false);
+      // Pick 3 distinct fan cards & 3 unique tarot numbers (1-78)
+      const fanPool = new Set();
+      while (fanPool.size < 3) fanPool.add(cryptoRandInt(0, FAN_COUNT - 1));
+      const chosenFans = [...fanPool];
+      const tarotPool = new Set();
+      while (tarotPool.size < 3) tarotPool.add(cryptoRandInt(1, 78));
+      const chosenTarots = [...tarotPool];
+
+      // Briefly animate ink ripple then stamp each I Ching slot
+      [0, 1, 2].forEach((i) => {
+        const btn = stampBtns[i];
+        const tStart = setTimeout(() => {
+          if (!btn) return;
+          btn.classList.add("is-holding");
+          btn.querySelector(".stamp-status").textContent = "กำลังจูน...";
+          btn.querySelector(".stamp-num").textContent = String(cryptoRandInt(1, 64));
+        }, i * 55);
+        const tLock = setTimeout(() => {
+          lockStamp(i, cryptoRandInt(1, 64), i === 2);
+        }, 180 + i * 95);
+        animTimers.push(tStart, tLock);
+      });
+
+      // Stagger picking 3 cards from the fan
+      [0, 1, 2].forEach((i) => {
+        const tPick = setTimeout(() => {
+          pickFanCard(chosenFans[i], chosenTarots[i], i === 2);
+        }, 320 + i * 95);
+        animTimers.push(tPick);
+      });
+    }
+
+    const btnQuick = $("btnQuickFill");
+    const btnClear = $("btnClearSeeds");
+    if (btnQuick) btnQuick.addEventListener("click", quickFillAll);
+    if (btnClear) btnClear.addEventListener("click", () => clearAllSeeds(true));
+
+    syncTarotPickUI();
+    return { ensureBackAsset, clearAllSeeds, quickFillAll };
+  }
+
   function init() {
     // Populate offline cities
     const citySel = $("birthCity");
@@ -3011,38 +3644,14 @@
       });
     });
 
-    // Mode toggle
-    document.querySelectorAll("[data-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.mode = btn.dataset.mode;
-        document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b === btn));
-        $("birthBox").classList.toggle("hidden", state.mode !== "tri");
-        playToggle();
-      });
-    });
+    // Initialize interactive ritual pickers (always visible)
+    const ritualPicker = initRitualPickers();
+    ritualPicker.ensureBackAsset();
 
-    // Seed mode toggle
-    document.querySelectorAll("[data-seed]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.seedMode = btn.dataset.seed;
-        document.querySelectorAll("[data-seed]").forEach((b) => b.classList.toggle("active", b === btn));
-        $("manualSeedBox").classList.toggle("hidden", state.seedMode !== "manual");
-        playToggle();
-      });
-    });
-
-    // Persona toggle (form)
-    document.querySelectorAll("[data-persona]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.persona = btn.dataset.persona;
-        document.querySelectorAll("[data-persona]").forEach((b) => b.classList.toggle("active", b === btn));
-        playToggle();
-      });
-    });
-
-    // Live persona toggle (results)
+    // Live persona toggle (AI Context Console)
     document.querySelectorAll("[data-live-persona]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        state.persona = btn.dataset.livePersona;
         syncLivePersona(btn.dataset.livePersona);
         playToggle();
       });
@@ -3066,11 +3675,14 @@
     // Form submit (Cast Oracle)
     $("oracleForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const birthDate = $("birthDate").value.trim();
+      const mode = birthDate ? "tri" : "quick";
+      state.mode = mode;
       const reading = buildReading({
         query: $("queryInput").value,
-        mode: state.mode,
-        seedMode: state.seedMode,
-        birthDate: $("birthDate").value,
+        mode,
+        seedMode: "manual",
+        birthDate,
         birthTime: $("birthTime").value,
         cityId: $("birthCity").value,
         icSeeds: [$("ic1").value, $("ic2").value, $("ic3").value],
@@ -3097,9 +3709,18 @@
     });
 
     // Copy buttons
+    let copyBtnTimer = null;
     $("btnCopyPrompt").addEventListener("click", () => {
       if (!state.currentReading) return;
       copyText(buildAIPrompt(state.currentReading), "คัดลอก Prompt สำหรับ AI แล้ว!");
+      const btn = $("btnCopyPrompt");
+      btn.classList.add("is-copied");
+      btn.textContent = "✓ คัดลอกแล้ว!";
+      clearTimeout(copyBtnTimer);
+      copyBtnTimer = setTimeout(() => {
+        btn.classList.remove("is-copied");
+        btn.textContent = "📋 คัดลอก Prompt สำหรับ AI";
+      }, 1800);
     });
     $("btnCopySummary").addEventListener("click", () => {
       if (!state.currentReading) return;
