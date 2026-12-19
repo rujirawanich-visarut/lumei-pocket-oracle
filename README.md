@@ -4,6 +4,12 @@
 
 **แอปดูดวง Tri-System แบบรันได้ 100% Offline** — ไม่มี backend, ไม่มี CDN, ไม่มี Google Fonts และไม่ส่งข้อมูลออกนอกเครื่อง ทำหน้าที่เป็น **Context Engineer** ที่แปลงคำถาม บริบท และผลเสี่ยงทายจาก 3 ศาสตร์ให้เป็น **Prompt พร้อมคัดลอก** สำหรับส่งต่อให้ AI ผู้ช่วยส่วนตัวของคุณ (ChatGPT / Claude / Gemini) ตีความอย่างลึกซึ้งโดยไม่ฟันธงชะตากรรมตายตัว
 
+เบื้องหลังสถาปัตยกรรมของแอปนี้คือแนวคิด **Neuro-Symbolic AI** ที่ผสานจุดแข็งของสองสมองเข้าด้วยกันผ่าน **Context Bridge** — ฝั่ง **Symbolic Brain (Pure JS)** ทำหน้าที่ **“แปลงปรัชญาให้กลายเป็นโค้ดที่รันได้จริง (Executable Code)”** โดยเข้ารหัสขั้วพลังงานอี้จิง 64 ข่วย, กฎแทรกสอด 5 ข้อ, ตำแหน่งดาวจร 5 ดวง และมาตรวัดความเสี่ยงจากตัณหา (*Tanha-Risk 1–5 / Wu-Wei*) ให้คำนวณได้อย่างแม่นยำโดยไม่หลอนตัวเลข จากนั้นส่งผ่านสะพาน **Context Bridge** (Pre-computed Hints + กรอบ `Frame → Warn → Yield`) ไปยังฝั่ง **Neural Brain (Personal LLM)** เพื่อสังเคราะห์ตรรกะที่แข็งทื่อให้กลายเป็นภาษาคนที่จับต้องได้ ปลุกความจำเดิมใน Memory และช่วยให้ผู้ใช้ตั้งสติเห็นทางเลือกที่ลงมือได้จริงโดยไม่ติดหล่มความงมงาย
+
+<p align="center">
+  <img src="./assets/neuro-symbolic-ai-blueprint.webp" alt="Neuro-Symbolic AI Blueprint in Lumei Pocket Oracle: Computational Philosophy to Executable Wisdom" width="760">
+</p>
+
 ---
 
 ## เลือกไฟล์ใช้งานได้ 2 แบบ
