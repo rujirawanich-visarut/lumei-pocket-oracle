@@ -2794,7 +2794,10 @@
           <div class="sub-box" id="birthBox" style="margin-top:18px;">
             <div class="field-label">
               <span>ข้อมูลเกิดสำหรับผูกดวงดาว (Tri-System)</span>
-              <span class="field-hint">ไม่บังคับ — ลบวันเกิดออกเพื่อข้ามดวงดาว &middot; คำนวณในเครื่องเท่านั้น</span>
+              <span class="field-hint" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span>ไม่บังคับ — ยกเลิกการผูกดวง</span>
+                <button type="button" class="chip-btn chip-accent" id="btnClearBirth">Clear Birth Data</button>
+              </span>
             </div>
             <div class="form-grid-3">
               <div>
@@ -6382,6 +6385,15 @@
     }
     if ($("birthDate")) {
       $("birthDate").addEventListener("input", syncTransitRowAvailability);
+    }
+    if ($("btnClearBirth")) {
+      $("btnClearBirth").addEventListener("click", () => {
+        if ($("birthDate")) $("birthDate").value = "";
+        if ($("birthTime")) $("birthTime").value = "";
+        syncTransitRowAvailability();
+        playToggle();
+        showToast("ล้างข้อมูลเกิดแล้ว (ข้ามการผูกดวงดาว)");
+      });
     }
 
     // Form submit (Cast Oracle)
