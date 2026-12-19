@@ -1,5 +1,7 @@
 # ⟡🌙⟡ Lumei Pocket Oracle
 
+> **🌐 เล่นแอปออนไลน์ได้ทันที (GitHub Pages):** **[https://rujirawanich-visarut.github.io/lumei-pocket-oracle/](https://rujirawanich-visarut.github.io/lumei-pocket-oracle/)** *(รันในเบราว์เซอร์ของคุณ 100% — ไม่ส่งข้อมูลออกนอกเครื่อง)*
+
 **แอปดูดวง Tri-System แบบรันได้ 100% Offline** — ไม่มี backend, ไม่มี CDN, ไม่มี Google Fonts และไม่ส่งข้อมูลออกนอกเครื่อง ทำหน้าที่เป็น **Context Engineer** ที่แปลงคำถาม บริบท และผลเสี่ยงทายจาก 3 ศาสตร์ให้เป็น **Prompt พร้อมคัดลอก** สำหรับส่งต่อให้ AI ผู้ช่วยส่วนตัวของคุณ (ChatGPT / Claude / Gemini) ตีความอย่างลึกซึ้งโดยไม่ฟันธงชะตากรรมตายตัว
 
 ---
@@ -10,6 +12,16 @@
 | :--- | :---: | :--- |
 | **[`dist/lumei-pocket-oracle-illustrated.html`](./dist/lumei-pocket-oracle-illustrated.html)** | ~7.88 MB | **โหลดไฟล์เดียวจบ!** ฝังภาพ WebP (Base64) ครบทั้ง **81 รูป** (ไพ่ 79 ใบ + โฮสต์ Lumei + animated `oracle_fan.webp` โปร่งใส 118 เฟรม) ไว้ข้างในแล้ว เปิดออฟไลน์ที่ไหนก็ได้โดยไม่ต้องโหลดโฟลเดอร์รูป |
 | **[`index.html`](./index.html)** + [`assets/`](./assets/) | ~348 KB (+ 5.65 MB รูป) | **เวอร์ชันเบา / GitHub Pages:** ถ้าเปิดคู่กับโฟลเดอร์ `assets/` จะโหลดภาพ WebP ให้อัตโนมัติ แต่ถ้าดาวน์โหลดเฉพาะ `index.html` ไปเปิดเดี่ยวๆ จะสลับเป็น **ลายเส้น SVG** และซ่อนภาพตกแต่งอัตโนมัติ |
+
+---
+
+## ทำไม "Lumei Pocket Oracle" ถึงเป็นตัวอย่างสอน Context Engineering ได้ดีที่สุด?
+
+ต่างจาก **Prompt Engineering** แบบเดิมที่โยนคำถามดิบลงแชตเดียวแล้วปล่อยให้ LLM เดาเลข เดาบริบท และตอบแบบสุภาพกว้างๆ **Lumei Pocket Oracle** แสดงให้เห็นภาพจริงของ **Context Engineering** — การออกแบบท่อส่งข้อมูลทั้งระบบก่อนถึงมือ AI ผ่าน 4 เสาหลักที่กดทดสอบเห็นผลสดๆ ได้ใน 5 นาที: ให้โค้ด Pure JS คำนวณดวงดาว ดาวจร และกฎปะทะ 5 ข้อให้แม่นก่อนส่ง (*Deterministic First*), วางกติกาข้ามระบบสั้นๆ 4 ข้อเพื่อยกพื้นคุณภาพโดยไม่ขังความคิดโมเดล (*Lens, Not Cage*), ปรับโครงสร้าง Prompt แบบไดนามิกตามข้อมูลที่กรอกและ Persona ที่เลือก (*Dynamic Context Routing*), และใช้กรอบ `Frame → Warn → Yield` คู่กับอุปมาของ 3 ศาสตร์เพื่อปลุก Memory และอนุญาตให้ AI ทักจุดบอดได้อย่างปลอดภัย (*Permission to Reflect*) — **Human sets the Intent. Engineering shapes the Context. AI delivers the Insight.**
+
+<p align="center">
+  <img src="./assets/context-engineering-showcase.webp" alt="Context Engineering vs. Prompt Engineering in Lumei Pocket Oracle" width="760">
+</p>
 
 ---
 
