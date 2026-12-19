@@ -1807,6 +1807,111 @@
   .footer-note a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
   .footer-note a:hover { color: var(--accent); }
 
+  /* Compact Master Volume Bar (Kami Paper & Ink) */
+  .audio-volume-bar {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--ink-2);
+    font-size: 12px;
+    transition: opacity 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  }
+
+  [data-theme="ink"] .audio-volume-bar {
+    background: color-mix(in srgb, var(--surface) 86%, #0b0a12);
+    border-color: var(--border-strong);
+  }
+
+  .audio-volume-bar:hover {
+    border-color: var(--border-strong);
+  }
+
+  .audio-volume-btn {
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    padding: 2px;
+    line-height: 1;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .audio-volume-label {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink-2);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .audio-volume-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 86px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    outline: none;
+    cursor: pointer;
+    transition: opacity 0.25s ease;
+  }
+
+  .audio-volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--surface);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  .audio-volume-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+
+  .audio-volume-slider::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--surface);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+  }
+
+  .audio-volume-val {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 30px;
+    text-align: right;
+    user-select: none;
+  }
+
+  .audio-volume-bar.is-muted .audio-volume-slider,
+  .audio-volume-bar.is-muted .audio-volume-label,
+  .audio-volume-bar.is-muted .audio-volume-val {
+    opacity: 0.42;
+  }
+
   /* ==========================================================================
      8. RESPONSIVE
      ========================================================================== */
@@ -1827,7 +1932,14 @@
   }
 
   @media (max-width: 540px) {
-    .app-shell { padding: 0 14px 48px; }
+    .app-shell { padding: 0 14px 72px; }
+    .audio-volume-bar {
+      right: 12px;
+      bottom: 12px;
+      padding: 6px 10px;
+      gap: 6px;
+    }
+    .audio-volume-slider { width: 72px; }
     .panel { padding: 18px 15px; }
     .form-grid-3 { grid-template-columns: 1fr; }
     .segmented-3 { grid-template-columns: 1fr; }
@@ -1862,9 +1974,9 @@
         </div>
       </a>
       <div class="topbar-actions">
-        <button type="button" class="icon-btn" id="btnSound" aria-pressed="false" title="เปิด/ปิดเสียงเอฟเฟกต์">
-          <span id="soundIcon" aria-hidden="true">🔇</span>
-          <span id="soundLabel">เสียง: ปิด</span>
+        <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" title="เปิด/ปิดเสียง BGM และเอฟเฟกต์">
+          <span id="soundIcon" aria-hidden="true">🔊</span>
+          <span id="soundLabel">เสียง: เปิด</span>
         </button>
         <button type="button" class="icon-btn" id="btnHistory" title="ดูประวัติการเสี่ยงทายในเครื่อง">
           <span aria-hidden="true">◷</span>
@@ -2130,6 +2242,14 @@
       <strong>Warn &rarr; Frame &rarr; Yield:</strong> แอปนี้ทำงานแบบ <strong>ออฟไลน์ 100%</strong> เพื่อความบันเทิงและการสะท้อนมุมมอง ไม่ใช่คำตัดสินชะตากรรมแบบตายตัว &mdash; <em>&ldquo;อะไรที่ชอบและเป็นประโยชน์ขอให้หยิบไปปรับใช้ อะไรที่ไม่ตรงขอให้ปล่อยผ่านไปอย่างสบายใจ&rdquo;</em><br>
       &copy; 2026 Visarut Rujirawanich (Lumei Pocket Oracle) &middot; MIT License &middot; 100% Offline &middot; GitHub: <a href="https://github.com/rujirawanich-visarut/lumei-pocket-oracle" target="_blank" rel="noopener noreferrer">rujirawanich-visarut/lumei-pocket-oracle</a>
     </footer>
+  </div>
+
+  <!-- COMPACT MASTER VOLUME BAR -->
+  <div class="audio-volume-bar" id="audioVolumeBar" role="region" aria-label="ควบคุมระดับเสียง BGM">
+    <button type="button" class="audio-volume-btn" id="btnVolumeMute" aria-label="เปิด/ปิดเสียง" title="เปิด/ปิดเสียง">🔊</button>
+    <span class="audio-volume-label">BGM</span>
+    <input type="range" class="audio-volume-slider" id="masterVolumeSlider" min="0" max="100" value="40" aria-label="ระดับเสียงรวม (Master Volume)">
+    <span class="audio-volume-val" id="masterVolumeVal">40%</span>
   </div>
 
   <!-- HISTORY MODAL -->
@@ -2995,36 +3115,467 @@
   }
 
   /* ==========================================================================
-     4. WEB AUDIO API SYNTHESIZER (100% OFFLINE, DEFAULT OFF)
+     4. WEB AUDIO API 4-LAYER BGM & SFX ENGINE (100% OFFLINE, DEFAULT ON)
      ========================================================================== */
+  const BGM_MIX = {
+    drone: 0.05,
+    bowl: 0.30,
+    chimes: 0.18,
+    stream: 0.09
+  };
+  const BGM_HEADROOM = 0.48;
+  const ELEMENT_DRONE_HZ = {
+    Fire: 444,
+    Earth: 396,
+    Air: 480,
+    Water: 417,
+    Balanced: 432
+  };
+  const PENTATONIC_CHIME_HZ = [864, 972, 1080, 1296, 1440, 1728]; // 432Hz-tuned Zen Pentatonic
+
   let audioCtx = null;
-  let soundEnabled = false;
+  let masterGain = null;
+  let bgmBusGain = null;
+  let sfxBusGain = null;
+  let soundEnabled = true;          // Default ON
+  let userMutedExplicitly = false;  // Prevents auto-resume once user turns sound OFF
+  let masterVolume = 0.40;          // Default 40%
+  let lastNonZeroVolume = 0.40;
+
+  const bgmState = {
+    running: false,
+    droneBaseHz: 432,
+    droneOscs: [],
+    droneLfo: null,
+    streamNodes: [],
+    streamBuffer: null,
+    bowlGain: null,
+    chimeGain: null,
+    chimeFilter: null,
+    bowlTimer: null,
+    chimeTimer: null,
+    stopTimer: null
+  };
 
   function ensureAudio() {
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(soundEnabled ? masterVolume : 0, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+
+      bgmBusGain = audioCtx.createGain();
+      bgmBusGain.gain.setValueAtTime(0, audioCtx.currentTime);
+      bgmBusGain.connect(masterGain);
+
+      sfxBusGain = audioCtx.createGain();
+      sfxBusGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+      sfxBusGain.connect(masterGain);
     }
-    if (audioCtx && audioCtx.state === "suspended") {
+    if (audioCtx && audioCtx.state === "suspended" && soundEnabled) {
       audioCtx.resume().catch(() => {});
     }
     return audioCtx;
   }
 
-  function playTone(freq, duration, gainPeak = 0.045, delay = 0, type = "sine") {
-    if (!soundEnabled) return;
+  function createStreamNoiseBuffer(ctx) {
+    if (bgmState.streamBuffer && bgmState.streamBuffer.sampleRate === ctx.sampleRate) {
+      return bgmState.streamBuffer;
+    }
+    const seconds = 4;
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    // Paul Kellet pink noise blended with soft brown integration for natural water texture
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    let brown = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
+      b6 = white * 0.115926;
+      brown = (brown + 0.02 * white) / 1.02;
+      data[i] = pink * 0.72 + brown * 0.95;
+    }
+    // Seamless loop crossfade on last 150ms
+    const fadeSamples = Math.min(Math.floor(ctx.sampleRate * 0.15), Math.floor(len / 4));
+    for (let i = 0; i < fadeSamples; i++) {
+      const t = i / fadeSamples;
+      const tailIdx = len - fadeSamples + i;
+      data[tailIdx] = data[tailIdx] * (1 - t) + data[i] * t;
+    }
+    bgmState.streamBuffer = buffer;
+    return buffer;
+  }
+
+  function clearBgmTimers() {
+    if (bgmState.bowlTimer) { clearTimeout(bgmState.bowlTimer); bgmState.bowlTimer = null; }
+    if (bgmState.chimeTimer) { clearTimeout(bgmState.chimeTimer); bgmState.chimeTimer = null; }
+    if (bgmState.stopTimer) { clearTimeout(bgmState.stopTimer); bgmState.stopTimer = null; }
+  }
+
+  function teardownBgmContinuousNodes() {
+    bgmState.droneOscs.forEach((n) => { try { n.stop(); n.disconnect(); } catch (_) {} });
+    bgmState.droneOscs = [];
+    if (bgmState.droneLfo) { try { bgmState.droneLfo.stop(); bgmState.droneLfo.disconnect(); } catch (_) {} bgmState.droneLfo = null; }
+    bgmState.streamNodes.forEach((n) => {
+      try { if (typeof n.stop === "function") n.stop(); } catch (_) {}
+      try { n.disconnect(); } catch (_) {}
+    });
+    bgmState.streamNodes = [];
+    if (bgmState.bowlGain) { try { bgmState.bowlGain.disconnect(); } catch (_) {} bgmState.bowlGain = null; }
+    if (bgmState.chimeFilter) { try { bgmState.chimeFilter.disconnect(); } catch (_) {} bgmState.chimeFilter = null; }
+    if (bgmState.chimeGain) { try { bgmState.chimeGain.disconnect(); } catch (_) {} bgmState.chimeGain = null; }
+  }
+
+  function triggerSingingBowl() {
+    if (!soundEnabled || !bgmState.running || !audioCtx || !bgmState.bowlGain) return;
+    const ctx = audioCtx;
+    const now = ctx.currentTime;
+    const ratios = [0.5, 0.625, 0.75, 1.0];
+    const baseFreq = bgmState.droneBaseHz * ratios[Math.floor(Math.random() * ratios.length)];
+    const decay = 6.0 + Math.random() * 2.0; // 6–8s long exponential decay
+    const attack = 0.42;
+
+    const partials = [
+      { freq: baseFreq, gain: 0.46, decayMul: 1.0 },
+      { freq: baseFreq + 1.6, gain: 0.34, decayMul: 0.95 },       // Natural Tibetan bowl beat
+      { freq: baseFreq * 2.756, gain: 0.16, decayMul: 0.62 },     // Rim overtone
+      { freq: baseFreq * 5.404, gain: 0.045, decayMul: 0.38 }     // Soft air harmonic
+    ];
+
+    partials.forEach((p) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(p.freq, now);
+      const dur = decay * p.decayMul;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(p.gain, now + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + attack + dur);
+      osc.connect(g);
+      g.connect(bgmState.bowlGain);
+      osc.start(now);
+      osc.stop(now + attack + dur + 0.08);
+    });
+  }
+
+  function scheduleNextBowl(initialDelayMs) {
+    if (!soundEnabled || !bgmState.running) return;
+    const delayMs = typeof initialDelayMs === "number" ? initialDelayMs : (8000 + Math.random() * 6000); // 8–14s
+    bgmState.bowlTimer = setTimeout(() => {
+      bgmState.bowlTimer = null;
+      if (!soundEnabled || !bgmState.running) return;
+      triggerSingingBowl();
+      scheduleNextBowl();
+    }, delayMs);
+  }
+
+  function triggerWindChimes() {
+    if (!soundEnabled || !bgmState.running || !audioCtx || !bgmState.chimeFilter) return;
+    const ctx = audioCtx;
+    const noteCount = 1 + Math.floor(Math.random() * 3); // 1–3 notes per cluster
+    let offset = 0;
+
+    for (let i = 0; i < noteCount; i++) {
+      const freq = PENTATONIC_CHIME_HZ[Math.floor(Math.random() * PENTATONIC_CHIME_HZ.length)];
+      const now = ctx.currentTime + offset;
+      const decay = 1.5 + Math.random() * 1.0; // 1.5–2.5s
+      const peak = 0.28 + Math.random() * 0.12;
+
+      // Primary crystalline sine
+      const osc1 = ctx.createOscillator();
+      const g1 = ctx.createGain();
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(freq, now);
+      g1.gain.setValueAtTime(0.0001, now);
+      g1.gain.linearRampToValueAtTime(peak, now + 0.015);
+      g1.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+      osc1.connect(g1);
+      g1.connect(bgmState.chimeFilter);
+      osc1.start(now);
+      osc1.stop(now + decay + 0.05);
+
+      // Subtle metallic overtone (non-piercing)
+      const osc2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(freq * 2.92, now);
+      g2.gain.setValueAtTime(0.0001, now);
+      g2.gain.linearRampToValueAtTime(peak * 0.12, now + 0.01);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + decay * 0.45);
+      osc2.connect(g2);
+      g2.connect(bgmState.chimeFilter);
+      osc2.start(now);
+      osc2.stop(now + decay * 0.5 + 0.05);
+
+      offset += 0.18 + Math.random() * 0.24;
+    }
+  }
+
+  function scheduleNextChimes(initialDelayMs) {
+    if (!soundEnabled || !bgmState.running) return;
+    const delayMs = typeof initialDelayMs === "number" ? initialDelayMs : (4000 + Math.random() * 5000); // 4–9s
+    bgmState.chimeTimer = setTimeout(() => {
+      bgmState.chimeTimer = null;
+      if (!soundEnabled || !bgmState.running) return;
+      triggerWindChimes();
+      scheduleNextChimes();
+    }, delayMs);
+  }
+
+  function startBgm(fadeSeconds = 2.0) {
+    if (!soundEnabled || userMutedExplicitly) return;
     const ctx = ensureAudio();
-    if (!ctx) return;
+    if (!ctx || !bgmBusGain) return;
+
+    if (bgmState.stopTimer) {
+      clearTimeout(bgmState.stopTimer);
+      bgmState.stopTimer = null;
+    }
+
+    if (!bgmState.running) {
+      teardownBgmContinuousNodes();
+      const now = ctx.currentTime;
+      const baseHz = bgmState.droneBaseHz;
+
+      // Layer 1: Ambient Drone (5%) — 3 warm detuned oscillators -> soft low-pass filter
+      const droneFilter = ctx.createBiquadFilter();
+      droneFilter.type = "lowpass";
+      droneFilter.frequency.setValueAtTime(480, now);
+      droneFilter.Q.setValueAtTime(0.7, now);
+
+      const droneGain = ctx.createGain();
+      droneGain.gain.setValueAtTime(BGM_MIX.drone * BGM_HEADROOM, now);
+      droneFilter.connect(droneGain);
+      droneGain.connect(bgmBusGain);
+
+      const droneLfo = ctx.createOscillator();
+      const droneLfoDepth = ctx.createGain();
+      droneLfo.type = "sine";
+      droneLfo.frequency.setValueAtTime(0.08, now);
+      droneLfoDepth.gain.setValueAtTime(70, now);
+      droneLfo.connect(droneLfoDepth);
+      droneLfoDepth.connect(droneFilter.frequency);
+      droneLfo.start(now);
+      bgmState.droneLfo = droneLfo;
+
+      const oscSpecs = [
+        { type: "sine", ratio: 0.25, detune: 0, gain: 0.54 },         // Deep warm root (108Hz @ 432Hz)
+        { type: "triangle", ratio: 0.5, detune: 4.5, gain: 0.26 },    // Warm octave (+4.5c)
+        { type: "sine", ratio: 0.749, detune: -5.5, gain: 0.16 }      // Soft fifth (-5.5c)
+      ];
+      bgmState.droneOscs = oscSpecs.map((spec) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = spec.type;
+        osc.frequency.setValueAtTime(baseHz * spec.ratio, now);
+        osc.detune.setValueAtTime(spec.detune, now);
+        g.gain.setValueAtTime(spec.gain, now);
+        osc.connect(g);
+        g.connect(droneFilter);
+        osc.start(now);
+        osc._ratio = spec.ratio;
+        return osc;
+      });
+
+      // Layer 2: Singing Bowl Bus (30%)
+      const bowlGain = ctx.createGain();
+      bowlGain.gain.setValueAtTime(BGM_MIX.bowl * BGM_HEADROOM, now);
+      bowlGain.connect(bgmBusGain);
+      bgmState.bowlGain = bowlGain;
+
+      // Layer 3: Wind Chimes Bus (18%)
+      const chimeFilter = ctx.createBiquadFilter();
+      chimeFilter.type = "lowpass";
+      chimeFilter.frequency.setValueAtTime(4200, now);
+      chimeFilter.Q.setValueAtTime(0.5, now);
+      const chimeGain = ctx.createGain();
+      chimeGain.gain.setValueAtTime(BGM_MIX.chimes * BGM_HEADROOM, now);
+      chimeFilter.connect(chimeGain);
+      chimeGain.connect(bgmBusGain);
+      bgmState.chimeFilter = chimeFilter;
+      bgmState.chimeGain = chimeGain;
+
+      // Layer 4: Forest Stream (9%) — Pink/Brown noise -> Band-pass (400–1200Hz) + slow LFOs
+      const streamSrc = ctx.createBufferSource();
+      streamSrc.buffer = createStreamNoiseBuffer(ctx);
+      streamSrc.loop = true;
+
+      const streamFilter = ctx.createBiquadFilter();
+      streamFilter.type = "bandpass";
+      streamFilter.frequency.setValueAtTime(760, now);
+      streamFilter.Q.setValueAtTime(1.15, now);
+
+      const streamFreqLfo = ctx.createOscillator();
+      const streamFreqDepth = ctx.createGain();
+      streamFreqLfo.type = "sine";
+      streamFreqLfo.frequency.setValueAtTime(0.13, now);
+      streamFreqDepth.gain.setValueAtTime(340, now); // Sweeps smoothly ~420–1100Hz
+      streamFreqLfo.connect(streamFreqDepth);
+      streamFreqDepth.connect(streamFilter.frequency);
+
+      const streamModGain = ctx.createGain();
+      streamModGain.gain.setValueAtTime(0.82, now);
+      const streamAmpLfo = ctx.createOscillator();
+      const streamAmpDepth = ctx.createGain();
+      streamAmpLfo.type = "sine";
+      streamAmpLfo.frequency.setValueAtTime(0.09, now);
+      streamAmpDepth.gain.setValueAtTime(0.16, now);
+      streamAmpLfo.connect(streamAmpDepth);
+      streamAmpDepth.connect(streamModGain.gain);
+
+      const streamGain = ctx.createGain();
+      streamGain.gain.setValueAtTime(BGM_MIX.stream * BGM_HEADROOM * 1.35, now);
+
+      streamSrc.connect(streamFilter);
+      streamFilter.connect(streamModGain);
+      streamModGain.connect(streamGain);
+      streamGain.connect(bgmBusGain);
+
+      streamSrc.start(now);
+      streamFreqLfo.start(now);
+      streamAmpLfo.start(now);
+      bgmState.streamNodes = [
+        streamSrc, streamFilter, streamFreqLfo, streamFreqDepth,
+        streamModGain, streamAmpLfo, streamAmpDepth, streamGain
+      ];
+
+      bgmState.running = true;
+      scheduleNextBowl(1800);
+      scheduleNextChimes(3400);
+    }
+
+    const now = ctx.currentTime;
+    bgmBusGain.gain.cancelScheduledValues(now);
+    bgmBusGain.gain.setValueAtTime(bgmBusGain.gain.value, now);
+    bgmBusGain.gain.linearRampToValueAtTime(1.0, now + fadeSeconds);
+  }
+
+  function stopBgm(fadeSeconds = 1.0) {
+    clearBgmTimers();
+    if (!audioCtx || !bgmBusGain || !bgmState.running) {
+      bgmState.running = false;
+      return;
+    }
+    const now = audioCtx.currentTime;
+    bgmBusGain.gain.cancelScheduledValues(now);
+    bgmBusGain.gain.setValueAtTime(bgmBusGain.gain.value, now);
+    bgmBusGain.gain.linearRampToValueAtTime(0.0, now + fadeSeconds);
+
+    bgmState.stopTimer = setTimeout(() => {
+      bgmState.stopTimer = null;
+      if (!soundEnabled) {
+        teardownBgmContinuousNodes();
+        bgmState.running = false;
+        if (audioCtx && audioCtx.state === "running") {
+          audioCtx.suspend().catch(() => {});
+        }
+      }
+    }, Math.ceil(fadeSeconds * 1000) + 80);
+  }
+
+  function tuneDroneToElement(element) {
+    const firstEl = String(element || "").split("/")[0].trim();
+    const targetHz = ELEMENT_DRONE_HZ[firstEl] || 432;
+    bgmState.droneBaseHz = targetHz;
+    if (audioCtx && bgmState.running && bgmState.droneOscs.length) {
+      const now = audioCtx.currentTime;
+      bgmState.droneOscs.forEach((osc) => {
+        if (osc._ratio) {
+          osc.frequency.setTargetAtTime(targetHz * osc._ratio, now, 0.85);
+        }
+      });
+    }
+  }
+
+  function setMasterVolumePercent(pct, fromSlider = false) {
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+    const ratio = clamped / 100;
+    masterVolume = ratio;
+    if (ratio > 0) lastNonZeroVolume = ratio;
+
+    if (audioCtx && masterGain) {
+      const now = audioCtx.currentTime;
+      masterGain.gain.setTargetAtTime(soundEnabled && ratio > 0 ? ratio : 0, now, 0.04);
+    }
+
+    if (fromSlider) {
+      if (clamped === 0 && soundEnabled) {
+        setSoundEnabled(false, { keepZeroSlider: true });
+      } else if (clamped > 0 && !soundEnabled) {
+        setSoundEnabled(true);
+      } else {
+        syncAudioUI();
+      }
+    } else {
+      syncAudioUI();
+    }
+  }
+
+  function syncAudioUI() {
+    const btn = $("btnSound");
+    const icon = $("soundIcon");
+    const label = $("soundLabel");
+    const bar = $("audioVolumeBar");
+    const barBtn = $("btnVolumeMute");
+    const slider = $("masterVolumeSlider");
+    const val = $("masterVolumeVal");
+    const pct = Math.round(masterVolume * 100);
+
+    if (btn) btn.setAttribute("aria-pressed", String(soundEnabled));
+    if (icon) icon.textContent = soundEnabled ? "🔊" : "🔇";
+    if (label) label.textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+    if (bar) bar.classList.toggle("is-muted", !soundEnabled);
+    if (barBtn) barBtn.textContent = soundEnabled ? "🔊" : "🔇";
+    if (slider && Number(slider.value) !== pct) slider.value = String(pct);
+    if (val) val.textContent = `${pct}%`;
+  }
+
+  function setSoundEnabled(enabled, opts = {}) {
+    soundEnabled = Boolean(enabled);
+    if (soundEnabled) {
+      userMutedExplicitly = false;
+      if (masterVolume <= 0) {
+        masterVolume = lastNonZeroVolume > 0 ? lastNonZeroVolume : 0.40;
+      }
+      const ctx = ensureAudio();
+      if (ctx && masterGain) {
+        masterGain.gain.setTargetAtTime(masterVolume, ctx.currentTime, 0.04);
+      }
+      startBgm(2.0);
+    } else {
+      userMutedExplicitly = true;
+      if (opts.keepZeroSlider) {
+        masterVolume = 0;
+      }
+      stopBgm(1.0);
+    }
+    syncAudioUI();
+  }
+
+  function playTone(freq, duration, gainPeak = 0.045, delay = 0, type = "sine") {
+    if (!soundEnabled || masterVolume <= 0) return;
+    const ctx = ensureAudio();
+    if (!ctx || !sfxBusGain) return;
     const now = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
+    const scaledPeak = Math.max(0.0002, gainPeak * 1.45);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(scaledPeak, now + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(sfxBusGain);
     osc.start(now);
     osc.stop(now + duration + 0.03);
   }
@@ -3489,6 +4040,20 @@
   function renderReading(r) {
     state.currentReading = r;
     $("resultsSection").classList.remove("hidden");
+
+    // Tune Ambient Drone to dominant element of this reading (fallback 432Hz)
+    let readingDominantEl = r.chart && r.chart.dominantElement ? r.chart.dominantElement : "";
+    if (!readingDominantEl && r.tarot && r.tarot.cards) {
+      const suitEl = { Wands: "Fire", Cups: "Water", Swords: "Air", Pentacles: "Earth" };
+      const counts = { Fire: 0, Earth: 0, Air: 0, Water: 0 };
+      r.tarot.cards.forEach((c) => {
+        const el = suitEl[c.suit];
+        if (el) counts[el] += 1;
+      });
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      if (top && top[1] > 0) readingDominantEl = top[0];
+    }
+    tuneDroneToElement(readingDominantEl || "Balanced");
 
     // Meta Strip
     const dt = new Date(r.createdAt);
@@ -4347,14 +4912,36 @@
       playToggle();
     });
 
-    // Sound toggle (starts OFF by default)
-    $("btnSound").addEventListener("click", () => {
-      soundEnabled = !soundEnabled;
-      $("btnSound").setAttribute("aria-pressed", String(soundEnabled));
-      $("soundIcon").textContent = soundEnabled ? "🔊" : "🔇";
-      $("soundLabel").textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+    // Sound toggle & Master Volume Bar (Default ON, unlocked on first user interaction)
+    syncAudioUI();
+
+    const handleFirstUserGesture = (e) => {
+      window.removeEventListener("pointerdown", handleFirstUserGesture);
+      window.removeEventListener("keydown", handleFirstUserGesture);
+      // If user's very first pointerdown is clicking a mute button, let its click handler decide
+      if (e && e.target && e.target.closest && (e.target.closest("#btnSound") || e.target.closest("#btnVolumeMute"))) {
+        return;
+      }
+      if (soundEnabled && !userMutedExplicitly && masterVolume > 0) {
+        startBgm(2.0);
+      }
+    };
+    window.addEventListener("pointerdown", handleFirstUserGesture, { once: true, passive: true });
+    window.addEventListener("keydown", handleFirstUserGesture, { once: true, passive: true });
+
+    const toggleSoundAction = () => {
+      setSoundEnabled(!soundEnabled);
       if (soundEnabled) playToggle();
-    });
+    };
+    $("btnSound").addEventListener("click", toggleSoundAction);
+    if ($("btnVolumeMute")) {
+      $("btnVolumeMute").addEventListener("click", toggleSoundAction);
+    }
+    if ($("masterVolumeSlider")) {
+      $("masterVolumeSlider").addEventListener("input", (e) => {
+        setMasterVolumePercent(e.target.value, true);
+      });
+    }
 
     // Form submit (Cast Oracle)
     $("oracleForm").addEventListener("submit", (e) => {
