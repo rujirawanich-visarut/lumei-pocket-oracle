@@ -15,12 +15,14 @@
 
 ---
 
-## ทำไม "Lumei Pocket Oracle" ถึงเป็นตัวอย่างสอน Context Engineering ได้ดีที่สุด?
+## ทำไมเราต้องมี Context & Harness ครอบ LLM
 
-ต่างจาก **Prompt Engineering** แบบเดิมที่โยนคำถามดิบลงแชตเดียวแล้วปล่อยให้ LLM เดาเลข เดาบริบท และตอบแบบสุภาพกว้างๆ **Lumei Pocket Oracle** แสดงให้เห็นภาพจริงของ **Context Engineering** — การออกแบบท่อส่งข้อมูลทั้งระบบก่อนถึงมือ AI ผ่าน 4 เสาหลักที่กดทดสอบเห็นผลสดๆ ได้ใน 5 นาที: ให้โค้ด Pure JS คำนวณดวงดาว ดาวจร และกฎปะทะ 5 ข้อให้แม่นก่อนส่ง (*Deterministic First*), วางกติกาข้ามระบบสั้นๆ 4 ข้อเพื่อยกพื้นคุณภาพโดยไม่ขังความคิดโมเดล (*Lens, Not Cage*), ปรับโครงสร้าง Prompt แบบไดนามิกตามข้อมูลที่กรอกและ Persona ที่เลือก (*Dynamic Context Routing*), และใช้กรอบ `Frame → Warn → Yield` คู่กับอุปมาของ 3 ศาสตร์เพื่อปลุก Memory และอนุญาตให้ AI ทักจุดบอดได้อย่างปลอดภัย (*Permission to Reflect*) — **Human sets the Intent. Engineering shapes the Context. AI delivers the Insight.**
+หากใช้แค่ **Prompt Engineering** (พิมพ์คำถามดิบลงแชตตรงๆ) LLM มักเดาตัวเลข เดาบริบท และตอบแกว่งไม่สม่ำเสมอ สถาปัตยกรรม AI ยุคใหม่จึงขยับขึ้นมาอีก 2 ชั้น — **Context Engineering** (ปั้นข้อมูล เลนส์การคิด และตัวกระตุ้นความจำให้สะอาดก่อน AI เริ่มคิด) และ **Harness Engineering** (เอาโค้ดที่แม่นยำ 100%, กติกาควบคุม และ Dynamic Routing มาห่อครอบ LLM ไว้) ซึ่งใน **Lumei Pocket Oracle** ทั้งสองชั้นทำงานประสานกันให้เห็นสดๆ ในไฟล์เดียว: `[Harness]` ใช้ Pure JS คำนวณดาวจร 5 ดวง, 64 ข่วย และกฎปะทะ 5 ข้อแทน AI (*Deterministic Offloading*) พร้อมปรับโครงสร้าง Prompt และสัญญาคำตอบตาม Persona/ข้อมูลที่มีอัตโนมัติ (*Dynamic Routing & Guardrails*) ขณะที่ `[Context]` วางกติกาข้ามระบบสั้นๆ 4 ข้อเพื่อยกพื้นคุณภาพโดยไม่ขังความคิดโมเดล (*Lens, Not Cage*) และใช้อุปมาของ 3 ศาสตร์เปิดทางให้ AI กล้าทักจุดบอดและปลุก Personal AI Memory (*Permission to Reflect*)
+
+ปัจจุบันแอปนี้ทำงานแบบ **Static Harness (Human-in-the-Loop)** ที่ให้ผู้ใช้เป็นผู้คัดลอก Prompt และตรวจคำตอบเอง — และก้าวถัดไปในการต่อยอดสู่ **Agentic Harness (Closed-Loop)** ก็ชัดเจนตรงไปตรงมา: ***"ถ้าเราต่อ Gemini API แล้วเพิ่มโค้ดตรวจว่า AI ตอบครบ 3 ข้อไหม ถ้าไม่ครบให้สั่งแก้เอง"*** — *Human sets the Intent. Harness & Context shape the Guardrails. AI delivers the Insight.*
 
 <p align="center">
-  <img src="./assets/context-engineering-showcase.webp" alt="Context Engineering vs. Prompt Engineering in Lumei Pocket Oracle" width="760">
+  <img src="./assets/context-harness-engineering.webp" alt="Context & Harness Engineering in Lumei Pocket Oracle: From Prompts to Agentic Harnesses" width="760">
 </p>
 
 ---
