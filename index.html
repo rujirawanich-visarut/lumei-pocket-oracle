@@ -1708,6 +1708,33 @@
     border-color: #9f7aea;
   }
 
+  #synthesisPanel .btn-risk-check {
+    appearance: none;
+    border: 1px solid #f87171;
+    background: #dc2626;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  }
+
+  #synthesisPanel .btn-risk-check:hover {
+    background: #ef4444;
+    border-color: #fca5a5;
+  }
+
+  #synthesisPanel .btn-risk-check:active {
+    transform: scale(0.985);
+  }
+
   .action-row {
     display: flex;
     align-items: center;
@@ -2418,6 +2445,234 @@
   }
 
   /* ==========================================================================
+     7C. TANHA-RISK / STRUCTURAL READINESS MODAL (เช็กใจก่อนเสี่ยงโชค)
+     ========================================================================== */
+  .risk-modal-card {
+    max-width: 620px;
+    width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .risk-modal-body {
+    padding: 18px 20px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .risk-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    flex-wrap: wrap;
+  }
+
+  .risk-level-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    border: 1px solid currentColor;
+  }
+
+  .risk-lvl-1 { color: #dc2626; background: rgba(220, 38, 38, 0.11); }
+  .risk-lvl-2 { color: #d97706; background: rgba(217, 119, 6, 0.12); }
+  .risk-lvl-3 { color: #4f6b88; background: rgba(79, 107, 136, 0.12); }
+  .risk-lvl-4 { color: #15803d; background: rgba(21, 128, 61, 0.12); }
+  .risk-lvl-5 { color: #7c3aed; background: rgba(124, 58, 237, 0.13); }
+
+  [data-theme="ink"] .risk-lvl-1 { color: #f87171; background: rgba(248, 113, 113, 0.14); }
+  [data-theme="ink"] .risk-lvl-2 { color: #fbbf24; background: rgba(251, 191, 36, 0.14); }
+  [data-theme="ink"] .risk-lvl-3 { color: #93c5fd; background: rgba(147, 197, 253, 0.14); }
+  [data-theme="ink"] .risk-lvl-4 { color: #4ade80; background: rgba(74, 222, 128, 0.14); }
+  [data-theme="ink"] .risk-lvl-5 { color: #c4b5fd; background: rgba(196, 181, 253, 0.16); }
+
+  .risk-score-num {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .risk-score-num small {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .risk-quote {
+    margin: 0;
+    padding: 11px 14px;
+    border-left: 3px solid var(--gold);
+    background: var(--bg);
+    border-radius: 0 10px 10px 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink-2);
+    font-style: italic;
+  }
+
+  .risk-axes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .risk-axis-card {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .risk-axis-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .risk-axis-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .risk-axis-val {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .risk-bar-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .risk-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.35s ease;
+  }
+
+  .risk-axis-sub {
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .risk-directive-box {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+  }
+
+  .risk-directive-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .risk-directive-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .risk-flags-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .risk-flag-item {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .risk-flag-clean {
+    border-color: color-mix(in srgb, #15803d 35%, var(--border));
+    color: var(--ink-2);
+  }
+
+  .risk-optin-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px dashed var(--border-strong);
+    background: var(--bg);
+  }
+
+  .risk-optin-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    user-select: none;
+  }
+
+  .risk-optin-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #7c3aed;
+    cursor: pointer;
+  }
+
+  .risk-guardrail {
+    margin: 0;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 540px) {
+    .risk-modal-body { padding: 14px 14px 16px; }
+    .risk-axes { grid-template-columns: 1fr; }
+    .risk-hero { padding: 12px; }
+  }
+
+  /* ==========================================================================
      8. RESPONSIVE
      ========================================================================== */
   @media (max-width: 820px) {
@@ -2757,7 +3012,7 @@
           <div class="action-row">
             <div class="action-group">
               <button type="button" class="btn-copy-primary" id="btnCopyPrompt">📋 คัดลอก Prompt สำหรับ AI</button>
-              <button type="button" class="btn-ghost" id="btnCopySummary">คัดลอกสรุปสั้น</button>
+              <button type="button" class="btn-risk-check" id="btnRiskCheck">เช็กใจก่อนเสี่ยงโชค</button>
             </div>
             <button type="button" class="btn-ghost" id="btnCastAgain">จูนคลื่นใหม่</button>
           </div>
@@ -2827,6 +3082,20 @@
     <!-- CARD DETAIL SUB-MODAL -->
     <div class="g-detail-backdrop hidden" id="glossaryDetailBackdrop" role="dialog" aria-modal="true" aria-labelledby="glossaryDetailTitle">
       <div class="g-detail-card" id="glossaryDetailContent"></div>
+    </div>
+  </div>
+
+  <!-- TANHA-RISK / STRUCTURAL READINESS MODAL (เช็กใจก่อนเสี่ยงโชค) -->
+  <div class="modal-backdrop hidden" id="riskCheckModal" role="dialog" aria-modal="true" aria-labelledby="riskCheckModalTitle">
+    <div class="modal-card risk-modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="riskCheckModalTitle" style="margin:0;">เช็กใจก่อนเสี่ยงโชค</h3>
+          <span class="field-hint">Structural Readiness &amp; Tanha-Risk Scale (1–5)</span>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseRiskCheck" aria-label="ปิดหน้าต่างเช็กใจก่อนเสี่ยงโชค">✕</button>
+      </div>
+      <div class="risk-modal-body" id="riskCheckBody"></div>
     </div>
   </div>
 
@@ -4499,6 +4768,16 @@
     const city = OFFLINE_CITIES.find((c) => c.id === cityId) || OFFLINE_CITIES[0];
     const chart = mode === "tri" ? computeNatalChart(birthDate, birthTime, city) : null;
     const transit = chart ? computeTransitContext(chart, transitConfig) : null;
+    const readiness = evaluateTanhaReadiness({
+      primaryHexId: primaryHex.n,
+      futureHexId: mutatedHex.n,
+      futureBinary: mutatedHex.bin,
+      tarot: {
+        situation: cards[0],
+        obstacle: cards[1],
+        advice: cards[2]
+      }
+    });
 
     return {
       id: Date.now(),
@@ -4516,7 +4795,8 @@
       targetHex,
       cards,
       chart,
-      transit
+      transit,
+      readiness
     };
   }
 
@@ -4633,6 +4913,289 @@
 
   function cardStandardNameEn(card) {
     return (card && (card.nameEn || card.enShort || card.en)) || "";
+  }
+
+  /* ==========================================================================
+     6B. TANHA-RISK / STRUCTURAL READINESS METER (1-5 SCALE, 100% OFFLINE)
+     ========================================================================== */
+  const HARD_COOLDOWN_IDS = new Set([12, 23, 33, 39]);
+
+  const READINESS_LEVELS = {
+    1: {
+      label: "Critical Friction (ห้ามเสี่ยง)",
+      shortLabel: "Critical Friction",
+      directive: "งดการเสี่ยงโดยเด็ดขาด ยุติการป้อน Tanha และดึงระบบกลับสู่ H52 Stillness"
+    },
+    2: {
+      label: "Caution (ระมัดระวังสูง)",
+      shortLabel: "Caution",
+      directive: "ไม่แนะนำให้หวังพึ่งโชค จำกัดงบให้อยู่ในระดับที่เสียได้ 100% และตัดความคาดหวัง"
+    },
+    3: {
+      label: "Neutral (สังเกตการณ์ Read-Only)",
+      shortLabel: "Neutral",
+      directive: "ร่วมสนุกได้เล็กน้อยภายใต้ขอบเขต H60 โดยไม่ยึดติดผลลัพธ์"
+    },
+    4: {
+      label: "Flow Ready (คล่องตัว)",
+      shortLabel: "Flow Ready",
+      directive: "กระแสสอดคล้องและฐานรากมั่นคง ดำเนินการได้ตามจังหวะโดยคงความไม่ประมาท"
+    },
+    5: {
+      label: "Wu-Wei (ไร้แรงเสียดทาน)",
+      shortLabel: "Wu-Wei",
+      directive: "เสถียรภาพนิ่งสงบเทียบเท่า 5.99 bits ไม่หวั่นไหวต่อผลลัพธ์ไม่ว่าออกทางใด"
+    }
+  };
+
+  function getHexagramBinary(hexId, yaoLines = null) {
+    if (Array.isArray(yaoLines) && yaoLines.length === 6) {
+      return yaoLines
+        .map((v) => (v === 7 || v === 9 || v === 1 || v === "1" || v === true ? "1" : "0"))
+        .join("");
+    }
+    const hex = HEX_BY_NUM[Number(hexId)];
+    return (hex && hex.bin) || "000000";
+  }
+
+  function getThreeVitalsBits(binaryCode) {
+    const code = String(binaryCode || "000000").padEnd(6, "0");
+    return {
+      chi: code.slice(0, 2), // Yao 1-2: ฐานกายภาพ/การเงิน
+      jin: code.slice(2, 4), // Yao 3-4: การลงมือทำ/ความสัมพันธ์
+      ten: code.slice(4, 6)  // Yao 5-6: ภาพรวม/มหภาค
+    };
+  }
+
+  function extractTarotInput(slotOrCard) {
+    if (!slotOrCard) return { name: "", reversed: false };
+    if (typeof slotOrCard === "string") return { name: slotOrCard, reversed: false };
+    if (slotOrCard.card) {
+      return {
+        name: cardStandardNameEn(slotOrCard.card),
+        reversed: Boolean(slotOrCard.reversed)
+      };
+    }
+    return {
+      name: cardStandardNameEn(slotOrCard) || slotOrCard.name || "",
+      reversed: Boolean(slotOrCard.reversed)
+    };
+  }
+
+  function clampReadinessScore(val, min = 1.0, max = 5.0) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function evaluateTanhaReadiness({ primaryHexId, futureHexId, futureBinary, tarot }) {
+    const pId = Number(primaryHexId);
+    const fId = Number(futureHexId || primaryHexId);
+    const fBin = futureBinary || getHexagramBinary(fId);
+    const { chi: chiBits } = getThreeVitalsBits(fBin);
+
+    const sitObj = extractTarotInput(tarot && tarot.situation);
+    const obsObj = extractTarotInput(tarot && tarot.obstacle);
+    const advObj = extractTarotInput(tarot && tarot.advice);
+    const sit = sitObj.name;
+    const obs = obsObj.name;
+    const adv = advObj.name;
+    const anyReversed = sitObj.reversed || obsObj.reversed || advObj.reversed;
+
+    const riskFlags = [];
+
+    // ------------------------------------------------------------------------
+    // แกนที่ 3 (คำนวณก่อนเพื่อใช้เป็น Zero-Shadow Guardrail ของ Wu-Wei Rule 1)
+    // Micro Shadow & Tanha Friction (เงาอคติและแรงขับตัณหา)
+    // ------------------------------------------------------------------------
+    let shadowScore = 3.0;
+    let shadowHits = 0;
+
+    const exhaustionCards = [
+      "10 of Swords", "Ten of Swords",
+      "9 of Swords", "Nine of Swords",
+      "8 of Swords", "Eight of Swords",
+      "5 of Pentacles", "Five of Pentacles"
+    ];
+    const impulseLeakCards = [
+      "3 of Cups", "Three of Cups",
+      "7 of Cups", "Seven of Cups",
+      "Knight of Swords", "Knight of Wands",
+      "The Devil", "The Tower"
+    ];
+
+    if (exhaustionCards.some((c) => sit.includes(c))) {
+      shadowScore -= 0.75;
+      shadowHits++;
+      riskFlags.push(`Mental Exhaustion (${sit}): สภาวะความคิดล้าหรือเพิ่งผ่านจุดอิ่มตัว`);
+    }
+    if (
+      impulseLeakCards.some((c) => obs.includes(c)) ||
+      ["The Devil", "The Tower"].some((c) => sit.includes(c))
+    ) {
+      shadowScore -= 0.75;
+      shadowHits++;
+      riskFlags.push(`Tanha / Impulse Trap (${obs || sit}): แรงขับอารมณ์หรือความประมาทแฝงตัวในเงา`);
+    }
+    if (SHADOW_ALERT_IDS.has(pId) || SHADOW_ALERT_IDS.has(fId)) {
+      shadowScore -= 0.5;
+      shadowHits++;
+      riskFlags.push("I Ching Shadow Alert: พิกัดมีโอกาสเกิดรอยรั่วจากความเคยชินเดิม");
+    }
+    if (sitObj.reversed) {
+      shadowScore -= 0.25;
+      shadowHits++;
+      riskFlags.push(`Reversed Situation (${sit}): พลังงานสถานการณ์ถูกปิดกั้นหรือบิดเบือน`);
+    }
+    if (obsObj.reversed) {
+      shadowScore -= 0.25;
+      shadowHits++;
+      riskFlags.push(`Reversed Shadow (${obs}): แรงต้านแฝงตัวในมุมอับของอารมณ์`);
+    }
+    if (shadowHits === 0) {
+      shadowScore = 4.5;
+    }
+    shadowScore = clampReadinessScore(shadowScore);
+
+    // ------------------------------------------------------------------------
+    // ตัวตรวจจับ Rule 1 (Wu-Wei Alignment) & Rule 2 (Active Friction)
+    // ------------------------------------------------------------------------
+    const activeImpulseCards = [
+      "The Chariot", "Knight of Wands", "Knight of Swords",
+      "8 of Wands", "Eight of Wands", "The Tower", "The Devil"
+    ];
+    const hasActiveFriction = activeImpulseCards.some(
+      (c) => sit.includes(c) || obs.includes(c) || adv.includes(c)
+    );
+    const hasHardCooldown = HARD_COOLDOWN_IDS.has(pId) || HARD_COOLDOWN_IDS.has(fId);
+    const wuWeiCleanGate = !hasActiveFriction && !hasHardCooldown && !anyReversed && shadowHits === 0;
+
+    // รูปแบบที่ 1: Stillness Attractor (H52 Kên / H20 Kuan + ไพ่สายนิ่ง/เอกภาพ)
+    const stillnessCards = ["The Hermit", "The World", "High Priestess"];
+    const isStillnessHex = (pId === 52 || fId === 52 || pId === 20 || fId === 20);
+    const isStillnessAligned =
+      wuWeiCleanGate &&
+      isStillnessHex &&
+      stillnessCards.some((c) => adv.includes(c) || sit.includes(c));
+
+    // รูปแบบที่ 2: Innocent / Empty-of-Ego Flow (H25, H61, H11 + ไพ่คู่โหนด Rule 1)
+    const isInnocentFlowAligned =
+      wuWeiCleanGate && (
+        ((pId === 25 || fId === 25) && (adv.includes("The Fool") || sit.includes("The Fool"))) ||
+        ((pId === 61 || fId === 61) && (adv.includes("Judgement") || sit.includes("Judgement"))) ||
+        ((pId === 11 || fId === 11) && (adv.includes("Temperance") || sit.includes("Temperance")))
+      );
+
+    const isWuWeiRule1 = isStillnessAligned || isInnocentFlowAligned;
+
+    // ------------------------------------------------------------------------
+    // แกนที่ 1: Chi Vitals & Base Stability (ฐานรากกายภาพ/การเงิน)
+    // ------------------------------------------------------------------------
+    let chiScore = 2.0;
+    if (chiBits === "11") {
+      chiScore = 4.0;
+    } else if (chiBits === "10" || chiBits === "01") {
+      chiScore = 3.0;
+    }
+
+    if (isStillnessAligned) {
+      chiScore = 4.5;
+    } else {
+      if (COOLDOWN_ANCHOR_IDS.has(fId) || COOLDOWN_ANCHOR_IDS.has(pId)) {
+        chiScore -= 1.0;
+        riskFlags.unshift(`Cooldown Anchor (H${pId}→H${fId}): ระบบสั่งชะลอ/หยุดนิ่ง`);
+      }
+      if (fId === 19 || pId === 19) {
+        chiScore -= 1.0;
+        riskFlags.unshift("H19 Threshold Warning: ระวังการด่วนเฉลิมฉลองก่อนเกณฑ์มั่นคงล็อกตัว");
+      }
+      if (isInnocentFlowAligned) {
+        chiScore = Math.max(chiScore, 4.0);
+      }
+    }
+    chiScore = clampReadinessScore(chiScore);
+
+    // ------------------------------------------------------------------------
+    // แกนที่ 2: Macro Flow & Control Alignment (พลวัตกระแสระบบและการควบคุม)
+    // ------------------------------------------------------------------------
+    let macroScore = 3.0;
+    if (isWuWeiRule1) {
+      macroScore = 5.0;
+    } else if (COOLDOWN_ANCHOR_IDS.has(pId)) {
+      macroScore = 1.5;
+    } else if (pId === 17) {
+      macroScore = 2.0;
+      riskFlags.push("H17 Sui Directive: ห้ามฝืนบังคับผลลัพธ์ ต้องปรับตัวตามข้อมูลจริง");
+    } else if (ACTIVE_BREAKTHROUGH_IDS.has(pId) && ACTIVE_BREAKTHROUGH_IDS.has(fId)) {
+      macroScore = 4.0;
+    }
+    macroScore = clampReadinessScore(macroScore);
+
+    // ------------------------------------------------------------------------
+    // แกนที่ 4: Strategic Lever & Wu-Wei Readiness (คันเลื่อนเชิงกลยุทธ์จาก Advice)
+    // ------------------------------------------------------------------------
+    let leverScore = 3.0;
+    const wuWeiLevers = [
+      "The Fool", "The Hermit", "Temperance", "Judgement", "The World"
+    ];
+    const restraintLevers = [
+      "Strength", "Hermit", "Temperance",
+      "Queen of Pentacles", "King of Swords",
+      "4 of Pentacles", "Four of Pentacles"
+    ];
+    const flowLevers = [
+      "The Sun", "Ace of Pentacles", "Wheel of Fortune",
+      "9 of Pentacles", "Nine of Pentacles"
+    ];
+
+    if (isWuWeiRule1 && !advObj.reversed && wuWeiLevers.some((c) => adv.includes(c))) {
+      leverScore = 5.0;
+    } else if (restraintLevers.some((c) => adv.includes(c))) {
+      leverScore = 2.0;
+      riskFlags.push(`Restraint Lever (${adv}): คำแนะนำเน้นการคุมวินัยภายในมากกว่าการเสี่ยง`);
+    } else if (!advObj.reversed && flowLevers.some((c) => adv.includes(c))) {
+      leverScore = 4.0;
+    } else if (advObj.reversed) {
+      leverScore = 2.5;
+      riskFlags.push(`Reversed Advice (${adv}): คันเลื่อนคำแนะนำติดขัด ควรชะลอและทบทวนก่อนลงมือ`);
+    }
+    leverScore = clampReadinessScore(leverScore);
+
+    const axisScores = {
+      chiVitals: Number(chiScore.toFixed(2)),
+      macroFlow: Number(macroScore.toFixed(2)),
+      shadowTanha: Number(shadowScore.toFixed(2)),
+      strategicLever: Number(leverScore.toFixed(2))
+    };
+
+    const overallScore = Number(
+      ((chiScore + macroScore + shadowScore + leverScore) / 4).toFixed(2)
+    );
+    const level = Math.max(1, Math.min(5, Math.round(overallScore)));
+    const { label: levelLabel, shortLabel, directive } = READINESS_LEVELS[level];
+
+    return {
+      overallScore,
+      level,
+      levelLabel,
+      shortLabel,
+      axisScores,
+      riskFlags,
+      directive,
+      wuWeiPath: isStillnessAligned ? "Stillness Attractor" : (isInnocentFlowAligned ? "Innocent Flow" : null)
+    };
+  }
+
+  function computeReadingReadiness(r) {
+    if (!r || !r.primaryHex || !r.cards || r.cards.length < 3) return null;
+    return evaluateTanhaReadiness({
+      primaryHexId: r.primaryHex.n,
+      futureHexId: (r.mutatedHex && r.mutatedHex.n) || r.primaryHex.n,
+      futureBinary: (r.mutatedHex && r.mutatedHex.bin) || undefined,
+      tarot: {
+        situation: r.cards[0],
+        obstacle: r.cards[1],
+        advice: r.cards[2]
+      }
+    });
   }
 
   function buildAIPrompt(r) {
@@ -5882,10 +6445,85 @@
         btn.textContent = "📋 คัดลอก Prompt สำหรับ AI";
       }, 1800);
     });
-    $("btnCopySummary").addEventListener("click", () => {
-      if (!state.currentReading) return;
-      copyText(buildShortSummary(state.currentReading), "คัดลอกสรุปสั้นแล้ว!");
-    });
+    function openRiskCheckModal() {
+      const r = state.currentReading;
+      if (!r) return;
+      const rd = r.readiness || computeReadingReadiness(r);
+      if (!rd) return;
+      r.readiness = rd;
+      const axisMeta = [
+        { key: "chiVitals", name: "1. ฐานรากกายภาพ/การเงิน", sub: "Chi Vitals (Yao 1–2 & Base Stability)" },
+        { key: "macroFlow", name: "2. กระแสระบบมหภาค", sub: "Macro Flow & Control Alignment" },
+        { key: "shadowTanha", name: "3. เงาอคติและแรงขับตัณหา", sub: "Micro Shadow & Tanha Friction" },
+        { key: "strategicLever", name: "4. คันเลื่อนจากคำแนะนำ", sub: "Strategic Lever (Advice Card)" }
+      ];
+      const axesHTML = axisMeta.map((m) => {
+        const val = rd.axisScores[m.key];
+        const pct = Math.max(0, Math.min(100, Math.round((val / 5) * 100)));
+        return `
+          <div class="risk-axis-card">
+            <div class="risk-axis-top">
+              <span class="risk-axis-name">${m.name}</span>
+              <span class="risk-axis-val">${val.toFixed(2)} / 5</span>
+            </div>
+            <div class="risk-bar-track"><div class="risk-bar-fill" style="width:${pct}%"></div></div>
+            <div class="risk-axis-sub">${m.sub}</div>
+          </div>
+        `;
+      }).join("");
+
+      const flagsText = rd.riskFlags && rd.riskFlags.length
+        ? rd.riskFlags.join("; ")
+        : (rd.wuWeiPath ? `Wu-Wei Rule 1 (${rd.wuWeiPath}) · ไร้สัญญาณรบกวน` : "ไม่พบสัญญาณรบกวนหลัก");
+      const readinessSummaryText = `ดัชนีความพร้อม (เช็กใจก่อนเสี่ยงโชค): Level ${rd.level}/5 (${rd.levelLabel}, Score ${rd.overallScore.toFixed(2)}) — ${flagsText}`;
+
+      $("riskCheckBody").innerHTML = `
+        <div class="risk-hero">
+          <div>
+            <span class="risk-level-pill risk-lvl-${rd.level}">Level ${rd.level} / 5 &middot; ${escapeHTML(rd.levelLabel)}</span>
+            ${rd.wuWeiPath ? `<div class="field-hint" style="margin-top:6px;">เส้นทางสมดุล: ${escapeHTML(rd.wuWeiPath)}</div>` : ""}
+          </div>
+          <div class="risk-score-num">${rd.overallScore.toFixed(2)}<small> / 5.0</small></div>
+        </div>
+
+        <blockquote class="risk-quote">
+          &ldquo;โชคไม่ได้เกิดจากการฝืนลุ้นด้วยความอยาก แต่เริ่มจากใจที่นิ่งพอจะวางความคาดหวัง &mdash; เมื่อไม่มีตัณหาเข้ามาเร่งจังหวะ จิตย่อมเห็นทางที่คมชัดและไม่เป็นทุกข์ ไม่ว่าผลจะออกทางใด&rdquo;
+        </blockquote>
+
+        <div class="risk-axes">${axesHTML}</div>
+
+        <div class="risk-directive-box">
+          <div class="risk-directive-label">Operational Directive</div>
+          <p class="risk-directive-text">${escapeHTML(rd.directive)}</p>
+        </div>
+
+        <div class="risk-directive-box">
+          <div class="risk-directive-label">ผลประเมินความพร้อมก่อนเสี่ยงโชค</div>
+          <p class="risk-directive-text" style="font-size:12.5px;font-weight:400;color:var(--ink-2);">${escapeHTML(readinessSummaryText)}</p>
+        </div>
+
+        <p class="risk-guardrail">วัดความพร้อมของสภาวะจิตและฐานราก (ไม่ใช่อัตราการถูกรางวัล)</p>
+      `;
+
+      $("riskCheckModal").classList.remove("hidden");
+      playToggle();
+    }
+
+    function closeRiskCheckModal() {
+      if ($("riskCheckModal")) $("riskCheckModal").classList.add("hidden");
+    }
+
+    if ($("btnRiskCheck")) {
+      $("btnRiskCheck").addEventListener("click", openRiskCheckModal);
+    }
+    if ($("btnCloseRiskCheck")) {
+      $("btnCloseRiskCheck").addEventListener("click", closeRiskCheckModal);
+    }
+    if ($("riskCheckModal")) {
+      $("riskCheckModal").addEventListener("click", (e) => {
+        if (e.target === $("riskCheckModal")) closeRiskCheckModal();
+      });
+    }
 
     // Cast again
     $("btnCastAgain").addEventListener("click", () => {
@@ -6155,6 +6793,10 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if ($("riskCheckModal") && !$("riskCheckModal").classList.contains("hidden")) {
+          closeRiskCheckModal();
+          return;
+        }
         if ($("glossaryDetailBackdrop") && !$("glossaryDetailBackdrop").classList.contains("hidden")) {
           closeGlossaryDetail();
           return;
