@@ -478,6 +478,33 @@
     display: none !important;
   }
 
+  .transit-row {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .transit-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .transit-controls .segmented-3 {
+    flex: 1 1 320px;
+  }
+
+  .transit-picker-wrap {
+    flex: 0 1 180px;
+    min-width: 148px;
+  }
+
+  .transit-picker-wrap .input {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
   /* Interactive Manual Seed Ritual Pickers */
   .ritual-box-head {
     display: flex;
@@ -2528,6 +2555,25 @@
                 <select class="select" id="birthCity"></select>
               </div>
             </div>
+            <div class="transit-row" id="transitRow">
+              <div class="field-label">
+                <span>ช่วงเวลาที่อยากดู (Transit)</span>
+                <span class="field-hint">ดาวจร 5 ดวงใหญ่เทียบพื้นดวงเดิม &middot; แนบใน Prompt อัตโนมัติ</span>
+              </div>
+              <div class="transit-controls">
+                <div class="segmented segmented-3" id="transitModeGroup" role="group" aria-label="ช่วงเวลาที่อยากดู (Transit)">
+                  <button type="button" class="seg-btn active" data-transit-mode="today" aria-pressed="true">วันนี้ <small>อัตโนมัติ</small></button>
+                  <button type="button" class="seg-btn" data-transit-mode="month" aria-pressed="false">เจาะจงเดือน <small>วันที่ 15</small></button>
+                  <button type="button" class="seg-btn" data-transit-mode="year" aria-pressed="false">ภาพรวมทั้งปี <small>ต้น–กลาง–ปลายปี</small></button>
+                </div>
+                <div class="transit-picker-wrap hidden" id="transitMonthWrap">
+                  <input type="month" class="input" id="transitMonth" aria-label="เลือกเดือนและปีสำหรับดาวจร">
+                </div>
+                <div class="transit-picker-wrap hidden" id="transitYearWrap">
+                  <input type="number" class="input" id="transitYear" min="1950" max="2100" step="1" aria-label="เลือกปี ค.ศ. สำหรับภาพรวมดาวจร" placeholder="เช่น 2027">
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Manual Seeds (Interactive Ritual Pickers) -->
@@ -3278,6 +3324,255 @@
       elCounts,
       dominantElement,
       aspects
+    };
+  }
+
+  // Outer-5 Transit Calculator (Jupiter, Saturn, Uranus, Neptune, Pluto — Pure JS J2000)
+  const TRANSIT_ASPECT_DEFS = [
+    { key: "conjunction", en: "Conjunction", th: "กุม", glyph: "☌", angle: 0, orb: 3 },
+    { key: "square",      en: "Square",      th: "ฉาก", glyph: "□", angle: 90, orb: 3 },
+    { key: "trine",       en: "Trine",       th: "ตรีโกณ", glyph: "△", angle: 120, orb: 3 },
+    { key: "opposition",  en: "Opposition",  th: "เล็ง", glyph: "☍", angle: 180, orb: 3 }
+  ];
+
+  const MONTH_SHORT_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MONTH_SHORT_TH = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+
+  function computeOuterTransitsAtUtcMs(utcMs) {
+    const jd = utcMs / 86400000 + 2440587.5;
+    const d = jd - 2451543.5;
+
+    // Sun geocentric Cartesian coordinates (Earth = -Sun)
+    const wS = 282.9404 + 4.70935e-5 * d;
+    const eS = 0.016709 - 1.151e-9 * d;
+    const MS = norm(356.0470 + 0.9856002585 * d);
+    const ES = solveKepler(MS, eS);
+    const xvS = cosd(ES) - eS;
+    const yvS = Math.sqrt(1 - eS * eS) * sind(ES);
+    const vS = atan2d(yvS, xvS);
+    const rS = Math.hypot(xvS, yvS);
+    const sunLon = norm(vS + wS);
+    const xs = rS * cosd(sunLon);
+    const ys = rS * sind(sunLon);
+
+    // Mean anomalies for Jupiter–Saturn–Uranus mutual perturbation terms (Schlyter)
+    const Mj = norm(19.8950 + 0.0830853001 * d);
+    const Ms = norm(316.9670 + 0.0334442282 * d);
+    const Mu = norm(142.5905 + 0.011725806 * d);
+
+    const outerKepler = [
+      {
+        key: "jupiter", en: "Jupiter", th: "พฤหัส", glyph: "♃",
+        el: { N: 100.4542 + 2.76854e-5 * d, i: 1.3030 - 1.557e-7 * d, w: 273.8777 + 1.64505e-5 * d, a: 5.20256, e: 0.048498 + 4.469e-9 * d, M: Mj },
+        dLon: -0.332 * sind(2 * Mj - 5 * Ms - 67.6) - 0.056 * sind(2 * Mj - 2 * Ms + 21) + 0.042 * sind(3 * Mj - 5 * Ms + 21) - 0.036 * sind(Mj - 2 * Ms) + 0.022 * cosd(Mj - Ms) + 0.023 * sind(2 * Mj - 3 * Ms + 52) - 0.016 * sind(Mj - 5 * Ms - 69)
+      },
+      {
+        key: "saturn", en: "Saturn", th: "เสาร์", glyph: "♄",
+        el: { N: 113.6634 + 2.38980e-5 * d, i: 2.4886 - 1.081e-7 * d, w: 339.3939 + 2.97661e-5 * d, a: 9.55475, e: 0.055546 - 9.499e-9 * d, M: Ms },
+        dLon: 0.812 * sind(2 * Mj - 5 * Ms - 67.6) - 0.229 * cosd(2 * Mj - 4 * Ms - 2) + 0.119 * sind(Mj - 2 * Ms - 3) + 0.046 * sind(2 * Mj - 6 * Ms - 69) + 0.014 * sind(Mj - 3 * Ms + 32)
+      },
+      {
+        key: "uranus", en: "Uranus", th: "มฤตยู", glyph: "♅",
+        el: { N: 74.0005 + 1.3978e-5 * d, i: 0.7733 + 1.9e-8 * d, w: 96.6612 + 3.0565e-5 * d, a: 19.18171 - 1.55e-8 * d, e: 0.047318 + 7.45e-9 * d, M: Mu },
+        dLon: 0.040 * sind(Ms - 2 * Mu + 6) + 0.035 * sind(Ms - 3 * Mu + 33) - 0.015 * sind(Mj - Mu + 20)
+      },
+      {
+        key: "neptune", en: "Neptune", th: "เกตุ/เนปจูน", glyph: "♆",
+        el: { N: 131.7806 + 3.0173e-5 * d, i: 1.7700 - 2.55e-7 * d, w: 272.8461 - 6.027e-6 * d, a: 30.05826 + 3.313e-8 * d, e: 0.008606 + 2.15e-9 * d, M: norm(260.2471 + 0.005995147 * d) },
+        dLon: 0
+      }
+    ];
+
+    const toPlacement = (meta, lon) => {
+      const nLon = norm(lon);
+      const signIdx = Math.floor(nLon / 30);
+      const sign = ZODIAC[signIdx];
+      const deg = Math.floor(nLon % 30);
+      return { key: meta.key, en: meta.en, th: meta.th, glyph: meta.glyph, lon: nLon, signIdx, sign, deg };
+    };
+
+    const result = outerKepler.map((p) => {
+      const h = helioEcliptic(p.el);
+      const lonH = atan2d(h.yh, h.xh) + (p.dLon || 0);
+      const latH = atan2d(h.zh, Math.hypot(h.xh, h.yh));
+      const xh = h.r * cosd(lonH) * cosd(latH);
+      const yh = h.r * sind(lonH) * cosd(latH);
+      return toPlacement(p, atan2d(yh + ys, xh + xs));
+    });
+
+    // Pluto (Schlyter compact heliocentric harmonic series, valid 1800–2100 ~0.1°)
+    const Sp = 50.03 + 0.033459652 * d;
+    const Pp = 238.95 + 0.003968789 * d;
+    const lonP = 238.9508 + 0.00400703 * d
+      - 19.799 * sind(Pp) + 19.848 * cosd(Pp)
+      + 0.897 * sind(2 * Pp) - 4.956 * cosd(2 * Pp)
+      + 0.610 * sind(3 * Pp) + 1.211 * cosd(3 * Pp)
+      - 0.341 * sind(4 * Pp) - 0.190 * cosd(4 * Pp)
+      + 0.128 * sind(5 * Pp) - 0.034 * cosd(5 * Pp)
+      - 0.038 * sind(6 * Pp) + 0.031 * cosd(6 * Pp)
+      + 0.020 * sind(Sp - Pp) - 0.010 * cosd(Sp - Pp);
+    const latP = -3.9082
+      - 5.453 * sind(Pp) - 14.975 * cosd(Pp)
+      + 3.527 * sind(2 * Pp) + 1.673 * cosd(2 * Pp)
+      - 1.051 * sind(3 * Pp) + 0.328 * cosd(3 * Pp)
+      + 0.179 * sind(4 * Pp) - 0.292 * cosd(4 * Pp)
+      + 0.019 * sind(5 * Pp) + 0.100 * cosd(5 * Pp)
+      - 0.031 * sind(6 * Pp) - 0.026 * cosd(6 * Pp)
+      + 0.011 * sind(Sp - Pp);
+    const rP = 40.72 + 6.68 * sind(Pp) + 6.90 * cosd(Pp) - 1.18 * sind(2 * Pp) - 0.03 * cosd(2 * Pp) + 0.15 * sind(3 * Pp) - 0.14 * cosd(3 * Pp);
+    const xhP = rP * cosd(lonP) * cosd(latP);
+    const yhP = rP * sind(lonP) * cosd(latP);
+    result.push(toPlacement({ key: "pluto", en: "Pluto", th: "พลูโต", glyph: "♇" }, atan2d(yhP + ys, xhP + xs)));
+
+    return result;
+  }
+
+  function getNatalTransitTargets(chart) {
+    if (!chart || !chart.placements) return { primary: [], fallback: [], stelliumSigns: [] };
+    const classical = chart.placements.slice(0, 7); // Sun..Saturn
+    const bySign = {};
+    classical.forEach((p) => {
+      bySign[p.signIdx] = bySign[p.signIdx] || [];
+      bySign[p.signIdx].push(p);
+    });
+    const stelliumSigns = Object.values(bySign).filter((list) => list.length >= 3);
+    const primaryKeys = new Set(["sun", "moon"]);
+    stelliumSigns.forEach((list) => list.forEach((p) => primaryKeys.add(p.key)));
+
+    const primary = classical.filter((p) => primaryKeys.has(p.key));
+    const fallback = classical.filter((p) => !primaryKeys.has(p.key));
+    if (chart.asc) fallback.push(chart.asc);
+    return { primary, fallback, stelliumSigns: stelliumSigns.map((list) => list[0].sign.en) };
+  }
+
+  function findTransitAspects(transits, targets, phaseLabel = "") {
+    const hits = [];
+    transits.forEach((tp) => {
+      targets.forEach((np) => {
+        let diff = Math.abs(tp.lon - np.lon);
+        if (diff > 180) diff = 360 - diff;
+        for (const a of TRANSIT_ASPECT_DEFS) {
+          const orb = Math.abs(diff - a.angle);
+          if (orb <= a.orb) {
+            hits.push({
+              transit: tp,
+              natal: np,
+              aspect: a,
+              orb: Number(orb.toFixed(1)),
+              phase: phaseLabel
+            });
+          }
+        }
+      });
+    });
+    hits.sort((a, b) => a.orb - b.orb);
+    return hits;
+  }
+
+  function computeTransitContext(chart, transitConfig = {}) {
+    if (!chart) return null;
+    const mode = ["today", "month", "year"].includes(transitConfig.mode) ? transitConfig.mode : "today";
+    const now = new Date();
+    const { primary, fallback, stelliumSigns } = getNatalTransitTargets(chart);
+
+    if (mode === "year") {
+      const yr = parseInt(transitConfig.year, 10) || now.getFullYear();
+      const checkpoints = [
+        { phase: "ต้นปี", utcMs: Date.UTC(yr, 0, 15, 12, 0, 0) },
+        { phase: "กลางปี", utcMs: Date.UTC(yr, 5, 15, 12, 0, 0) },
+        { phase: "ปลายปี", utcMs: Date.UTC(yr, 10, 15, 12, 0, 0) }
+      ];
+      const snaps = checkpoints.map((cp) => ({
+        phase: cp.phase,
+        planets: computeOuterTransitsAtUtcMs(cp.utcMs)
+      }));
+
+      // Track each planet's sign journey & ingresses
+      const planetSummaries = [];
+      const ingresses = [];
+      for (let i = 0; i < 5; i++) {
+        const p0 = snaps[0].planets[i];
+        const p1 = snaps[1].planets[i];
+        const p2 = snaps[2].planets[i];
+        const seq = [p0, p1, p2];
+        const uniqueSigns = [];
+        seq.forEach((p) => {
+          if (!uniqueSigns.length || uniqueSigns[uniqueSigns.length - 1] !== p.sign.en) {
+            uniqueSigns.push(p.sign.en);
+          }
+        });
+        if (uniqueSigns.length > 1) {
+          planetSummaries.push(`${p0.en} ${uniqueSigns.join("→")}`);
+          const movePhase = p1.sign.en !== p0.sign.en ? "กลางปี" : "ปลายปี";
+          ingresses.push(`${p0.en} ย้าย ${uniqueSigns.join("→")} (${movePhase})`);
+        } else {
+          const degRange = p0.deg === p2.deg ? `${p0.deg}°` : `${p0.deg}°–${p2.deg}°`;
+          planetSummaries.push(`${p0.en} ${p0.sign.en} ${degRange}`);
+        }
+      }
+
+      const collectBest = (targets) => {
+        const bestMap = new Map();
+        snaps.forEach((snap) => {
+          findTransitAspects(snap.planets, targets, snap.phase).forEach((hit) => {
+            const key = `${hit.transit.key}:${hit.aspect.key}:${hit.natal.key}`;
+            const prev = bestMap.get(key);
+            if (!prev || hit.orb < prev.orb) bestMap.set(key, hit);
+          });
+        });
+        return [...bestMap.values()].sort((a, b) => a.orb - b.orb);
+      };
+
+      let aspects = collectBest(primary);
+      if (aspects.length < 3 && fallback.length) {
+        const extra = collectBest(fallback);
+        aspects = [...aspects, ...extra].sort((a, b) => a.orb - b.orb);
+      }
+
+      return {
+        mode: "year",
+        label: `ภาพรวมทั้งปี ${yr}`,
+        planetLine: planetSummaries.join(", "),
+        ingresses,
+        aspects: aspects.slice(0, 5),
+        stelliumSigns
+      };
+    }
+
+    let utcMs, label, maxAspects;
+    if (mode === "month") {
+      const raw = (transitConfig.month || "").trim();
+      const mMatch = raw.match(/^(\d{4})-(\d{2})$/);
+      const yr = mMatch ? parseInt(mMatch[1], 10) : now.getFullYear();
+      const mo = mMatch ? parseInt(mMatch[2], 10) : (now.getMonth() + 1);
+      const safeMo = Math.max(1, Math.min(12, mo));
+      utcMs = Date.UTC(yr, safeMo - 1, 15, 12, 0, 0);
+      label = `${MONTH_SHORT_EN[safeMo - 1]} ${yr} (15 ${MONTH_SHORT_TH[safeMo - 1]} ${yr})`;
+      maxAspects = 5;
+    } else {
+      const yr = now.getFullYear();
+      const mo = now.getMonth() + 1;
+      const day = now.getDate();
+      utcMs = Date.UTC(yr, mo - 1, day, 12, 0, 0);
+      label = `วันนี้ ${day} ${MONTH_SHORT_TH[mo - 1]} ${yr}`;
+      maxAspects = 3;
+    }
+
+    const planets = computeOuterTransitsAtUtcMs(utcMs);
+    let aspects = findTransitAspects(planets, primary);
+    if (aspects.length < 2 && fallback.length) {
+      const extra = findTransitAspects(planets, fallback);
+      aspects = [...aspects, ...extra].sort((a, b) => a.orb - b.orb);
+    }
+
+    return {
+      mode,
+      label,
+      planets,
+      planetLine: planets.map((p) => `${p.en} ${p.sign.en} ${p.deg}°`).join(", "),
+      ingresses: [],
+      aspects: aspects.slice(0, maxAspects),
+      stelliumSigns
     };
   }
 
@@ -4148,7 +4443,7 @@
   }
 
   function buildReading(config) {
-    const { query, focusContext, mode, seedMode, birthDate, birthTime, cityId, icSeeds, tcSeeds, persona, allowReversed } = config;
+    const { query, focusContext, mode, seedMode, birthDate, birthTime, cityId, transitConfig, icSeeds, tcSeeds, persona, allowReversed } = config;
     const cleanQuery = (query || "").trim() || "ภาพรวมพลังงานและจังหวะชีวิตช่วงนี้เป็นอย่างไร?";
     const cleanFocus = (focusContext || "").trim();
 
@@ -4203,6 +4498,7 @@
 
     const city = OFFLINE_CITIES.find((c) => c.id === cityId) || OFFLINE_CITIES[0];
     const chart = mode === "tri" ? computeNatalChart(birthDate, birthTime, city) : null;
+    const transit = chart ? computeTransitContext(chart, transitConfig) : null;
 
     return {
       id: Date.now(),
@@ -4219,7 +4515,8 @@
       mutatedHex,
       targetHex,
       cards,
-      chart
+      chart,
+      transit
     };
   }
 
@@ -4387,6 +4684,27 @@
         `  (สรุปธาตุจากแอป: เด่นสุด=${dominantElement}, น้อยสุด=${deficientElement})`,
         ""
       );
+
+      const tr = r.transit || computeTransitContext(c, { mode: "today" });
+      if (tr) {
+        const hitText = tr.aspects && tr.aspects.length
+          ? tr.aspects.map((h) => {
+              const phaseTag = h.phase ? ` [${h.phase}]` : "";
+              return `Transit ${h.transit.en} ${h.aspect.glyph} Natal ${h.natal.en} (${h.aspect.en} ${h.orb}°)${phaseTag}`;
+            }).join(", ")
+          : "ไม่มีมุมหลักแน่นในระยะ ±3° (ช่วงจังหวะไหลนิ่ง)";
+        lines.push(
+          `[จังหวะดาวจร (Transit: ${tr.label})]`,
+          `  • ดาวใหญ่ 5 ดวง: ${tr.planetLine}`
+        );
+        if (tr.ingresses && tr.ingresses.length) {
+          lines.push(`  • จังหวะย้ายราศีเด่น: ${tr.ingresses.join(", ")}`);
+        }
+        lines.push(
+          `  • มุมกระทบพื้นดวงเดิม (Orb ±3°): ${hitText}`,
+          ""
+        );
+      }
     }
 
     const [sitSlot, obsSlot, advSlot] = r.cards;
@@ -4516,6 +4834,7 @@
     mode: "tri",
     seedMode: "manual",
     persona: "navigator",
+    transitMode: "today",
     theme: "paper",
     currentReading: null
   };
@@ -5463,6 +5782,45 @@
       });
     }
 
+    // Transit timeframe selector (default: today)
+    const nowDate = new Date();
+    const defaultYM = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, "0")}`;
+    if ($("transitMonth") && !$("transitMonth").value) $("transitMonth").value = defaultYM;
+    if ($("transitYear") && !$("transitYear").value) $("transitYear").value = String(nowDate.getFullYear());
+
+    function setTransitMode(mode) {
+      state.transitMode = ["today", "month", "year"].includes(mode) ? mode : "today";
+      if ($("transitModeGroup")) {
+        $("transitModeGroup").querySelectorAll("[data-transit-mode]").forEach((btn) => {
+          const active = btn.dataset.transitMode === state.transitMode;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+      }
+      if ($("transitMonthWrap")) $("transitMonthWrap").classList.toggle("hidden", state.transitMode !== "month");
+      if ($("transitYearWrap")) $("transitYearWrap").classList.toggle("hidden", state.transitMode !== "year");
+    }
+
+    function syncTransitRowAvailability() {
+      const hasBirth = Boolean($("birthDate") && $("birthDate").value.trim());
+      if ($("transitRow")) $("transitRow").style.opacity = hasBirth ? "" : "0.45";
+    }
+
+    setTransitMode("today");
+    syncTransitRowAvailability();
+
+    if ($("transitModeGroup")) {
+      $("transitModeGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-transit-mode]");
+        if (!btn) return;
+        setTransitMode(btn.dataset.transitMode);
+        playToggle();
+      });
+    }
+    if ($("birthDate")) {
+      $("birthDate").addEventListener("input", syncTransitRowAvailability);
+    }
+
     // Form submit (Cast Oracle)
     $("oracleForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -5482,6 +5840,11 @@
         birthDate,
         birthTime: $("birthTime").value,
         cityId: $("birthCity").value,
+        transitConfig: {
+          mode: state.transitMode,
+          month: $("transitMonth") ? $("transitMonth").value : "",
+          year: $("transitYear") ? $("transitYear").value : ""
+        },
         icSeeds: [$("ic1").value, $("ic2").value, $("ic3").value],
         tcSeeds: [$("tc1").value, $("tc2").value, $("tc3").value],
         persona: state.persona,
