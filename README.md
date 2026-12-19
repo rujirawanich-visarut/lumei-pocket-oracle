@@ -127,6 +127,19 @@
 
 ---
 
+## Companion Repo: ต่อยอดสู่ Human-Owned Memory & Co-evolution
+
+แม้ **Lumei Pocket Oracle** จะใช้งานร่วมกับ AI แชตทั่วไปได้ทันที แต่หากต้องการก้าวข้ามข้อจำกัดของความจำแบบกล่องดำจากค่าย AI เราแนะนำให้นำ Prompt จากแอปนี้ไปใช้งานร่วมกับระบบความจำและ Harness ที่มนุษย์เป็นเจ้าของไฟล์เองอย่างโปรเจกต์คู่ขนาน **[living-context-steward](https://github.com/rujirawanich-visarut/living-context-steward)**
+
+ทั้งสองโปรเจกต์ **ใช้งานร่วมกันได้ทันทีโดยไม่ต้องแก้โค้ดใน `lumei-pocket-oracle` เลยแม้แต่บรรทัดเดียว** (เชื่อมต่อกันผ่านชั้น Prompt/Context แบบอิสระ โดยคงไลเซนส์ของแต่ละ repo แยกขาดจากกัน) เพียงคัดลอก Prompt จาก Oracle ไปวางในแชตที่เปิด Steward ไว้ ระบบจะเชื่อมต่อกันเป็นวงรอบ **Neuro-Symbolic Co-evolution** อย่างสมบูรณ์ด้วยกลไก 4 ข้อ:
+
+1. **ปะทะกับบริบทจริง ไม่ใช่คำทำนายลอยๆ (`Shift Start` → `Productive Friction`):** แทนที่จะพึ่งความจำกล่องดำของค่าย AI ตัว Steward จะโหลดบริบทงาน/ชีวิตปัจจุบัน (**Section `3`: Working Memory**) และหลักการที่เรายึดถือ (**Section `1. GUIDES`**) ขึ้นมาเทียบกับแท็ก `Warn / Shadow` ของ Oracle ทำให้เกิดแรงเสียดทานเชิงสร้างสรรค์ (*Productive Friction*) ที่ตรงกับสถานการณ์จริงที่สุด
+2. **ปิดลูปการเรียนรู้ร่วมกัน (`Shift Close Ratchet` → `Co-evolution Log`):** เมื่อคุยจบ จังหวะ *Shift Close* จะช่วยสกัดรูปแบบพฤติกรรมซ้ำๆ หรือบทเรียนที่เพิ่งตกผลึก (*Learned Abstractions*) เสนอให้บันทึกลงใน **`4. CO-EVOLUTION LOG`** ทำให้การสะท้อนคิดรอบถัดไปลึกขึ้นและเติบโตไปพร้อมกับคุณ
+3. **ปลอดภัยและตรวจสอบได้ (`Tier-B Deterministic Guard`):** สคริปต์ `living_context_guard.py` (Python 3.11+ standard library ล้วน ไม่มี vendor SDK) ล็อกกฎเหล็กใน `1. GUIDES` ด้วย **SHA-256** แบบ round-trip พร้อมป้องกัน smuggled headers ไม่ให้ AI แอบแก้หลักการของคุณเอง และบังคับ **Human-in-the-Loop Gate** ให้คุณตรวจทานไฟล์ก่อนบันทึกทับเสมอ
+4. **ไม่ติดกับดักค่าย AI (`Portable Memory & Anti-Vendor Lock-in`):** ความจำทั้งหมดเก็บอยู่ในไฟล์เปิด (`.docx` / `.md` / `.txt`) บนเครื่อง, Git repo หรือ OneDrive ของคุณเอง สามารถย้ายไปใช้กับ **Microsoft 365 Copilot**, **ChatGPT**, **Claude**, **Codex**, **Antigravity** หรือ **Local LLM** ได้ทันทีโดยไม่ต้องเริ่มนับหนึ่งใหม่
+
+---
+
 ## ฟีเจอร์ "เช็กใจก่อนเสี่ยงโชค" (Structural Readiness & Tanha-Risk Scale 1–5)
 
 มาตรวัดนี้ **ไม่ใช่ตัวทำนายผลลัพธ์ภายนอกหรือเครื่องคำนวณโอกาสถูกรางวัล** แต่เป็นกระจกสะท้อนความพร้อมของฐานรากและแรงเสียดทานจากตัณหา (*Tanha-Risk*) โดยสังเคราะห์จาก 3 กรอบคิดหลัก: **I Ching State Dynamics** (โครงสร้าง 6 บิต, Three Vitals และ *Stillness Attractor* ที่เอนโทรพีเสถียร ~5.99 bits ตาม Sebastian Schepis, 2024), **Tarot as Psychological Mirror** (*78 Degrees of Wisdom*), และ **Buddhist Systems Logic** (ปฏิจจสมุปบาท & Wu-Wei — มอง *Dukkha* เป็นแรงเสียดทานจากการป้อนตัณหาเกินขอบเขต)
