@@ -1913,6 +1913,484 @@
   }
 
   /* ==========================================================================
+     7B. 78-CARD TAROT GLOSSARY (FULL-SCREEN MODAL OVERLAY)
+     ========================================================================== */
+  .tarot-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  #btnOpenGlossary {
+    background: #EDB932;
+    border-color: #d6a422;
+    color: #111111;
+    font-weight: 700;
+  }
+
+  #btnOpenGlossary:hover {
+    background: #f3c448;
+    border-color: #c99616;
+    color: #000000;
+  }
+
+  .glossary-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: color-mix(in srgb, var(--bg) 94%, #000 6%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .glossary-backdrop.hidden { display: none; }
+
+  .glossary-shell {
+    width: 100%;
+    max-width: 1220px;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--ink);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .glossary-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .glossary-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .glossary-sub {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .glossary-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 12px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+
+  .glossary-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .glossary-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .glossary-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .glossary-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .glossary-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 240px;
+    max-width: 360px;
+    justify-content: flex-end;
+  }
+
+  .glossary-search {
+    width: 100%;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .glossary-search:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+
+  .glossary-count {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .glossary-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 22px 36px;
+  }
+
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+    gap: 16px;
+  }
+
+  .glossary-empty {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .g-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .g-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .g-card.hidden { display: none; }
+
+  .g-card-art-wrap {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    max-height: 256px;
+    width: 100%;
+    background: var(--surface-2);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .g-card-art-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.13);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    display: block;
+  }
+
+  .g-card.is-rev .g-card-art-wrap img {
+    transform: scale(1.13) rotate(180deg);
+  }
+
+  .g-card-art-wrap svg {
+    width: 78%;
+    height: 78%;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .g-card.is-rev .g-card-art-wrap svg {
+    transform: rotate(180deg);
+  }
+
+  .g-card-art-wrap.has-img svg { display: none; }
+
+  .g-card-id {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(16, 14, 24, 0.72);
+    color: #f7f5ff;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+  }
+
+  .g-card-rev-pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(158, 52, 74, 0.88);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+
+  .g-card.is-rev .g-card-rev-pill {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .g-card-body {
+    padding: 12px 13px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .g-card-titles {
+    cursor: pointer;
+  }
+
+  .g-card-en {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .g-card-th {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .g-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .g-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    line-height: 1.3;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-2);
+  }
+
+  .g-badge-ic {
+    border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
+    color: var(--ink);
+    font-family: var(--font-mono);
+  }
+
+  .g-meaning {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    margin: 0;
+    flex: 1;
+    cursor: pointer;
+  }
+
+  .g-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .g-flip-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .g-flip-btn:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .g-card.is-rev .g-flip-btn {
+    background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .g-detail-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+
+  .g-detail-btn:hover { color: var(--accent); }
+
+  /* Card Detail Sub-Modal inside Glossary */
+  .g-detail-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 105;
+    background: rgba(10, 9, 16, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .g-detail-backdrop.hidden { display: none; }
+
+  .g-detail-card {
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    box-shadow: var(--shadow-lg);
+    padding: 20px 22px;
+    position: relative;
+  }
+
+  .g-detail-grid {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .g-detail-art {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .g-detail-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.13);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .g-detail-art.is-rev img {
+    transform: scale(1.13) rotate(180deg);
+  }
+
+  .g-detail-art svg {
+    width: 82%;
+    height: 82%;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .g-detail-art.is-rev svg {
+    transform: rotate(180deg);
+  }
+
+  .g-detail-art.has-img svg { display: none; }
+
+  .g-detail-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .g-detail-box.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  .g-detail-box-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .g-detail-box p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+
+  @media (max-width: 680px) {
+    .glossary-head { padding: 12px 14px; }
+    .glossary-controls { padding: 10px 14px; }
+    .glossary-body { padding: 14px 14px 32px; }
+    .glossary-grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+    .g-card-art-wrap { max-height: 210px; }
+    .g-detail-grid { grid-template-columns: 1fr; }
+    .g-detail-art { max-width: 210px; margin: 0 auto; }
+  }
+
+  /* ==========================================================================
      8. RESPONSIVE
      ========================================================================== */
   @media (max-width: 820px) {
@@ -2200,7 +2678,10 @@
                 <h2 class="panel-title">✧ ไพ่ทาโรต์ 3 ใบ (Tarot 78 Spread)</h2>
                 <span class="panel-sub">แตะที่ไพ่ทีละใบเพื่อพลิกเปิด หรือกดปุ่มเปิดทั้งหมด</span>
               </div>
-              <button type="button" class="btn-secondary" id="btnRevealAll">เปิดไพ่ทั้งหมด</button>
+              <div class="tarot-toolbar-actions">
+                <button type="button" class="btn-secondary" id="btnOpenGlossary">📖 คลังไพ่ 78 ใบ</button>
+                <button type="button" class="btn-secondary" id="btnRevealAll">เปิดไพ่ทั้งหมด</button>
+              </div>
             </div>
           </div>
           <div class="tarot-grid" id="tarotGrid"></div>
@@ -2264,6 +2745,42 @@
         <span class="field-hint">เก็บเฉพาะใน localStorage ของเบราว์เซอร์นี้ (สูงสุด 20 รายการ)</span>
         <button type="button" class="btn-secondary btn-danger" id="btnClearHistory">ล้างประวัติ</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 78-CARD TAROT GLOSSARY MODAL (LAZY RENDERED) -->
+  <div class="glossary-backdrop hidden" id="glossaryModal" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle">
+    <div class="glossary-shell">
+      <div class="glossary-head">
+        <div>
+          <h3 class="glossary-title" id="glossaryModalTitle">📖 คลังไพ่ทาโรต์ 78 ใบ (Tarot Glossary)</h3>
+          <span class="glossary-sub">78 Degrees of Wisdom &times; Tri-System Cross-Mapping &middot; กดสลับหน้าตรง/กลับหัว หรือแตะไพ่เพื่อดูรายละเอียด</span>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseGlossary" aria-label="ปิดคลังไพ่ทาโรต์">✕ ปิด</button>
+      </div>
+      <div class="glossary-controls">
+        <div class="glossary-pills" id="glossaryPills" role="tablist" aria-label="กรองตามชุดไพ่">
+          <button type="button" class="glossary-pill active" data-gfilter="all" aria-selected="true">ทั้งหมด (78)</button>
+          <button type="button" class="glossary-pill" data-gfilter="major" aria-selected="false">Major (22)</button>
+          <button type="button" class="glossary-pill" data-gfilter="wands" aria-selected="false">Wands (14)</button>
+          <button type="button" class="glossary-pill" data-gfilter="cups" aria-selected="false">Cups (14)</button>
+          <button type="button" class="glossary-pill" data-gfilter="swords" aria-selected="false">Swords (14)</button>
+          <button type="button" class="glossary-pill" data-gfilter="pentacles" aria-selected="false">Pentacles (14)</button>
+        </div>
+        <div class="glossary-search-wrap">
+          <input type="search" class="glossary-search" id="glossarySearch" placeholder="ค้นหาชื่อไพ่ ไทย / อังกฤษ / อี้จิง..." aria-label="ค้นหาไพ่ทาโรต์">
+          <span class="glossary-count" id="glossaryCount">78 / 78</span>
+        </div>
+      </div>
+      <div class="glossary-body" id="glossaryBody">
+        <div class="glossary-grid" id="glossaryGrid"></div>
+        <div class="glossary-empty hidden" id="glossaryEmpty">ไม่พบไพ่ที่ตรงกับคำค้นหา ลองพิมพ์ชื่อภาษาไทยหรืออังกฤษสั้นลงนะครับ</div>
+      </div>
+    </div>
+
+    <!-- CARD DETAIL SUB-MODAL -->
+    <div class="g-detail-backdrop hidden" id="glossaryDetailBackdrop" role="dialog" aria-modal="true" aria-labelledby="glossaryDetailTitle">
+      <div class="g-detail-card" id="glossaryDetailContent"></div>
     </div>
   </div>
 
@@ -2584,6 +3101,9 @@
       });
     });
   });
+
+  // 78-Card Tarot Glossary Data (78 Degrees of Wisdom x Tri-System Cross-Mapping)
+  const TAROT_GLOSSARY_DATA = {"00":{"el":"Ether","pol":"Yuan","vr":"Zero","ic":"H25 Wu Wang / H3 Chun","up":"ก้าวกระโดดเข้าสู่เฟสใหม่ด้วยความซื่อตรงต่อสัญชาตญาณ ไม่แบกอดีตมาขวางทาง","rev":"ไม่เชื่อสัญชาตญาณตัวเองเพราะกลัว หรือบ้าระห่ำเกินเหตุโดยไม่ดูจังหวะเวลา"},"01":{"el":"Ether","pol":"Yang","vr":"Chi","ic":"H1 Ch'ien / H14 Ta Yu","up":"ดึงศักยภาพและเครื่องมือที่มีอยู่มาลงมือทำให้เกิดผลจริงอย่างมีสติ","rev":"พลังงานกระจัดกระจาย ใช้อำนาจหรือคำพูดบิดเบือนเพื่อเอาชนะมากกว่าสร้างสรรค์"},"02":{"el":"Ether","pol":"Yin","vr":"Chi","ic":"H2 K'un / H48 Ching","up":"นิ่งเงียบและฟังปัญญาญาณภายใน มองเห็นความจริงใต้ผิวหน้าโดยไม่ต้องรีบแสดงออก","rev":"เก็บตัวหนีความจริง กลัวการมีส่วนร่วมกับโลกภายนอก หรือเพิกเฉยต่อลางสังหรณ์"},"03":{"el":"Ether","pol":"Yin","vr":"Chi","ic":"H11 T'ai / H42 I","up":"เปิดรับความรู้สึก ความสุข และพลังสร้างสรรค์อย่างเป็นธรรมชาติและอุดมสมบูรณ์","rev":"ปิดกั้นอารมณ์ ใช้เหตุผลแข็งทื่อกลบความรู้สึก หรือตามใจตัวเองจนขาดความยับยั้ง"},"04":{"el":"Ether","pol":"Yang","vr":"Chi","ic":"H7 Shih / H34 Ta Chuang","up":"วางโครงสร้าง กฎเกณฑ์ และความรับผิดชอบที่มั่นคงเพื่อคุมเกมให้เป็นระบบ","rev":"ยึดติดอำนาจและกรอบตายตัวเกินไป หรือขาดความเด็ดขาดในการตัดสินใจเรื่องยาก"},"05":{"el":"Ether","pol":"Neutral","vr":"Chi","ic":"H19 Lin / H8 Pi","up":"เรียนรู้จากระบบความรู้ ครู หรือแบบแผนที่พิสูจน์แล้วเพื่อวางรากฐานความคิด","rev":"ยึดติดเปลือกพิธีกรรมและความเชื่อเดิมโดยไม่ตั้งคำถาม หรือต่อต้านกรอบทุกอย่างแบบไร้ทิศ"},"06":{"el":"Ether","pol":"Dual","vr":"Chi","ic":"H31 Hsien / H54 Kuei Mei","up":"การเลือกด้วยความจริงใจและผสานขั้วตรงข้ามให้ร่วมมือกันอย่างมีความหมาย","rev":"ลังเลในการตัดสินใจ ผูกความสุขไว้กับคนอื่น หรือใช้อารมณ์นำเหตุผลจนเสียสมดุล"},"07":{"el":"Ether","pol":"Yang","vr":"Chi","ic":"H34 Ta Chuang / H7 Shih","up":"คุมแรงขับที่ขัดแย้งกันด้วยเจตจำนงที่แน่วแน่เพื่อพุ่งตรงสู่เป้าหมาย","rev":"บังคับควบคุมทุกอย่างด้วยอัตตาที่แข็งเกร็ง หรือปล่อยให้ความปรารถนาฉีกทิศทางจนพัง"},"08":{"el":"Ether","pol":"Yin-Yang","vr":"Jin","ic":"H26 Ta Ch'u / H9 Hsiao Ch'u","up":"เผชิญหน้ากับอารมณ์ดิบและความกลัวด้วยความสงบและเมตตา เปลี่ยนแรงขับเป็นพลังใจ","rev":"รู้สึกอ่อนแอ ท้อแท้ หรือปล่อยให้อารมณ์ดิบและความโกรธเข้าครอบงำการกระทำ"},"09":{"el":"Ether","pol":"Yin","vr":"Jin","ic":"H52 Kên / H33 Tun","up":"ถอยออกจากเสียงรบกวนภายนอกชั่วคราวเพื่อทบทวนความหมายและค้นหาเข็มทิศในใจ","rev":"โดดเดี่ยวตัวเองจากความกลัวผู้คน หรือทำตัวไม่ยอมโตเพื่อหนีความรับผิดชอบ"},"10":{"el":"Ether","pol":"Cyclic","vr":"Jin","ic":"H24 Fu / H50 Ting","up":"ยอมรับความเปลี่ยนแปลงที่อยู่นอกเหนือการควบคุม และปรับตัวใช้จังหวะใหม่ให้เป็นโอกาส","rev":"ดื้อดึงต่อต้านความเปลี่ยนแปลงที่เกิดขึ้นแล้ว หรือยอมจำนนเป็นเหยื่อโดยไม่รับผิดชอบชีวิต"},"11":{"el":"Ether","pol":"Balanced","vr":"Jin","ic":"H21 Shih Ho / H60 Chieh","up":"มองอดีตและปัจจุบันอย่างซื่อตรง ยอมรับผลจากการกระทำของตัวเองและตัดสินใจให้สมดุล","rev":"โทษสิ่งอื่นเพื่อเลี่ยงความรับผิดชอบ หรือปิดตาไม่ยอมรับข้อเท็จจริงที่อยู่ตรงหน้า"},"12":{"el":"Ether","pol":"Yin","vr":"Jin","ic":"H12 P'i / H39 Chien","up":"หยุดดิ้นรนและพลิกมุมมองกลับหัว ยอมปล่อยวางการควบคุมเพื่อเห็นทางออกใหม่","rev":"ทำตามความคาดหวังของสังคมแบบไร้ใจ หรือฝืนต่อต้านความจริงจนเกิดทุกข์ซ้ำซ้อน"},"13":{"el":"Ether","pol":"Transform","vr":"Jin","ic":"H23 Po / H49 Ko","up":"ปิดฉากนิสัยหรือโครงสร้างเดิมที่หมดความหมาย เพื่อเปิดพื้นที่ให้ชีวิตบทใหม่เริ่มต้น","rev":"เฉื่อยชา หดหู่ และเกาะติดความเคยชินเก่าเพราะกลัวความเปลี่ยนแปลง"},"14":{"el":"Ether","pol":"Synthesis","vr":"Jin","ic":"H11 T'ai / H63 Chi Chi","up":"ผสานองค์ประกอบที่ขัดแย้งกันในชีวิตอย่างพอเหมาะพอดี ตอบสนองต่อสถานการณ์อย่างเป็นธรรมชาติ","rev":"แยกส่วนชีวิตออกจากกัน ทำอะไรสุดโต่ง หรือเร่งรีบจนเสียจังหวะความกลมกลืน"},"15":{"el":"Ether","pol":"Shadow","vr":"Ten","ic":"H44 Kou / H29 K'an","up":"สภาวะที่หลงเชื่อว่ามีแค่โลกวัตถุและความปรารถนา จนยอมสวมโซ่ตรวนที่ถอดออกได้เอง","rev":"เริ่มรู้ตัวว่ากำลังถูกพันธนาการและพยายามสลัดตัวหลุด แม้ช่วงเปลี่ยนผ่านจะอึดอัดมาก"},"16":{"el":"Ether","pol":"Yang Shock","vr":"Ten","ic":"H51 Chên / H28 Ta Kuo","up":"โครงสร้างลวงตาที่สร้างจากอัตตาพังทลายลงฉับพลัน เพื่อปลดปล่อยพลังงานที่ถูกกักขัง","rev":"พยายามยื้อโครงสร้างที่ผุพังไว้ หรือตื่นตระหนกกับแรงสั่นสะเทือนจนไม่กล้าปรับตัว"},"17":{"el":"Ether","pol":"Calm","vr":"Ten","ic":"H40 Hsieh / H59 Huan","up":"ความหวัง การเยียวยา และความสงบกระจ่างหลังพายุอารมณ์พัดผ่านไปแล้ว","rev":"ปิดกั้นตัวเองจากความหวัง รู้สึกไร้พลัง หวาดกลัว หรือซ่อนความไม่มั่นคงไว้ใต้ความหยิ่ง"},"18":{"el":"Ether","pol":"Subconscious","vr":"Ten","ic":"H36 Ming I / H47 K'un","up":"เดินผ่านความคลุมเครือ จินตนาการ และความกลัวลึกๆ ในจิตใต้สำนึกเพื่อนำแสงปัญญากลับมา","rev":"จมอยู่กับภาพหลอน ความหวาดระแวง หรือบิดเบือนความจริงจนแยกไม่ออกจากความกลัว"},"19":{"el":"Ether","pol":"Yang","vr":"Ten","ic":"H30 Li / H55 Fêng","up":"ความชัดเจน ความเบิกบาน และพลังชีวิตที่ส่องสว่างตรงไปตรงมา ปราศจากเงาซ่อนเร้น","rev":"ความสุขถูกเมฆหมอกบดบังชั่วคราว หรือหลงยึดติดความสำเร็จจนลืมเตรียมรับความผันผวน"},"20":{"el":"Ether","pol":"Awakening","vr":"Ten","ic":"H61 Chung Fu / H19 Lin","up":"เสียงเรียกให้ตื่นรู้ ยอมรับอดีตทั้งหมดและก้าวข้ามพ้นตัวตนเดิมสู่บทบาทที่ใหญ่ขึ้น","rev":"สงสัยในตัวเอง ลังเลที่จะตอบรับการเปลี่ยนแปลง หรือตัดสินตัวเองอย่างรุนแรง"},"21":{"el":"Ether","pol":"Unity","vr":"Ten","ic":"H64 Wei Chi / H8 Pi","up":"จุดสิ้นสุดของวงจรที่สมบูรณ์ ผสานพลังรุกและรับเข้าด้วยกันอย่างเป็นอิสระและลงตัว","rev":"งานหรือบทเรียนยังไม่จบรอบดี รู้สึกติดค้าง ไม่เคลื่อนที่ หรือยังไม่กล้าก้าวข้ามขอบเขตเดิม"},"22":{"el":"Fire","pol":"Yang","vr":"แก่นธาตุไฟ (Yuan)","ic":"Yuan","up":"แรงบันดาลใจและโอกาสเริ่มต้นใหม่ที่เปี่ยมด้วยพลังสร้างสรรค์","rev":"พลังงานกระจัดกระจาย เปิดหลายโปรเจกต์พร้อมกันจนพัง หรือความสุขถูกเมฆบัง"},"23":{"el":"Fire","pol":"Yang","vr":"การวางแผนขยายตัว","ic":"","up":"ยืนมองภาพใหญ่และชั่งน้ำหนักทางเลือกก่อนออกเดินทางสู่พื้นที่ใหม่","rev":"กลัวความเสี่ยงจนไม่กล้าขยับออกจากพื้นที่ปลอดภัย หรือวางแผนลอยๆ ไม่ลงมือ"},"24":{"el":"Fire","pol":"Yang","vr":"ประตูสู่การสำรวจ (Gate)","ic":"","up":"เห็นผลลัพธ์เบื้องต้นแล้วและกำลังส่งเรือออกไปสำรวจโอกาสที่กว้างกว่าเดิม","rev":"การเดินทางหรือแผนขยายตัวล่าช้า ติดขัดเรื่องความร่วมมือ หรือยึดติดความทรงจำเก่า"},"25":{"el":"Fire","pol":"Yang","vr":"เสถียรภาพและการฉลอง","ic":"","up":"พักฉลองความสำเร็จแรกอย่างเปิดกว้างและแบ่งปันความยินดีร่วมกับคนรอบข้าง","rev":"ความมั่นคงชั่วคราวเริ่มสั่นคลอน หรือติดอยู่กับการฉลองจนลืมก้าวต่อไป"},"26":{"el":"Fire","pol":"Yang","vr":"แรงเสียดทาน/แข่งขัน","ic":"","up":"การปะทะความคิดและการแข่งขันที่กระตุ้นให้ตื่นตัวและพัฒนาฝีมือ","rev":"การทะเลาะเบาะแว้งไร้สาระ การแทงข้างหลัง หรือความขัดแย้งที่บั่นทอนพลัง"},"27":{"el":"Fire","pol":"Yang","vr":"ชัยชนะและการยอมรับ","ic":"","up":"ได้รับความมั่นใจและเสียงสนับสนุนจากผู้อื่นหลังผ่านความพยายาม","rev":"หลงระเริงกับชื่อเสียงชั่วคราว หรือกลัวความล้มเหลวจนไม่กล้ารับคำชม"},"28":{"el":"Fire","pol":"Yang","vr":"การยืนหยัดปกป้องจุดยืน","ic":"","up":"ต้องป้องกันพื้นที่และความเชื่อของตัวเองท่ามกลางแรงกดดันจากหลายทิศทาง","rev":"ยอมถอยเพราะหมดแรงต้าน หรือสู้หัวชนฝาในเรื่องที่ไม่คุ้มค่าแก่การรักษา"},"29":{"el":"Fire","pol":"Yang","vr":"ความเร็วและการสื่อสาร","ic":"","up":"สถานการณ์เดินหน้าอย่างรวดเร็ว ข่าวสารและโอกาสพุ่งตรงเข้ามาต่อเนื่อง","rev":"เร่งรีบเกินไปจนเกิดความผิดพลาด หึงหวง หรือพลังติดขัดกลางอากาศ"},"30":{"el":"Fire","pol":"Yang","vr":"ความอึดและความระวัง","ic":"","up":"ผ่านศึกมามากและยังยืนหยัดเฝ้าระวังแนวรับสุดท้ายได้อย่างมั่นคง","rev":"ระแวงเกินเหตุ ปิดกั้นตัวเอง หรือดื้อดึงไม่ยอมเปลี่ยนกลยุทธ์ที่ล้าสมัย"},"31":{"el":"Fire","pol":"Yang","vr":"ภาระหนักเกินพิกัด","ic":"","up":"แบกความรับผิดชอบทั้งหมดไว้คนเดียวจนมองไม่เห็นทางข้างหน้า","rev":"ฝืนแบกจนระบบล่ม หรือยอมวางภาระที่เกินจำเป็นลงเพื่อฟื้นฟูตัวเอง"},"32":{"el":"Fire","pol":"Yang","vr":"ผู้ส่งสารธาตุไฟ","ic":"","up":"ความอยากรู้อยากเห็น ข่าวดี และความตื่นเต้นที่จะทดลองสิ่งใหม่ๆ","rev":"ขาดความต่อเนื่อง พูดเก่งแต่ไม่ลงมือทำ หรือรับข่าวสารที่ทำให้สับสน"},"33":{"el":"Fire","pol":"Yang","vr":"อัศวินผู้รุกคืบ (Chên)","ic":"Chên","up":"กล้าลุย เต็มไปด้วยพลังขับเคลื่อนและพร้อมเปลี่ยนบรรยากาศทันที","rev":"ใจร้อน หุนหันพลันแล่น ทิ้งงานกลางคัน หรือเร่งเครื่องสวนจังหวะเวลา"},"34":{"el":"Fire","pol":"Yang","vr":"ราชินีแห่งความมั่นใจ (Tui)","ic":"Tui","up":"เชื่อมั่นในตัวเอง มีเสน่ห์ อบอุ่น และจัดการสิ่งต่างๆ ด้วยพลังใจที่เป็นอิสระ","rev":"อิจฉาริษยา ควบคุมคนอื่น หรือซ่อนความไม่มั่นใจไว้ใต้ท่าทีก้าวร้าว"},"35":{"el":"Fire","pol":"Yang","vr":"ผู้นำวิสัยทัศน์ (Ch'ien)","ic":"Ch'ien","up":"ผู้นำที่มีวิสัยทัศน์กว้างไกล สร้างแรงบันดาลใจ และรับผิดชอบภาพใหญ่","rev":"เผด็จการ ยึดความคิดตัวเองเป็นใหญ่ หรือหมดไฟเพราะต้องรักษากรอบสังคม"},"36":{"el":"Water","pol":"Yin","vr":"แก่นธาตุน้ำ (Heng)","ic":"Heng","up":"ของขวัญแห่งความสุข ความรัก และความเปิดกว้างทางอารมณ์ที่หล่อเลี้ยงชีวิต","rev":"อารมณ์ปั่นป่วน ปิดกั้นความรู้สึก หรือตอบสนองต่อความเปลี่ยนแปลงด้วยความรุนแรง"},"37":{"el":"Water","pol":"Yin","vr":"การผสานใจสองฝ่าย","ic":"","up":"การเริ่มต้นความสัมพันธ์ มิตรภาพ หรือความร่วมมือที่เติมเต็มซึ่งกันและกัน","rev":"ความไว้วางใจร้าวฉาน หึงหวง หลงภาพลวง หรือการกระทำกับความรู้สึกแยกจากกัน"},"38":{"el":"Water","pol":"Yin","vr":"การเฉลิมฉลองร่วมกัน","ic":"","up":"ความสุขจากการแบ่งปัน การรวมกลุ่มสนับสนุน และความสำเร็จหลังผ่านวิกฤต","rev":"ผิดหวังจากกลุ่มเพื่อน การแยกตัว หรือหมกมุ่นกับความสุขฉาบฉวย"},"39":{"el":"Water","pol":"Yin","vr":"ความเบื่อหน่ายและเพิกเฉย","ic":"","up":"จมอยู่กับประสบการณ์เดิมจนมองไม่เห็นโอกาสใหม่ที่ยื่นเข้ามาตรงหน้า","rev":"ตื่นตัวขึ้นจากความเฉื่อยชา พร้อมเปิดรับข้อเสนอ ความคิด และโอกาสใหม่ๆ"},"40":{"el":"Water","pol":"Yin","vr":"ความสูญเสียและการยอมรับ (Gate)","ic":"","up":"เสียใจกับสิ่งที่หกหล่นไปจนลืมมองสิ่งที่ยังเหลืออยู่ ต้องยอมรับเพื่อข้ามสะพานต่อ","rev":"ปฏิเสธการสูญเสีย หรือเริ่มหันกลับมาเห็นคุณค่าของสิ่งมั่นคงที่ยังเหลืออยู่"},"41":{"el":"Water","pol":"Yin","vr":"ความทรงจำและการเกื้อกูล","ic":"","up":"ความอบอุ่นจากอดีต การให้และรับอย่างจริงใจระหว่างผู้ใหญ่และผู้น้อย","rev":"ยึดติดอดีตจนไม่ก้าวไปข้างหน้า หรือความสัมพันธ์แบบปกป้องเริ่มสิ้นสุดลง"},"42":{"el":"Water","pol":"Yin","vr":"ภาพฝันและทางเลือกมากมาย","ic":"","up":"จินตนาการถึงทางเลือกหลากสีสัน แต่ยังลอยตัวไม่ยึดโยงกับการลงมือทำจริง","rev":"ตัดสินใจเลือกเป้าหมายชัดเจนและเริ่มลงมือแปลงความฝันให้เป็นรูปธรรม"},"43":{"el":"Water","pol":"Yin","vr":"การเดินออกจากความคุ้นเคย (Gate)","ic":"","up":"ตัดสินใจละทิ้งสิ่งที่มั่นคงแต่ไม่เติมเต็มแล้ว เพื่อออกค้นหาความหมายที่ลึกกว่า","rev":"ดื้อดึงเกาะติดสิ่งที่หมดใจแล้ว หรือหนีปัญหาเพราะขาดความกล้าที่จะผูกพัน"},"44":{"el":"Water","pol":"Yin","vr":"ความอิ่มเอมส่วนบุคคล","ic":"","up":"ช่วงเวลาแห่งความพึงพอใจ ความสุขทางกายใจ และความสำเร็จที่จับต้องได้","rev":"ความสุขที่ไม่ลึกซึ้ง หยิ่งยโส หรือความพึงพอใจที่แลกมาด้วยการละเลยความจริง"},"45":{"el":"Water","pol":"Yin","vr":"ความกลมกลืนขององค์รวม","ic":"","up":"ความสุขร่วมกันในครอบครัวหรือชุมชนที่ทุกคนเชื่อมโยงกันด้วยความรัก","rev":"ความขัดแย้งภายในบ้าน หรือภาพลักษณ์ความสุขภายนอกที่ขาดความเชื่อมโยงจริง"},"46":{"el":"Water","pol":"Yin","vr":"ผู้ส่งสารแห่งจินตนาการ","ic":"","up":"แรงบันดาลใจใหม่ๆ ความอ่อนโยน และข้อความจากจิตใต้สำนึกหรือความคิดสร้างสรรค์","rev":"อ่อนไหวเกินเหตุ หลงอยู่ในจินตนาการ หรือปิดกั้นความรู้สึกที่แท้จริง"},"47":{"el":"Water","pol":"Yin","vr":"อัศวินนักฝัน (K'an)","ic":"K'an","up":"ขับเคลื่อนด้วยอุดมคติ ความโรแมนติก และการสำรวจโลกอารมณ์ภายใน","rev":"ฝันกลางวันหนีความจริง สัญญาลอยๆ หรือขาดการลงมือทำให้เป็นรูปธรรม"},"48":{"el":"Water","pol":"Yin","vr":"ราชินีแห่งความเข้าใจ (Li)","ic":"Li","up":"ผสานความรัก สัญชาตญาณ และการลงมือทำได้อย่างสมดุล เข้าอกเข้าใจลึกซึ้ง","rev":"ใช้ความรู้สึกหรือความทะเยอทะยานบงการผู้อื่น ขาดความน่าเชื่อถือทางอารมณ์"},"49":{"el":"Water","pol":"Yin","vr":"ราชาผู้คุมอารมณ์","ic":"","up":"ควบคุมความรู้สึกและใช้ความคิดสร้างสรรค์ทำงานรับผิดชอบต่อสังคมได้ดี","rev":"เก็บกดอารมณ์จนปะทุ ไม่ซื่อสัตย์ หรือใช้เสน่ห์บิดเบือนความสัมพันธ์"},"50":{"el":"Air","pol":"Yang","vr":"แก่นธาตุลม (Li)","ic":"Li","up":"ความคมชัดทางปัญญาที่ตัดผ่านความสับสนและเผยให้เห็นข้อเท็จจริงตรงหน้า","rev":"ความคิดสับสน อารมณ์รุนแรงครอบงำเหตุผล หรือขยายปัญหาให้ใหญ่เกินจริง"},"51":{"el":"Air","pol":"Yang","vr":"ทางตันและการปิดตา","ic":"","up":"ปิดกั้นตัวเองและถือดาบตั้งรับเพื่อถ่วงดุลอารมณ์ที่ปั่นป่วนจนตัดสินใจไม่ได้","rev":"เกราะป้องกันพังทลาย หรือยอมถอดผ้าปิดตาเพื่อเผชิญหน้าความจริงและสื่อสาร"},"52":{"el":"Air","pol":"Yang","vr":"ความจริงที่บาดลึก","ic":"","up":"ความเจ็บปวด ความผิดหวัง หรือความจริงที่ต้องยอมรับแม้จะทำให้เสียใจ","rev":"จมอยู่กับความเศร้าไม่ยอมฟื้น หรือปฏิเสธความเจ็บปวดจนกลายเป็นความเย็นชา"},"53":{"el":"Air","pol":"Yang","vr":"การถอยพักและฟื้นตัว","ic":"","up":"หยุดรบชั่วคราว ถอยเข้าสู่ความเงียบเพื่อฟื้นฟูกำลังใจและจัดระเบียบความคิด","rev":"ฝืนทำงานทั้งที่หมดแรง หรือซ่อนตัวหนีโลกนานเกินไปจนไม่กล้ากลับเข้าสู่สนามจริง"},"54":{"el":"Air","pol":"Yang","vr":"ชัยชนะที่มีราคา","ic":"","up":"ความขัดแย้งที่จบลงด้วยความพ่ายแพ้หรือชัยชนะที่แลกมากับความสัมพันธ์ที่พัง","rev":"จมอยู่กับความอับอายหลังพ่ายแพ้ หรือยังหาทางเอาคืนไม่ยอมจบ"},"55":{"el":"Air","pol":"Yang","vr":"การข้ามผ่านสู่ฝั่งใหม่","ic":"","up":"ค่อยๆ เคลื่อนย้ายออกจากสถานการณ์ที่ตึงเครียดแม้ยังแบกความทรงจำไปด้วย","rev":"พยายามรื้อปัญหาเก่าจนเรือโคลง หรือเริ่มสื่อสารความจริงที่เจ็บปวดเพื่อเยียวยา"},"56":{"el":"Air","pol":"Yang","vr":"กลยุทธ์และการหลีกเลี่ยง","ic":"","up":"ใช้ไหวพริบทำงานเงียบๆ หรือพยายามหลบเลี่ยงการเผชิญหน้าปัญหาตรงๆ","rev":"แผนลัดถูกเปิดโปง หรือเปลี่ยนใจกลับมารับผิดชอบและพูดความจริงอย่างตรงไปตรงมา"},"57":{"el":"Air","pol":"Yang","vr":"กับดักทางความคิด","ic":"","up":"รู้สึกถูกขังและไร้ทางออกทั้งที่พันธนาการส่วนใหญ่เกิดจากกรอบความคิดของตัวเอง","rev":"เริ่มเห็นช่องว่างและแก้มัดความกลัวของตัวเองออกได้ หรือยอมรับความช่วยเหลือ"},"58":{"el":"Air","pol":"Yang","vr":"ความกังวลยามค่ำคืน","ic":"","up":"ความเครียด ความเสียใจ และความคิดวนลูปในหัวที่ขยายความกลัวให้ใหญ่เกินจริง","rev":"ค่อยๆ คลายความวิตกกังวลเมื่อยอมเปิดใจคุย หรือความกลัวซึมลึกจนกลายเป็นความชาชิน"},"59":{"el":"Air","pol":"Yang","vr":"จุดสิ้นสุดของความตึงเครียด","ic":"","up":"จุดต่ำสุดที่จบเรื่องราวหรือความทุกข์ทรมานลงอย่างเด็ดขาด ขอบฟ้าใหม่กำลังสว่าง","rev":"ไม่ยอมรับว่าเรื่องเดิมจบลงแล้ว หรือกลัวการเริ่มต้นใหม่หลังผ่านความพ่ายแพ้"},"60":{"el":"Air","pol":"Yang","vr":"ผู้สังเกตการณ์สายลม (K'an)","ic":"K'an","up":"ตื่นตัว ช่างสังเกต พร้อมรับข้อมูลใหม่และจับสัญญาณความเคลื่อนไหวรอบตัว","rev":"คิดมาก ระแวง พูดจาเสียดสี หรือเก็บข้อมูลมาใช้จับผิดโดยไร้เป้าหมาย"},"61":{"el":"Air","pol":"Yang","vr":"อัศวินสายฟ้าแลบ","ic":"","up":"พุ่งตรงเข้าจัดการปัญหาด้วยความกล้าหาญ รวดเร็ว และไม่กลัวความขัดแย้ง","rev":"ใจร้อน ก้าวร้าว เถียงเอาชนะแบบไม่ฟังใคร และหมดแรงกลางทางในศึกระยะยาว"},"62":{"el":"Air","pol":"Yang","vr":"ราชินีแห่งสัจจะ (Sun)","ic":"Sun","up":"ผ่านความเจ็บปวดมาจนตกผลึกเป็นสติปัญญาที่คมชัด ซื่อสัตย์ และตั้งขอบเขตเป็น","rev":"จมกับความทุกข์เกินจริง หรือกลายเป็นคนใจแคบ เย็นชา และตัดสินคนอื่นรุนแรง"},"63":{"el":"Air","pol":"Yang","vr":"ผู้สังเกตการณ์ระดับสูง (Li)","ic":"Li","up":"ใช้วิจารณญาณที่เป็นกลาง ยุติธรรม และยึดข้อเท็จจริงเชิงประจักษ์ในการตัดสิน","rev":"ใช้อำนาจทางปัญญาในทางที่ผิด เย็นชา ไร้เมตตา และต้องการควบคุมทุกอย่าง"},"64":{"el":"Earth","pol":"Yin","vr":"แก่นธาตุดิน (Zhen)","ic":"Zhen","up":"โอกาสที่เป็นรูปธรรม ความมั่งคั่ง สุขภาพที่ดี และพื้นที่ปลอดภัยสำหรับลงมือสร้าง","rev":"พลาดโอกาสทางวัตถุ ขาดการวางแผนรากฐาน หรือหมกมุ่นกับเงินจนเสียสมดุล"},"65":{"el":"Earth","pol":"Yin","vr":"การประคองสมดุล","ic":"","up":"จัดการภารกิจหลายด้านพร้อมกันได้อย่างยืดหยุ่นและสนุกกับการปรับตัว","rev":"หมุนไม่ทัน แสร้งทำเป็นรับมือไหวทั้งที่ข้างในตึงเครียด และจัดการเวลาล้มเหลว"},"66":{"el":"Earth","pol":"Yin","vr":"งานฝีมือและความร่วมมือ","ic":"","up":"งานที่ผสานทักษะเทคนิค ความเข้าใจ และความร่วมมือของทีมจนเกิดมาตรฐานสูง","rev":"งานขาดคุณภาพ ขาดการประสานงาน หรือทำงานเพียงเพื่อแลกเงินโดยไร้ความภูมิใจ"},"67":{"el":"Earth","pol":"Yin","vr":"การรักษาขอบเขตและทรัพยากร","ic":"","up":"สร้างโครงสร้างและเก็บรักษาพลังงาน/ทรัพยากรไว้เพื่อความปลอดภัยในยามผันผวน","rev":"หวงแหนเกินเหตุ ปิดกั้นตัวเองจากผู้อื่น หรือปล่อยปละละเลยจนคุมโครงสร้างชีวิตไม่อยู่"},"68":{"el":"Earth","pol":"Yin","vr":"ความขาดแคลนและการพึ่งพา","ic":"","up":"ช่วงเวลายากลำบากทางวัตถุหรือกายภาพ ที่ทำให้มองไม่เห็นทางช่วยเหลือที่อยู่ใกล้ตัว","rev":"สถานการณ์เดิมพังทลายลงจนบีบให้ต้องปล่อยวางความทรมานที่เคยชินและเริ่มใหม่"},"69":{"el":"Earth","pol":"Yin","vr":"ความสมดุลของการให้และรับ","ic":"","up":"การแลกเปลี่ยนทรัพยากรและความช่วยเหลือตามความเหมาะสมและกำลังที่รับได้","rev":"ความไม่เท่าเทียมในการให้ การหวังผลตอบแทน หรือปิดตัวเองไม่ยอมรับความช่วยเหลือ"},"70":{"el":"Earth","pol":"Yin","vr":"การประเมินผลระยะยาว","ic":"","up":"หยุดมองผลผลิตที่ลงแรงไปอย่างอดทน เพื่อตัดสินใจว่าจะดูแลต่อหรือปรับทิศทาง","rev":"ใจร้อนหวังผลเร็วเกินไป หรือลงแรงในงานเดิมซ้ำๆ โดยไม่ยอมทบทวนผลลัพธ์"},"71":{"el":"Earth","pol":"Yin","vr":"วินัยและการฝึกฝน","ic":"","up":"จดจ่ออยู่กับการขัดเกลาทักษะและทำงานตรงหน้าทีละขั้นอย่างสม่ำเสมอ","rev":"ทำงานแบบซังกะตาย ขาดความใส่ใจรายละเอียด หรือเสพติดงานจนไม่เหลือพื้นที่ชีวิต"},"72":{"el":"Earth","pol":"Yin","vr":"อิสรภาพและวินัยส่วนตน","ic":"","up":"พึ่งพาตนเองได้อย่างสง่างาม มีความสุขกับผลลัพธ์จากวินัยและความสามารถของตัวเอง","rev":"พึ่งพาคนอื่นเกินไป ไม่เชื่อมั่นในคุณค่าตัวเอง หรือรักษาระเบียบปลอมๆ ที่ไร้ความสุข"},"73":{"el":"Earth","pol":"Yin","vr":"โครงสร้างและความมั่นคง (Gate)","ic":"","up":"ความมั่งคั่งระยะยาว มรดกทางปัญญา และโครงสร้างที่มั่นคงสืบต่อได้","rev":"ติดกับดักความสบายที่ไร้ชีวิตชีวา หรือต้องกล้าเสี่ยงท้าทายกรอบเดิมเพื่อเติบโต"},"74":{"el":"Earth","pol":"Yin","vr":"ผู้ใฝ่รู้ในภาคปฏิบัติ","ic":"","up":"ตั้งใจศึกษา ลงมือเรียนรู้ทักษะใหม่อย่างจดจ่อและให้คุณค่ากับตัวเนื้องาน","rev":"ฟุ้งซ่าน ขาดวินัยในการฝึกฝน หรือผ่อนคลายจนเกินพอดีหลังจบภารกิจ"},"75":{"el":"Earth","pol":"Yin","vr":"อัศวินผู้มั่นคง","ic":"","up":"ขยัน รับผิดชอบ และเดินหน้าอย่างช้าแต่มั่นคงในงานที่จับต้องได้จริง","rev":"เฉื่อยชา ยึดติดกิจวัตรเดิมจนน่าเบื่อ และขาดแรงบันดาลใจเมื่อไม่มีงานให้ทำ"},"76":{"el":"Earth","pol":"Yin","vr":"ราชินีแห่งความอุดมสมบูรณ์ (K'un)","ic":"K'un","up":"เชื่อมั่นในตัวเอง ดูแลชีวิตและสิ่งแวดล้อมให้เป็นระเบียบ อบอุ่น และเชื่อมโยงธรรมชาติ","rev":"สงสัยในคุณค่าตัวเอง วิตกกังวล ขาดจังหวะชีวิตที่ดี และเหินห่างจากการดูแลกายใจ"},"77":{"el":"Earth","pol":"Yin","vr":"ราชาผู้สร้างความสำเร็จ (Kên)","ic":"Kên","up":"ความสำเร็จที่เป็นรูปธรรม วุฒิภาวะทางการงาน และความอิ่มเอมกับโลกกายภาพ","rev":"ล้มเหลว ขาดความพึงพอใจ ยึดติดวัตถุอย่างคับแคบ หรือใช้วิธีการที่ไม่ชอบธรรม"}};
 
   /* ==========================================================================
      2. PURE-JS ASTRONOMY ENGINE (KEPLER / VSOP-LITE APPROXIMATION)
@@ -5036,8 +5556,252 @@
       renderHistoryModal();
       showToast("ล้างประวัติการเสี่ยงทายแล้ว");
     });
+
+    // 78-Card Tarot Glossary (Lazy Render on first open)
+    const glossaryState = {
+      rendered: false,
+      filter: "all",
+      query: "",
+      revMap: Object.create(null),
+      detailKey: null
+    };
+
+    function getGlossaryCardArtHTML(card) {
+      const slug = card.enShort.toLowerCase().replace(/\s+/g, "_");
+      const bundledImg = window.CUSTOM_CARD_ART[card.artKey];
+      const imgSrc = bundledImg || `assets/cards/${card.artKey}_${slug}.webp`;
+      const inner = card.arcana === "major" ? getMajorEmblem(card.majorIndex) : getMinorEmblem(card);
+      const fallbackSvg = `<svg viewBox="0 0 200 208" role="img" aria-label="${escapeHTML(card.th)} (${escapeHTML(card.en)})"><rect x="14" y="10" width="172" height="188" rx="86" fill="none" stroke="var(--border-strong)" stroke-width="0.9" opacity="0.75"/>${inner}</svg>`;
+      const onErr = bundledImg ? "" : ` onerror="this.parentElement.classList.remove('has-img');this.remove();"`;
+      return {
+        hasImg: true,
+        html: `<img src="${imgSrc}" alt="${escapeHTML(card.th)} (${escapeHTML(card.en)})" loading="lazy"${onErr}>${bundledImg ? "" : fallbackSvg}`
+      };
+    }
+
+    function renderGlossaryOnce() {
+      if (glossaryState.rendered) return;
+      const grid = $("glossaryGrid");
+      if (!grid) return;
+      const frag = document.createDocumentFragment();
+      TAROT_DECK.forEach((card) => {
+        const g = TAROT_GLOSSARY_DATA[card.artKey] || {
+          el: card.arcana === "major" ? "Ether" : card.element,
+          pol: card.polarity,
+          vr: card.arcana === "major" ? "Major" : SUITS[card.suitKey].en,
+          ic: "",
+          up: card.up,
+          rev: card.rev
+        };
+        const cat = card.arcana === "major" ? "major" : card.suitKey;
+        const art = getGlossaryCardArtHTML(card);
+        const searchText = `${card.artKey} ${card.en} ${card.th} ${g.el} ${g.pol} ${g.vr} ${g.ic}`.toLowerCase();
+
+        const el = document.createElement("article");
+        el.className = "g-card";
+        el.dataset.gkey = card.artKey;
+        el.dataset.gcat = cat;
+        el.dataset.gsearch = searchText;
+        el.innerHTML = `
+          <div class="g-card-art-wrap${art.hasImg ? " has-img" : ""}" data-gopen="${card.artKey}">
+            ${art.html}
+            <span class="g-card-id">${card.artKey}</span>
+            <span class="g-card-rev-pill">กลับหัว 180°</span>
+          </div>
+          <div class="g-card-body">
+            <div class="g-card-titles" data-gopen="${card.artKey}">
+              <div class="g-card-en">${escapeHTML(card.en)}</div>
+              <div class="g-card-th">${escapeHTML(card.th)}</div>
+            </div>
+            <div class="g-badges">
+              <span class="g-badge">${escapeHTML(g.el)} &middot; ${escapeHTML(g.pol)}</span>
+              <span class="g-badge">${escapeHTML(g.vr)}</span>
+              ${g.ic ? `<span class="g-badge g-badge-ic">☰ ${escapeHTML(g.ic)}</span>` : ""}
+            </div>
+            <p class="g-meaning" data-gopen="${card.artKey}">${escapeHTML(g.up)}</p>
+            <div class="g-card-foot">
+              <button type="button" class="g-flip-btn" data-gflip="${card.artKey}" aria-pressed="false">☀️ หน้าตรง &harr; กลับหัว</button>
+              <button type="button" class="g-detail-btn" data-gopen="${card.artKey}">รายละเอียด &rarr;</button>
+            </div>
+          </div>
+        `;
+        frag.appendChild(el);
+      });
+      grid.appendChild(frag);
+      glossaryState.rendered = true;
+    }
+
+    function applyGlossaryFilter() {
+      const grid = $("glossaryGrid");
+      if (!grid) return;
+      const q = glossaryState.query.trim().toLowerCase();
+      const cat = glossaryState.filter;
+      let shown = 0;
+      const cards = grid.querySelectorAll(".g-card");
+      cards.forEach((node) => {
+        const matchCat = cat === "all" || node.dataset.gcat === cat;
+        const matchQ = !q || node.dataset.gsearch.includes(q);
+        const vis = matchCat && matchQ;
+        node.classList.toggle("hidden", !vis);
+        if (vis) shown++;
+      });
+      if ($("glossaryCount")) $("glossaryCount").textContent = `${shown} / 78`;
+      if ($("glossaryEmpty")) $("glossaryEmpty").classList.toggle("hidden", shown > 0);
+    }
+
+    function setGlossaryCardReversed(artKey, isRev) {
+      glossaryState.revMap[artKey] = Boolean(isRev);
+      const cardEl = $("glossaryGrid") && $("glossaryGrid").querySelector(`.g-card[data-gkey="${artKey}"]`);
+      const g = TAROT_GLOSSARY_DATA[artKey];
+      if (cardEl && g) {
+        cardEl.classList.toggle("is-rev", Boolean(isRev));
+        const meaningEl = cardEl.querySelector(".g-meaning");
+        const flipBtn = cardEl.querySelector(".g-flip-btn");
+        if (meaningEl) meaningEl.textContent = isRev ? g.rev : g.up;
+        if (flipBtn) {
+          flipBtn.setAttribute("aria-pressed", String(Boolean(isRev)));
+          flipBtn.textContent = isRev ? "🌑 กลับหัว/เงา ↔ หน้าตรง" : "☀️ หน้าตรง ↔ กลับหัว";
+        }
+      }
+      if (glossaryState.detailKey === artKey) {
+        renderGlossaryDetail(artKey);
+      }
+    }
+
+    function renderGlossaryDetail(artKey) {
+      const card = TAROT_DECK.find((c) => c.artKey === artKey);
+      if (!card) return;
+      const g = TAROT_GLOSSARY_DATA[artKey] || { el: card.element, pol: card.polarity, vr: "", ic: "", up: card.up, rev: card.rev };
+      const isRev = Boolean(glossaryState.revMap[artKey]);
+      const art = getGlossaryCardArtHTML(card);
+      glossaryState.detailKey = artKey;
+
+      $("glossaryDetailContent").innerHTML = `
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;">
+          <div>
+            <h4 id="glossaryDetailTitle" style="margin:0;font-family:var(--font-serif);font-size:20px;">${escapeHTML(card.artKey)} &middot; ${escapeHTML(card.en)}</h4>
+            <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">${escapeHTML(card.th)}</div>
+          </div>
+          <button type="button" class="icon-btn" id="btnCloseGlossaryDetail" aria-label="ปิดรายละเอียด">✕</button>
+        </div>
+        <div class="g-detail-grid">
+          <div>
+            <div class="g-detail-art${art.hasImg ? " has-img" : ""}${isRev ? " is-rev" : ""}">
+              ${art.html}
+            </div>
+            <button type="button" class="btn-secondary" id="btnDetailFlip" style="width:100%;margin-top:10px;justify-content:center;">
+              ${isRev ? "🌑 โหมดกลับหัว (180°) — สลับเป็นหน้าตรง" : "☀️ โหมดหน้าตรง — สลับเป็นกลับหัว (180°)"}
+            </button>
+          </div>
+          <div>
+            <div class="g-badges" style="margin-bottom:8px;">
+              <span class="g-badge">${escapeHTML(g.el)} &middot; ${escapeHTML(g.pol)}</span>
+              <span class="g-badge">${escapeHTML(g.vr)}</span>
+              ${g.ic ? `<span class="g-badge g-badge-ic">☰ อี้จิงคู่ขนาน: ${escapeHTML(g.ic)}</span>` : ""}
+            </div>
+            <div class="g-detail-box${!isRev ? " active" : ""}">
+              <div class="g-detail-box-label">☀️ หน้าตรง (Upright — Navigator)</div>
+              <p>${escapeHTML(g.up)}</p>
+            </div>
+            <div class="g-detail-box${isRev ? " active" : ""}">
+              <div class="g-detail-box-label">🌑 กลับหัว / เงา (Reversed / Shadow)</div>
+              <p>${escapeHTML(g.rev)}</p>
+            </div>
+          </div>
+        </div>
+      `;
+      $("glossaryDetailBackdrop").classList.remove("hidden");
+      $("btnCloseGlossaryDetail").addEventListener("click", closeGlossaryDetail);
+      $("btnDetailFlip").addEventListener("click", () => {
+        playCardFlip();
+        setGlossaryCardReversed(artKey, !glossaryState.revMap[artKey]);
+      });
+    }
+
+    function closeGlossaryDetail() {
+      glossaryState.detailKey = null;
+      if ($("glossaryDetailBackdrop")) $("glossaryDetailBackdrop").classList.add("hidden");
+    }
+
+    function openGlossaryModal() {
+      renderGlossaryOnce();
+      applyGlossaryFilter();
+      $("glossaryModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      playToggle();
+    }
+
+    function closeGlossaryModal() {
+      closeGlossaryDetail();
+      $("glossaryModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    if ($("btnOpenGlossary")) {
+      $("btnOpenGlossary").addEventListener("click", openGlossaryModal);
+    }
+    if ($("btnCloseGlossary")) {
+      $("btnCloseGlossary").addEventListener("click", closeGlossaryModal);
+    }
+    if ($("glossaryModal")) {
+      $("glossaryModal").addEventListener("click", (e) => {
+        if (e.target === $("glossaryModal")) closeGlossaryModal();
+      });
+    }
+    if ($("glossaryDetailBackdrop")) {
+      $("glossaryDetailBackdrop").addEventListener("click", (e) => {
+        if (e.target === $("glossaryDetailBackdrop")) closeGlossaryDetail();
+      });
+    }
+    if ($("glossaryPills")) {
+      $("glossaryPills").addEventListener("click", (e) => {
+        const pill = e.target.closest("[data-gfilter]");
+        if (!pill) return;
+        glossaryState.filter = pill.dataset.gfilter;
+        $("glossaryPills").querySelectorAll(".glossary-pill").forEach((b) => {
+          const active = b === pill;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        applyGlossaryFilter();
+        playToggle();
+      });
+    }
+    if ($("glossarySearch")) {
+      $("glossarySearch").addEventListener("input", (e) => {
+        glossaryState.query = e.target.value || "";
+        applyGlossaryFilter();
+      });
+    }
+    if ($("glossaryGrid")) {
+      $("glossaryGrid").addEventListener("click", (e) => {
+        const flipBtn = e.target.closest("[data-gflip]");
+        if (flipBtn) {
+          const key = flipBtn.dataset.gflip;
+          playCardFlip();
+          setGlossaryCardReversed(key, !glossaryState.revMap[key]);
+          return;
+        }
+        const openEl = e.target.closest("[data-gopen]");
+        if (openEl) {
+          playToggle();
+          renderGlossaryDetail(openEl.dataset.gopen);
+        }
+      });
+    }
+
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") $("historyModal").classList.add("hidden");
+      if (e.key === "Escape") {
+        if ($("glossaryDetailBackdrop") && !$("glossaryDetailBackdrop").classList.contains("hidden")) {
+          closeGlossaryDetail();
+          return;
+        }
+        if ($("glossaryModal") && !$("glossaryModal").classList.contains("hidden")) {
+          closeGlossaryModal();
+          return;
+        }
+        $("historyModal").classList.add("hidden");
+      }
     });
   }
 
