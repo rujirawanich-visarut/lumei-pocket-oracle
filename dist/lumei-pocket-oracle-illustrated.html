@@ -1804,6 +1804,8 @@
   }
 
   .footer-note strong { color: var(--ink-2); }
+  .footer-note a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+  .footer-note a:hover { color: var(--accent); }
 
   /* ==========================================================================
      8. RESPONSIVE
@@ -1906,6 +1908,14 @@
               <button type="button" class="chip" data-sample="ทางเลือกที่กำลังลังเลอยู่ ควรไปทางไหนให้ชีวิตง่ายและสบายใจสุด?">ปรับ Mindset ทางแยก</button>
               <button type="button" class="chip" data-sample="วันนี้ควรโฟกัสเรื่องไหน และควรปล่อยวางดราม่าเรื่องอะไรดี?">จูนพลังงานวันนี้</button>
             </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label class="field-label" for="focusContextInput">
+              <span>บริบทที่กำลังโฟกัส</span>
+              <span class="field-hint">ไม่บังคับ — เช่น งาน / โปรเจกต์ / ความสัมพันธ์</span>
+            </label>
+            <input type="text" class="input" id="focusContextInput" placeholder="เช่น งาน / โปรเจกต์ / ความสัมพันธ์ (เว้นว่าง = ภาพรวมทั่วไป)">
           </div>
 
           <!-- Birth Info (Tri-System mode) -->
@@ -2118,7 +2128,7 @@
 
     <footer class="footer-note">
       <strong>Warn &rarr; Frame &rarr; Yield:</strong> แอปนี้ทำงานแบบ <strong>ออฟไลน์ 100%</strong> เพื่อความบันเทิงและการสะท้อนมุมมอง ไม่ใช่คำตัดสินชะตากรรมแบบตายตัว &mdash; <em>&ldquo;อะไรที่ชอบและเป็นประโยชน์ขอให้หยิบไปปรับใช้ อะไรที่ไม่ตรงขอให้ปล่อยผ่านไปอย่างสบายใจ&rdquo;</em><br>
-      Lumei Pocket Oracle &middot; MIT License &middot; Pure JS / Inline SVG (No external CDN or API calls)
+      &copy; 2026 Visarut Rujirawanich (Lumei Pocket Oracle) &middot; MIT License &middot; 100% Offline &middot; GitHub: <a href="https://github.com/rujirawanich-visarut/lumei-pocket-oracle" target="_blank" rel="noopener noreferrer">rujirawanich-visarut/lumei-pocket-oracle</a>
     </footer>
   </div>
 
@@ -2416,6 +2426,7 @@
       rankCode: ROMAN[idx],
       en: `${ROMAN[idx]} ${en}`,
       enShort: en,
+      nameEn: en,
       th,
       element: "Spirit",
       elementTh: "จิตวิญญาณ",
@@ -2441,6 +2452,7 @@
         rankCode: code,
         en: `${enRank} of ${suit.en}`,
         enShort: `${enRank} of ${suit.en}`,
+        nameEn: `${enRank} of ${suit.en}`,
         th: thRank,
         element: suit.element,
         elementTh: ELEMENTS[suit.element].th,
@@ -3065,8 +3077,9 @@
   }
 
   function buildReading(config) {
-    const { query, mode, seedMode, birthDate, birthTime, cityId, icSeeds, tcSeeds, persona, allowReversed } = config;
+    const { query, focusContext, mode, seedMode, birthDate, birthTime, cityId, icSeeds, tcSeeds, persona, allowReversed } = config;
     const cleanQuery = (query || "").trim() || "ภาพรวมพลังงานและจังหวะชีวิตช่วงนี้เป็นอย่างไร?";
+    const cleanFocus = (focusContext || "").trim();
 
     let i1, i2, i3, t1, t2, t3;
     if (seedMode === "manual") {
@@ -3124,6 +3137,7 @@
       id: Date.now(),
       createdAt: new Date().toISOString(),
       query: cleanQuery,
+      focusContext: cleanFocus,
       mode,
       seedMode,
       seeds: { iching: [i1, i2, i3], tarot: [t1, t2, t3] },
@@ -3139,14 +3153,118 @@
   }
 
   /* ==========================================================================
-     6. AI CONTEXT & PROMPT BUILDER
+     6. AI CONTEXT & SYNCRETIC CROSS-MAPPING PROMPT BUILDER
      ========================================================================== */
+  const ACTIVE_BREAKTHROUGH_IDS = new Set([
+    1, 8, 11, 13, 14, 16, 18, 19, 21, 24, 25, 28, 30, 35, 40, 42, 43, 45, 46, 49, 53, 55, 58, 59, 61, 64
+  ]);
+  const COOLDOWN_ANCHOR_IDS = new Set([12, 23, 33, 39, 52]);
+  const SHADOW_ALERT_IDS = new Set([18, 29, 44, 51]);
+
+  const ACTIVE_TAROT_TRIGGERS = [
+    "The Chariot", "The Magician", "The Emperor", "The Sun",
+    "Knight of Wands", "Knight of Swords", "8 of Wands", "Eight of Wands", "Ace of Wands"
+  ];
+  const PASSIVE_FEAR_TAROT_TRIGGERS = [
+    "The Hanged Man", "The Moon", "The Hermit",
+    "8 of Swords", "Eight of Swords", "9 of Swords", "Nine of Swords",
+    "4 of Pentacles", "Four of Pentacles", "4 of Cups", "Four of Cups"
+  ];
+  const SHADOW_TAROT_TRIGGERS = ["The Devil", "The Tower"];
+
+  function getHexagramGroup(hexId) {
+    return ACTIVE_BREAKTHROUGH_IDS.has(Number(hexId)) ? "ACTIVE_BREAKTHROUGH" : "STATIC_RETREAT";
+  }
+
+  function getYaoVitalLabel(yaoIndex) {
+    const n = Number(yaoIndex);
+    if (n <= 2) return "Chi (ฐานกายภาพ/ทรัพยากร)";
+    if (n <= 4) return "Jin (การลงมือทำ/ความสัมพันธ์)";
+    return "Ten (ภาพรวม/บริบทใหญ่)";
+  }
+
+  function getSuitElement(card) {
+    if (!card) return "Unknown";
+    if (card.arcana === "major" || card.majorIndex !== null && card.majorIndex !== undefined) {
+      const m = Number(card.majorIndex);
+      if (m === 0) return "Major/Zero";
+      if (m <= 7) return "Major/Chi";
+      if (m <= 14) return "Major/Jin";
+      return "Major/Ten";
+    }
+    const suitMap = {
+      wands: "Fire/Yang",
+      cups: "Water/Yin",
+      swords: "Air/Yang",
+      pentacles: "Earth/Yin"
+    };
+    return suitMap[card.suitKey] || card.element || "Unknown";
+  }
+
+  function getAstroElementExtremes(elCounts) {
+    const order = ["Fire", "Earth", "Air", "Water"];
+    const vals = order.map((k) => Number((elCounts && elCounts[k]) || 0));
+    const maxVal = Math.max(...vals);
+    const minVal = Math.min(...vals);
+    const dominantElement = order.filter((k) => Number((elCounts && elCounts[k]) || 0) === maxVal).join("/");
+    const deficientElement = order.filter((k) => Number((elCounts && elCounts[k]) || 0) === minVal).join("/");
+    return { dominantElement, deficientElement };
+  }
+
+  function detectInterferenceHint({ primaryHexId, mutatedHexId, changingYao, tarot }) {
+    const hints = [];
+    const activeHexId = Number(mutatedHexId || primaryHexId);
+    const macroGroup = getHexagramGroup(activeHexId);
+
+    const sitOrObs = `${tarot.situation || ""} ${tarot.obstacle || ""}`;
+    const isTarotActive = ACTIVE_TAROT_TRIGGERS.some((c) => sitOrObs.includes(c));
+    const isTarotPassive = PASSIVE_FEAR_TAROT_TRIGGERS.some((c) => sitOrObs.includes(c));
+    const isShadowCard = SHADOW_TAROT_TRIGGERS.some((c) => sitOrObs.includes(c));
+
+    // Rule 2: Ego-Driven Friction (Tarot รุก แต่ I Ching สั่งหยุด/ถอย)
+    if (macroGroup === "STATIC_RETREAT" && isTarotActive) {
+      const strictTag = COOLDOWN_ANCHOR_IDS.has(activeHexId) ? " [Cooldown Anchor]" : "";
+      hints.push(`Rule 2 (Ego-Driven Friction${strictTag}): ท่าทีจิตใจกำลังเร่งเครื่องสวนทางกับจังหวะระบบที่ต้องการความนิ่ง/การถอยตั้งหลัก`);
+    }
+
+    // Rule 3: Psychological Paralysis (I Ching เปิดทางรุก แต่ Tarot กลัว/ลังเล)
+    if (macroGroup === "ACTIVE_BREAKTHROUGH" && isTarotPassive) {
+      hints.push(`Rule 3 (Psychological Paralysis): จังหวะระบบเปิดทางแล้ว แต่กรอบความคิดยังติดความกลัวหรือลังเลเกินจำเป็น`);
+    }
+
+    // Rule 4: Shadow Intrusion
+    if (SHADOW_ALERT_IDS.has(activeHexId) || isShadowCard) {
+      hints.push(`Rule 4 (Shadow Intrusion): ตรวจพบจุดอ่อนหรืออารมณ์ค้างสะสมแทรกซึมตรงจุดเปลี่ยนผ่าน ต้องแยกข้อเท็จจริงออกจากอคติ`);
+    }
+
+    // Rule 1: True Alignment (เมื่อไม่ขัดแย้งและขั้วสอดคล้องกัน)
+    if (hints.length === 0 && (
+      (macroGroup === "ACTIVE_BREAKTHROUGH" && isTarotActive) ||
+      (macroGroup === "STATIC_RETREAT" && isTarotPassive)
+    )) {
+      hints.push(`Rule 1 (True Alignment): จังหวะภายนอกและท่าทีภายในสอดคล้องไปในทิศทางเดียวกัน`);
+    }
+
+    // Rule 5: The Clutch (มีเส้นแปรผันชี้คันเลื่อนร่วมกับ Advice)
+    if (changingYao) {
+      hints.push(`Rule 5 (The Clutch): ใช้จุดแปรผัน Yao ${changingYao} ร่วมกับไพ่คำแนะนำ (${tarot.advice}) เป็นคันเลื่อนปรับพฤติกรรม`);
+    }
+
+    return hints.length
+      ? `- สัญญาณแทรกสอดเบื้องต้น (Pre-computed Hints):\n  • ${hints.join("\n  • ")}`
+      : "";
+  }
+
   function cardMeaningText(slot) {
     return slot.reversed ? slot.card.rev : slot.card.up;
   }
 
   function cardLabel(slot) {
     return `${slot.card.th} (${slot.card.en}${slot.reversed ? " · กลับหัว" : ""})`;
+  }
+
+  function cardStandardNameEn(card) {
+    return (card && (card.nameEn || card.enShort || card.en)) || "";
   }
 
   function buildAIPrompt(r) {
@@ -3156,41 +3274,100 @@
       jungian: "จิตวิทยาเชิงลึก สะท้อนเงาและแรงจูงใจภายใน"
     };
     const activePersona = personaDescriptions[r.persona] ? r.persona : "navigator";
-    const systemLabel = r.chart ? "Tri-System (โหราศาสตร์ + อี้จิง + ทาโรต์)" : "อี้จิง + ทาโรต์";
+    const hasAstro = Boolean(r.chart);
+    const systemLabel = hasAstro ? "Tri-System (โหราศาสตร์ + อี้จิง + ทาโรต์)" : "อี้จิง + ทาโรต์";
+    const focusLabel = (r.focusContext || "").trim() || "ภาพรวมทั่วไป";
+
+    const lensRule1 = hasAstro
+      ? "1. เทียบสมดุล 4 ธาตุร่วมกัน: Fire=Wands (Yang/รุก), Air=Swords (Yang/คิด), Water=Cups (Yin/รู้สึก), Earth=Pentacles (Yin/ลงมือจริง) เพื่อหาธาตุที่ล้นเกินและธาตุที่ขาด"
+      : "1. เทียบสมดุล 4 ธาตุระหว่างอี้จิงและไพ่ทาโรต์: Fire=Wands (Yang/รุก), Air=Swords (Yang/คิด), Water=Cups (Yin/รู้สึก), Earth=Pentacles (Yin/ลงมือจริง) เพื่อหาธาตุที่ล้นเกินและธาตุที่ขาด";
+    const lensRule2 = hasAstro
+      ? "2. ตรวจจับแรงเสียดทานระหว่าง \"จังหวะระบบ (ดวงดาว + อี้จิง)\" กับ \"ท่าทีจิตใจ (ไพ่ทาโรต์)\" ว่ากำลังเร่งเครื่องสวนจังหวะ (Ego-Driven Friction), ลังเลในจังหวะเปิด (Psychological Paralysis), หรือสอดคล้องกัน (True Alignment)"
+      : "2. ตรวจจับแรงเสียดทานระหว่าง \"จังหวะระบบ (อี้จิง)\" กับ \"ท่าทีจิตใจ (ไพ่ทาโรต์)\" ว่ากำลังเร่งเครื่องสวนจังหวะ (Ego-Driven Friction), ลังเลในจังหวะเปิด (Psychological Paralysis), หรือสอดคล้องกัน (True Alignment)";
 
     const lines = [
-      `ช่วยอ่านและสังเคราะห์ผลการเสี่ยงทาย ${systemLabel} นี้แบบไม่ฟันธงตายตัว (Non-Fatalistic · Warn -> Frame -> Yield) โดยให้เชื่อมโยงความหมายที่สอดคล้องหรือขัดแย้งกันระหว่างทุกระบบเข้าด้วยกัน ไม่ต้องแปลแยกทีละใบหรือทีละระบบ:`,
+      `ช่วยอ่านและสังเคราะห์ผลการเสี่ยงทาย ${systemLabel} นี้แบบไม่ฟันธงตายตัว (Non-Fatalistic · Frame -> Warn -> Yield) โดยเชื่อมโยงความหมายที่สอดคล้องหรือขัดแย้งกันระหว่างทุกระบบเข้าด้วยกัน ห้ามแปลแยกทีละใบหรือทีละระบบ:`,
       "",
       `- คำถาม: ${r.query}`,
-      `- โทนที่ต้องการ: ${activePersona} — ${personaDescriptions[activePersona]} (ใช้ภาษาธรรมดาที่จับต้องได้ หลีกเลี่ยงภาษาดูดวงคลุมเครือหรือคำคมไลฟ์โค้ช)`
+      `- บริบทที่กำลังโฟกัส (ถ้ามี): ${focusLabel}`,
+      `- โทนที่ต้องการ: ${activePersona} — ${personaDescriptions[activePersona]} (ใช้ภาษาธรรมดาที่จับต้องได้ หลีกเลี่ยงภาษาดูดวงคลุมเครือหรือคำคมไลฟ์โค้ช)`,
+      "",
+      "[กติกาการเชื่อมโยงข้ามระบบ (Cross-System Lens)]",
+      lensRule1,
+      lensRule2,
+      "3. ตีความจุดเปลี่ยนผ่านของอี้จิงตามระดับ Three Vitals: Yao 1-2 = ฐานกายภาพ/ทรัพยากร, Yao 3-4 = การกระทำ/ความสัมพันธ์, Yao 5-6 = ภาพรวม/บริบทใหญ่",
+      "4. ใช้ไพ่คำแนะนำ (Advice) ร่วมกับเส้นแปรผันเป็นคันเลื่อนเชิงกลยุทธ์ที่ลงมือทำได้จริง",
+      "",
+      hasAstro ? "[ข้อมูล Tri-System]" : "[ข้อมูลอี้จิง + ทาโรต์]"
     ];
-    if (r.chart) {
+
+    if (hasAstro) {
       const c = r.chart;
       const aspectText = c.aspects.slice(0, 4).map((a) => `${a.p1.en} ${a.glyph} ${a.p2.en} (orb ${a.orb}°)`).join(", ") || "ไม่มี";
+      const { dominantElement, deficientElement } = getAstroElementExtremes(c.elCounts);
       lines.push(
-        `- ดวงดาว (Stellium-lite, ~0.5°-2°):`,
+        "- ดวงดาว (Stellium-lite, ~0.5°-2°):",
         `  • Sun: ${c.sun.sign.en} ${c.sun.labelDeg} (H${c.sun.house})`,
         `  • Moon: ${c.moon.sign.en} ${c.moon.labelDeg} (H${c.moon.house})`,
         `  • Ascendant: ${c.asc.sign.en} ${c.asc.labelDeg}`,
         `  • North Node: ${c.node.sign.en}`,
-        `  • ธาตุเด่น: ${c.dominantElement} (Fire ${c.elCounts.Fire}, Earth ${c.elCounts.Earth}, Air ${c.elCounts.Air}, Water ${c.elCounts.Water})`,
-        `  • มุมสัมพันธ์เด่น: ${aspectText}`
+        `  • สัดส่วนธาตุ: Fire ${c.elCounts.Fire}, Earth ${c.elCounts.Earth}, Air ${c.elCounts.Air}, Water ${c.elCounts.Water}`,
+        `  • มุมสัมพันธ์เด่น: ${aspectText}`,
+        `  (สรุปธาตุจากแอป: เด่นสุด=${dominantElement}, น้อยสุด=${deficientElement})`,
+        ""
       );
     }
+
+    const [sitSlot, obsSlot, advSlot] = r.cards;
+    const interferenceHint = detectInterferenceHint({
+      primaryHexId: r.primaryHex.n,
+      mutatedHexId: r.mutatedHex.n,
+      changingYao: r.movingLine,
+      tarot: {
+        situation: cardStandardNameEn(sitSlot.card),
+        obstacle: cardStandardNameEn(obsSlot.card),
+        advice: cardStandardNameEn(advSlot.card)
+      }
+    });
+
     lines.push(
-      `- อี้จิง:`,
+      "- อี้จิง:",
       `  • หลัก: H${r.primaryHex.n} ${r.primaryHex.zh} ${r.primaryHex.en} (${r.primaryHex.th})`,
-      `  • เส้นแปรผัน: Yao ${r.movingLine} -> แปรผัน: H${r.mutatedHex.n} ${r.mutatedHex.zh} ${r.mutatedHex.en}`,
+      `  • เส้นแปรผัน: Yao ${r.movingLine} [ระดับ: ${getYaoVitalLabel(r.movingLine)}] -> แปรผัน: H${r.mutatedHex.n} ${r.mutatedHex.zh} ${r.mutatedHex.en}`,
       `  • ปลายทาง: H${r.targetHex.n} ${r.targetHex.zh} ${r.targetHex.en}`,
-      `- ไพ่ทาโรต์:`,
-      `  1) สถานการณ์: ${cardLabel(r.cards[0])}`,
-      `  2) อุปสรรค/เงา: ${cardLabel(r.cards[1])}`,
-      `  3) คำแนะนำ: ${cardLabel(r.cards[2])}`,
+      "",
+      "- ไพ่ทาโรต์:",
+      `  1) สถานการณ์: ${cardLabel(sitSlot)} [ธาตุ: ${getSuitElement(sitSlot.card)}]`,
+      `  2) อุปสรรค/เงา: ${cardLabel(obsSlot)} [ธาตุ: ${getSuitElement(obsSlot.card)}]`,
+      `  3) คำแนะนำ: ${cardLabel(advSlot)} [ธาตุ: ${getSuitElement(advSlot.card)}]`
+    );
+
+    if (interferenceHint) {
+      lines.push("", interferenceHint);
+    }
+
+    const personaOutputHeadings = {
+      navigator: [
+        "1) ภาพรวมจังหวะ (Frame)",
+        "2) สิ่งที่ควรระวัง/เงา (Warn)",
+        "3) 2-3 ก้าวเล็กๆ ที่ลงมือได้จริงในสัปดาห์นี้ (Yield)"
+      ],
+      warm: [
+        "1) บรรยากาศและจังหวะใจตอนนี้ (Frame)",
+        "2) สิ่งที่อยากชวนให้ใจดีกับตัวเอง / อย่าเผลอฝืน (Warn)",
+        "3) พื้นที่พักใจหรือก้าวเบาๆ ที่ลองทำได้แบบไม่กดดัน (Yield)"
+      ],
+      jungian: [
+        "1) ต้นแบบ (Archetype) และพลวัตภายในที่กำลังทำงาน (Frame)",
+        "2) เงา (Shadow) และกลไกป้องกันตัวที่ซ่อนอยู่ (Warn)",
+        "3) 1-2 คำถามชวนใคร่ครวญเพื่อผสานเงา (Yield)"
+      ]
+    };
+
+    lines.push(
       "",
       "ขอสรุปเป็นภาษาไทยที่อ่านเข้าใจง่าย แบ่งเป็น:",
-      "1) ภาพรวมจังหวะ (Frame)",
-      "2) สิ่งที่ควรระวัง/เงา (Warn)",
-      "3) 2-3 ก้าวเล็กๆ ที่ลงมือได้จริงในสัปดาห์นี้ (Yield)"
+      ...personaOutputHeadings[activePersona]
     );
     return lines.join("\n");
   }
@@ -4192,6 +4369,7 @@
       state.mode = mode;
       const reading = buildReading({
         query: $("queryInput").value,
+        focusContext: $("focusContextInput").value,
         mode,
         seedMode: "manual",
         birthDate,
