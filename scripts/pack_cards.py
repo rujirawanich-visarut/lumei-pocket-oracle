@@ -45,6 +45,12 @@ def collect_card_art(cards_dir: Path) -> tuple[dict[str, str], int]:
                 total_raw += len(raw)
                 art[f"suit_{suit}"] = "data:image/webp;base64," + base64.b64encode(raw).decode("ascii")
 
+    host_art = cards_dir.parent / "lumei-oracle.webp"
+    if host_art.is_file():
+        raw = host_art.read_bytes()
+        total_raw += len(raw)
+        art["oracle_host"] = "data:image/webp;base64," + base64.b64encode(raw).decode("ascii")
+
     return art, total_raw
 
 
@@ -78,12 +84,22 @@ def main() -> int:
     else:
         raise SystemExit(f"Could not find {MARKER} or <script> in {args.src}")
 
+    fan_art = args.cards.parent / "oracle_fan.webp"
+    fan_embedded = False
+    if fan_art.is_file() and 'src="assets/oracle_fan.webp"' in packed:
+        fan_raw = fan_art.read_bytes()
+        total_raw += len(fan_raw)
+        fan_uri = "data:image/webp;base64," + base64.b64encode(fan_raw).decode("ascii")
+        packed = packed.replace('src="assets/oracle_fan.webp"', f'src="{fan_uri}"', 1)
+        fan_embedded = True
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(packed, encoding="utf-8")
 
     missing = [f"{i:02d}" for i in range(78) if f"{i:02d}" not in art]
-    print(f"Packed {len(art)} images ({total_raw / 1024 / 1024:.2f} MB raw WebP)")
+    print(f"Packed {len(art) + (1 if fan_embedded else 0)} images ({total_raw / 1024 / 1024:.2f} MB raw WebP)")
     print(f"  has back   : {'back' in art}")
+    print(f"  has fan    : {fan_embedded}")
     print(f"  missing 00-77: {len(missing)}" + (f" {missing}" if missing else ""))
     print(f"  output     : {args.out} ({args.out.stat().st_size / 1024 / 1024:.2f} MB)")
     return 0

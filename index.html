@@ -99,6 +99,16 @@
     z-index: 0;
   }
 
+  #ambientCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    display: block;
+  }
+
   .app-shell {
     position: relative;
     z-index: 1;
@@ -241,6 +251,50 @@
     flex: 1;
     height: 1px;
     background: var(--border-strong);
+  }
+
+  /* 1A) Center Floating Hero Oracle Artwork */
+  .hero-oracle-wrap {
+    display: flex;
+    justify-content: center;
+    margin: -8px auto 10px;
+  }
+
+  .hero-oracle-img {
+    width: clamp(190px, 34vw, 250px);
+    height: auto;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+  }
+
+  /* 2) AI Context Console Host Avatar */
+  .console-host-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .console-host-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1.5px solid #a78bfa;
+    background: radial-gradient(circle at 50% 35%, #2b1d45, #120e1c);
+  }
+
+  .console-host-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 16%;
+    transform: scale(1.28);
+    display: block;
   }
 
   /* ==========================================================================
@@ -998,6 +1052,32 @@
     color: var(--muted);
     text-align: center;
     margin-top: 8px;
+  }
+
+  .oracle-fan-companion {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+
+  .oracle-fan-companion img {
+    width: 260px;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    mix-blend-mode: multiply;
+  }
+
+  [data-theme="ink"] .oracle-fan-companion img {
+    mix-blend-mode: normal;
+    border-radius: 16px;
+    opacity: 0.92;
+  }
+
+  @media (max-width: 768px) {
+    .oracle-fan-companion {
+      display: none;
+    }
   }
 
   .triad-grid {
@@ -1768,6 +1848,7 @@
 </style>
 </head>
 <body>
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
   <div class="app-shell">
     <!-- TOP BAR -->
     <header class="topbar">
@@ -1791,11 +1872,13 @@
           <span id="themeIcon" aria-hidden="true">◐</span>
           <span id="themeLabel">ธีม: Paper</span>
         </button>
+        <button type="button" class="icon-btn" id="btnAmbient" aria-pressed="true" title="เปิด/ปิดเอฟเฟกต์ฉากหลัง (กลีบดอกเหมย / ละอองดาว)" aria-label="เปิด/ปิดเอฟเฟกต์ฉากหลัง" style="padding:7px 11px;">✦</button>
       </div>
     </header>
 
     <!-- MASTHEAD -->
     <section class="masthead">
+      <div class="hero-oracle-wrap hidden" id="heroOracleWrap" aria-hidden="true"></div>
       <div class="masthead-eyebrow">⟡🌙⟡ Stellium &times; I Ching 64 &times; Tarot 78</div>
       <h1>เข็มทิศชีวิต จูนคลื่นจักรวาล</h1>
       <p>แบบไม่ต้องเสียตังค์ค่าไลฟ์โค้ช — ผสานดวงดาว อี้จิง และไพ่ทาโรต์ครบสำรับในไฟล์เดียว ทำงานออฟไลน์ 100%</p>
@@ -1958,9 +2041,14 @@
             <span class="panel-sub" id="astroSubtitle">Kepler/VSOP-lite &middot; Whole Sign Houses</span>
           </div>
           <div class="astro-grid">
-            <div class="wheel-wrap">
-              <div id="natalWheelMount" style="width:100%;display:grid;place-items:center;"></div>
-              <div class="wheel-caption">คำนวณออฟไลน์ด้วยสูตร Kepler/VSOP-lite (คลาดเคลื่อน ~0.5&deg;&ndash;2&deg;) เพื่อความบันเทิงและสะท้อนมุมมอง</div>
+            <div class="astro-left-col">
+              <div class="wheel-wrap">
+                <div id="natalWheelMount" style="width:100%;display:grid;place-items:center;"></div>
+                <div class="wheel-caption">คำนวณออฟไลน์ด้วยสูตร Kepler/VSOP-lite (คลาดเคลื่อน ~0.5&deg;&ndash;2&deg;) เพื่อความบันเทิงและสะท้อนมุมมอง</div>
+              </div>
+              <div class="oracle-fan-companion">
+                <img src="assets/oracle_fan.webp" alt="Lumei Oracle" loading="lazy" onerror="this.parentElement.style.display='none'">
+              </div>
             </div>
             <div>
               <div class="triad-grid" id="triadGrid"></div>
@@ -1999,9 +2087,12 @@
         <!-- AI Context Console Panel -->
         <section class="panel" id="synthesisPanel" aria-label="Prompt สำหรับ AI ผู้ช่วยส่วนตัว">
           <div class="panel-header">
-            <div>
-              <h2 class="panel-title">⟡ Prompt สำหรับ AI ผู้ช่วยส่วนตัว</h2>
-              <span class="panel-sub">Context Engineer &middot; คัดลอกไปวางใน ChatGPT / Claude / Gemini</span>
+            <div class="console-host-head">
+              <div class="console-host-avatar hidden" id="consoleHostAvatar" aria-hidden="true"></div>
+              <div>
+                <h2 class="panel-title">⟡ Prompt สำหรับ AI ผู้ช่วยส่วนตัว</h2>
+                <span class="panel-sub">Context Engineer &middot; คัดลอกไปวางใน ChatGPT / Claude / Gemini</span>
+              </div>
             </div>
             <div class="segmented segmented-3" style="max-width:340px;width:100%;" role="group" aria-label="สลับบุคลิกของ AI">
               <button type="button" class="seg-btn" data-live-persona="navigator">🧭 Navigator</button>
@@ -3655,6 +3746,382 @@
     return { ensureBackAsset, clearAllSeeds, quickFillAll };
   }
 
+  function initOracleHostArt() {
+    const heroWrap = $("heroOracleWrap");
+    const avatarWrap = $("consoleHostAvatar");
+    const mount = (url) => {
+      if (!url) return;
+      if (heroWrap && !heroWrap.querySelector("img")) {
+        const img = document.createElement("img");
+        img.className = "hero-oracle-img";
+        img.src = url;
+        img.alt = "Lumei Mystic Oracle";
+        img.decoding = "async";
+        heroWrap.appendChild(img);
+        heroWrap.classList.remove("hidden");
+      }
+      if (avatarWrap && !avatarWrap.querySelector("img")) {
+        const av = document.createElement("img");
+        av.src = url;
+        av.alt = "Lumei Oracle Host";
+        av.decoding = "async";
+        avatarWrap.appendChild(av);
+        avatarWrap.classList.remove("hidden");
+      }
+    };
+
+    if (window.CUSTOM_CARD_ART.oracle_host) {
+      mount(window.CUSTOM_CARD_ART.oracle_host);
+      return;
+    }
+    const probe = new Image();
+    probe.onload = () => {
+      if (probe.naturalWidth > 0) mount("assets/lumei-oracle.webp");
+    };
+    probe.src = "assets/lumei-oracle.webp";
+  }
+
+  /* ==========================================================================
+     8.5 AMBIENT CANVAS & BURST EFFECT (100% Offline, Pure Canvas 2D)
+     ========================================================================== */
+  const ambientEngine = (() => {
+    const PAPER_PALETTE = [
+      { fill: "rgba(255, 253, 248, 0.92)", stroke: "rgba(182, 149, 162, 0.28)" }, // pearl white
+      { fill: "rgba(232, 193, 209, 0.78)", stroke: "rgba(176, 126, 148, 0.25)" }, // muted rose
+      { fill: "rgba(208, 194, 232, 0.74)", stroke: "rgba(148, 128, 184, 0.24)" }, // soft lavender
+      { fill: "rgba(246, 230, 237, 0.86)", stroke: "rgba(178, 144, 160, 0.24)" }  // blush pearl
+    ];
+    const INK_PALETTE = [
+      [108, 229, 232], // turquoise
+      [196, 181, 253], // lavender
+      [244, 216, 140]  // pearl gold
+    ];
+
+    let canvas = null;
+    let ctx = null;
+    let width = 0;
+    let height = 0;
+    let rafId = null;
+    let lastTs = 0;
+    let enabled = true;
+    let theme = "paper";
+    let ambientParticles = [];
+    let burstParticles = [];
+    let resizeTimer = null;
+
+    const rand = (min, max) => min + Math.random() * (max - min);
+
+    function targetCount() {
+      return width <= 640 ? 11 : 22;
+    }
+
+    function createAmbientParticle(initial = false) {
+      if (theme === "ink") {
+        const rgb = INK_PALETTE[Math.floor(Math.random() * INK_PALETTE.length)];
+        return {
+          kind: "firefly",
+          x: rand(0, width),
+          y: rand(0, height),
+          vx: rand(-0.18, 0.18),
+          vy: rand(-0.34, -0.08),
+          r: rand(1.6, 3.3),
+          rgb,
+          glowPhase: rand(0, Math.PI * 2),
+          glowSpeed: rand(0.9, 2.1),
+          swayPhase: rand(0, Math.PI * 2),
+          swaySpeed: rand(0.4, 0.9),
+          swayAmp: rand(0.12, 0.32),
+          baseAlpha: rand(0.42, 0.85)
+        };
+      }
+      const color = PAPER_PALETTE[Math.floor(Math.random() * PAPER_PALETTE.length)];
+      return {
+        kind: "petal",
+        x: initial ? rand(-40, width + 40) : rand(-60, width + 80),
+        y: initial ? rand(-30, height + 30) : rand(-40, -10),
+        vx: rand(-0.55, -0.18),
+        vy: rand(0.45, 1.05),
+        size: rand(5.5, 10.5),
+        rot: rand(0, Math.PI * 2),
+        rotSpeed: rand(-0.022, 0.022),
+        tilt: rand(0, Math.PI * 2),
+        tiltSpeed: rand(0.015, 0.04),
+        swayPhase: rand(0, Math.PI * 2),
+        swayFreq: rand(0.6, 1.4),
+        swayAmp: rand(0.25, 0.65),
+        alpha: rand(0.55, 0.9),
+        color
+      };
+    }
+
+    function syncParticlePool() {
+      const target = targetCount();
+      ambientParticles = Array.from({ length: target }, () => createAmbientParticle(true));
+    }
+
+    function resize() {
+      if (!canvas || !ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const desired = targetCount();
+      if (ambientParticles.length > desired) {
+        ambientParticles.length = desired;
+      } else {
+        while (ambientParticles.length < desired) {
+          ambientParticles.push(createAmbientParticle(true));
+        }
+      }
+    }
+
+    function drawPetal(x, y, size, rot, tilt, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(1, 0.45 + 0.55 * Math.abs(Math.cos(tilt)));
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color.fill;
+      ctx.strokeStyle = color.stroke;
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.75);
+      ctx.bezierCurveTo(size * 0.85, -size * 0.65, size * 0.9, size * 0.45, 0, size * 0.85);
+      ctx.bezierCurveTo(-size * 0.9, size * 0.45, -size * 0.85, -size * 0.65, 0, -size * 0.75);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFirefly(x, y, r, rgb, alpha) {
+      const halo = r * 4.2;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, halo);
+      grad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`);
+      grad.addColorStop(0.35, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(alpha * 0.42).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, halo, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = `rgba(255, 253, 245, ${(alpha * 0.95).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function tick(ts) {
+      if (!enabled || !ctx) {
+        rafId = null;
+        return;
+      }
+      if (!lastTs) lastTs = ts;
+      const dtSec = Math.min((ts - lastTs) / 1000, 0.05);
+      const step = dtSec * 60;
+      lastTs = ts;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Update & render steady ambient particles
+      for (let i = 0; i < ambientParticles.length; i++) {
+        const p = ambientParticles[i];
+        if (p.kind === "petal") {
+          p.swayPhase += dtSec * p.swayFreq;
+          p.x += (p.vx + Math.sin(p.swayPhase) * p.swayAmp) * step;
+          p.y += p.vy * step;
+          p.rot += p.rotSpeed * step;
+          p.tilt += p.tiltSpeed * step;
+          if (p.y > height + 24 || p.x < -60) {
+            ambientParticles[i] = createAmbientParticle(false);
+            if (Math.random() < 0.35) {
+              ambientParticles[i].x = width + rand(5, 30);
+              ambientParticles[i].y = rand(-10, height * 0.65);
+            }
+          }
+          drawPetal(p.x, p.y, p.size, p.rot, p.tilt, p.color, p.alpha);
+        } else {
+          p.glowPhase += dtSec * p.glowSpeed;
+          p.swayPhase += dtSec * p.swaySpeed;
+          p.x += (p.vx + Math.sin(p.swayPhase) * p.swayAmp) * step;
+          p.y += p.vy * step;
+          if (p.y < -20) {
+            p.y = height + 16;
+            p.x = rand(0, width);
+          }
+          if (p.x < -20) p.x = width + 16;
+          if (p.x > width + 20) p.x = -16;
+          const glow = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(p.glowPhase));
+          drawFirefly(p.x, p.y, p.r, p.rgb, p.baseAlpha * glow);
+        }
+      }
+
+      // Update & render temporary burst particles (auto-pruned within ~2s)
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const b = burstParticles[i];
+        b.age += dtSec;
+        if (b.age >= b.maxLife) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+        const dragFactor = Math.pow(b.drag, step);
+        b.vx *= dragFactor;
+        b.vy *= dragFactor;
+        b.vy += b.gravity * step;
+        b.x += b.vx * step;
+        b.y += b.vy * step;
+        const progress = b.age / b.maxLife;
+        const fade = Math.max(0, 1 - progress * progress);
+
+        if (b.kind === "petal") {
+          b.rot += b.rotSpeed * step;
+          b.tilt += b.tiltSpeed * step;
+          drawPetal(b.x, b.y, b.size, b.rot, b.tilt, b.color, b.alpha * fade);
+        } else {
+          b.glowPhase += dtSec * 6;
+          const twinkle = 0.7 + 0.3 * Math.sin(b.glowPhase);
+          drawFirefly(b.x, b.y, b.r * (0.85 + 0.3 * (1 - progress)), b.rgb, b.alpha * fade * twinkle);
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function start() {
+      if (!enabled || !ctx || document.hidden || rafId !== null) return;
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stop(clear = true) {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      burstParticles = [];
+      if (clear && ctx) ctx.clearRect(0, 0, width, height);
+    }
+
+    function setEnabled(next, persist = true) {
+      enabled = Boolean(next);
+      const btn = $("btnAmbient");
+      if (btn) {
+        btn.setAttribute("aria-pressed", String(enabled));
+        btn.title = enabled
+          ? "ปิดเอฟเฟกต์ฉากหลัง (กลีบดอกเหมย / ละอองดาว)"
+          : "เปิดเอฟเฟกต์ฉากหลัง (กลีบดอกเหมย / ละอองดาว)";
+      }
+      if (persist) {
+        try { localStorage.setItem("lumei_pocket_oracle_ambient", enabled ? "on" : "off"); } catch {}
+      }
+      if (enabled) {
+        if (!ambientParticles.length) syncParticlePool();
+        start();
+      } else {
+        stop(true);
+      }
+    }
+
+    function setThemeMode(nextTheme) {
+      const normalized = nextTheme === "ink" ? "ink" : "paper";
+      if (normalized === theme && ambientParticles.length) return;
+      theme = normalized;
+      burstParticles = [];
+      if (canvas && ctx) syncParticlePool();
+    }
+
+    function triggerBurst(originX, originY) {
+      if (!enabled || !ctx) return;
+      const ox = typeof originX === "number" ? originX : width / 2;
+      const oy = typeof originY === "number" ? originY : height / 2;
+      const count = 28;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + rand(-0.18, 0.18);
+        const speed = rand(3.2, 8.0);
+        if (theme === "ink") {
+          burstParticles.push({
+            kind: "firefly",
+            x: ox + rand(-8, 8),
+            y: oy + rand(-6, 6),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - rand(0.4, 1.4),
+            drag: rand(0.935, 0.962),
+            gravity: -0.022,
+            r: rand(1.8, 3.6),
+            rgb: INK_PALETTE[Math.floor(Math.random() * INK_PALETTE.length)],
+            glowPhase: rand(0, Math.PI * 2),
+            alpha: rand(0.75, 1),
+            age: 0,
+            maxLife: rand(1.35, 2.0)
+          });
+        } else {
+          burstParticles.push({
+            kind: "petal",
+            x: ox + rand(-8, 8),
+            y: oy + rand(-6, 6),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - rand(0.5, 1.5),
+            drag: rand(0.935, 0.96),
+            gravity: 0.045,
+            size: rand(5.5, 10.5),
+            rot: rand(0, Math.PI * 2),
+            rotSpeed: rand(-0.08, 0.08),
+            tilt: rand(0, Math.PI * 2),
+            tiltSpeed: rand(0.04, 0.1),
+            color: PAPER_PALETTE[Math.floor(Math.random() * PAPER_PALETTE.length)],
+            alpha: rand(0.75, 0.98),
+            age: 0,
+            maxLife: rand(1.4, 2.0)
+          });
+        }
+      }
+      start();
+    }
+
+    function initCanvas(initialTheme) {
+      canvas = $("ambientCanvas");
+      if (!canvas) return;
+      ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      theme = initialTheme === "ink" ? "ink" : "paper";
+      resize();
+      syncParticlePool();
+
+      let saved = null;
+      try { saved = localStorage.getItem("lumei_pocket_oracle_ambient"); } catch {}
+      const initialEnabled = saved ? saved !== "off" : true;
+      setEnabled(initialEnabled, false);
+
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 120);
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stop(false);
+        } else if (enabled) {
+          start();
+        }
+      });
+    }
+
+    return {
+      init: initCanvas,
+      setTheme: setThemeMode,
+      setEnabled,
+      isEnabled: () => enabled,
+      triggerBurst
+    };
+  })();
+
+  function triggerAmbientBurst(originX, originY) {
+    ambientEngine.triggerBurst(originX, originY);
+  }
+
   function init() {
     // Populate offline cities
     const citySel = $("birthCity");
@@ -3679,6 +4146,8 @@
     // Initialize interactive ritual pickers (always visible)
     const ritualPicker = initRitualPickers();
     ritualPicker.ensureBackAsset();
+    initOracleHostArt();
+    ambientEngine.init(state.theme);
 
     // Live persona toggle (AI Context Console)
     document.querySelectorAll("[data-live-persona]").forEach((btn) => {
@@ -3695,6 +4164,12 @@
       playToggle();
     });
 
+    // Ambient canvas toggle
+    $("btnAmbient").addEventListener("click", () => {
+      ambientEngine.setEnabled(!ambientEngine.isEnabled(), true);
+      playToggle();
+    });
+
     // Sound toggle (starts OFF by default)
     $("btnSound").addEventListener("click", () => {
       soundEnabled = !soundEnabled;
@@ -3707,6 +4182,11 @@
     // Form submit (Cast Oracle)
     $("oracleForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const castBtn = $("btnCast");
+      if (castBtn) {
+        const rect = castBtn.getBoundingClientRect();
+        triggerAmbientBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
       const birthDate = $("birthDate").value.trim();
       const mode = birthDate ? "tri" : "quick";
       state.mode = mode;
@@ -3801,6 +4281,7 @@
     document.documentElement.setAttribute("data-theme", theme);
     $("btnTheme").setAttribute("aria-pressed", String(theme === "ink"));
     $("themeLabel").textContent = theme === "ink" ? "ธีม: Ink" : "ธีม: Paper";
+    ambientEngine.setTheme(theme);
     if (persist) {
       try { localStorage.setItem("lumei_pocket_oracle_theme", theme); } catch {}
     }
